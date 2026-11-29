@@ -106,5 +106,26 @@ namespace Test
                 .WithArguments("int?", "object");
             await VerifyCS.VerifyAnalyzerAsync(test, expected);
         }
+
+        [TestMethod]
+        public async Task SMA0032_Compliant_ImplicitBoxing_ReturnStatementSuppressionComment()
+        {
+            var test = @"
+namespace Test
+{
+    struct MyStruct {}
+
+    class Program
+    {
+        object Method(MyStruct myStruct)
+        {
+            // allow boxing
+            return myStruct;
+        }
+    }
+}
+";
+            await VerifyCS.VerifyAnalyzerAsync(test);
+        }
     }
 }
