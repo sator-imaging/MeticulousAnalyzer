@@ -538,8 +538,8 @@ namespace Test
     {
         public void M(string some)
         {
-            int pos = some.IndexOf('a');
-            if (pos < {|#0:0|})
+            int cursor = some.IndexOf('a');
+            if (cursor < {|#0:0|})
             {
             }
         }
@@ -1152,6 +1152,46 @@ namespace Test
 
             int NUM_ENTRIES = 3;
             if (NUM_ENTRIES != 0)
+            {
+            }
+        }
+    }
+}
+";
+            await VerifyCS.VerifyAnalyzerAsync(test);
+        }
+
+        [TestMethod]
+        public async Task SMA8021_Compliant_LocalAndParameter_TimePositionTransforms()
+        {
+            var test = @"
+namespace Test
+{
+    public class C
+    {
+        public void M(int time, int position, int translate, int translation, int rotation, int scale)
+        {
+            if (time == 0)
+            {
+            }
+
+            if (position == 0)
+            {
+            }
+
+            if (translate == 0)
+            {
+            }
+
+            if (translation == 0)
+            {
+            }
+
+            if (rotation == 0)
+            {
+            }
+
+            if (scale == 0)
             {
             }
         }
