@@ -273,8 +273,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                 return;
             }
 
-            if (invocationOp?.TargetMethod.Name == "ConfigureAwait" &&
-                argValue is ILiteralOperation)
+            if (invocationOp?.TargetMethod.Name == "ConfigureAwait")
             {
                 return;
             }

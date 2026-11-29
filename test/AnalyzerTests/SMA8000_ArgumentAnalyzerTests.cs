@@ -97,7 +97,7 @@ namespace Test
         }
 
         [TestMethod]
-        public async Task SMA8000_Violation_ConfigureAwaitBooleanExpression()
+        public async Task SMA8000_Compliant_ConfigureAwaitBooleanExpression()
         {
             var test = @"
 using System.Threading.Tasks;
@@ -107,13 +107,12 @@ namespace Test
     {
         public async Task Test(bool value)
         {
-            await Task.Delay(1).ConfigureAwait({|#0:value == false|});
+            await Task.Delay(1).ConfigureAwait(value == false);
         }
     }
 }
 ";
-            var expected = VerifyCS.Diagnostic(ArgumentAnalyzer.RuleId_LiteralArgument).WithLocation(markupKey: 0).WithArguments("continueOnCapturedContext");
-            await VerifyCS.VerifyAnalyzerAsync(test, expected);
+            await VerifyCS.VerifyAnalyzerAsync(test);
         }
 
         [TestMethod]
