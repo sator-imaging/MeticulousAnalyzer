@@ -1050,8 +1050,16 @@ namespace Test
 {
     public class C
     {
-        public void M(int index, int count, int length, int remove, int search, int add, int exchange, int decrement, int increment, int width, int height, int depth, int size, int capacity, int threshold)
+        public void M(int index, int count, int length, int remove, int search, int add, int exchange, int decrement, int increment, int width, int height, int depth, int size, int capacity, int threshold, int i, int j)
         {
+            if (i == 0)
+            {
+            }
+
+            if (j == 0)
+            {
+            }
+
             if (index >= 0)
             {
             }

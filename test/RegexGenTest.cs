@@ -154,6 +154,19 @@ namespace SatorImaging.MeticulousAnalyzer.Tests
         }
 
         [TestMethod]
+        public void IsExcemptionNameForZeroComparison_SingleLetterNames()
+        {
+            var regex = GeneratedRegexPolyfill.IsExcemptionNameForZeroComparison();
+
+            Assert.IsTrue(regex.IsMatch("i"));
+            Assert.IsTrue(regex.IsMatch("I"));
+            Assert.IsTrue(regex.IsMatch("j"));
+            Assert.IsTrue(regex.IsMatch("J"));
+            Assert.IsFalse(regex.IsMatch("xi"));
+            Assert.IsFalse(regex.IsMatch("j1"));
+        }
+
+        [TestMethod]
         public void IsExcemptionNameForZeroComparison_RandomCharsOnly()
         {
             var regex = GeneratedRegexPolyfill.IsExcemptionNameForZeroComparison();

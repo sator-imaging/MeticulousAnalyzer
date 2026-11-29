@@ -2,7 +2,7 @@
 //     Source generated files collected:
 //     - RegexGenerator.g.cs
 //     Patterns:
-//     - IsExcemptionNameForZeroComparison: @"^len|^num|Length|Count|Index|Remove|Search|Add|Exchange|Decrement|Increment|Width|Height|Depth|Size|Capacity|Threshold|Code|Start|End", RegexOptions.IgnoreCase
+//     - IsExcemptionNameForZeroComparison: @"^len|^num|^[ij]$|Length|Count|Index|Remove|Search|Add|Exchange|Decrement|Increment|Width|Height|Depth|Size|Capacity|Threshold|Code|Start|End", RegexOptions.IgnoreCase
 // </auto-generated>
 
 namespace SatorImaging.MeticulousAnalyzer.Analysis
@@ -26,7 +26,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis
         /// <remarks>
         /// Pattern explanation:<br/>
         /// <code>
-        /// ○ Match with 20 alternative expressions, atomically.<br/>
+        /// ○ Match with 21 alternative expressions, atomically.<br/>
         ///     ○ Match a sequence of expressions.<br/>
         ///         ○ Match if at the beginning of the string.<br/>
         ///         ○ Match a character in the set [Ll].<br/>
@@ -37,6 +37,10 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis
         ///         ○ Match a character in the set [Nn].<br/>
         ///         ○ Match a character in the set [Uu].<br/>
         ///         ○ Match a character in the set [Mm].<br/>
+        ///     ○ Match a sequence of expressions.<br/>
+        ///         ○ Match if at the beginning of the string.<br/>
+        ///         ○ Match a character in the set [IJij].<br/>
+        ///         ○ Match if at the end of the string or if before an ending newline.<br/>
         ///     ○ Match a sequence of expressions.<br/>
         ///         ○ Match a character in the set [Ll].<br/>
         ///         ○ Match a character in the set [Ee].<br/>
@@ -188,7 +192,7 @@ namespace System.Text.RegularExpressions.Generated
         /// <summary>Initializes the instance.</summary>
         private IsExcemptionNameForZeroComparison_0()
         {
-            base.pattern = "^len|^num|Length|Count|Index|Remove|Search|Add|Exchange|Decrement|Increment|Width|Height|Depth|Size|Capacity|Threshold|Code|Start|End";
+            base.pattern = "^len|^num|^[ij]$|Length|Count|Index|Remove|Search|Add|Exchange|Decrement|Increment|Width|Height|Depth|Size|Capacity|Threshold|Code|Start|End";
             base.roptions = RegexOptions.IgnoreCase;
             ValidateMatchTimeout(Utilities.s_defaultTimeout);
             base.internalMatchTimeout = Utilities.s_defaultTimeout;
@@ -256,17 +260,15 @@ unchecked
                     int pos = base.runtextpos;
                     ulong charMinusLow;
                     
-                    // Any possible match is at least 3 characters.
-                    if (pos <= inputSpan.Length - 3)
+                    // Empty matches aren't possible.
+                    if ((uint)pos < (uint)inputSpan.Length)
                     {
-                        // The pattern begins with a character in the set [AC-EHILNR-TWac-ehilnr-tw].
+                        // The pattern begins with a character in the set [AC-EH-JLNR-TWac-eh-jlnr-tw].
                         // Find the next occurrence. If it can't be found, there's no match.
                         ReadOnlySpan<char> span = inputSpan.Slice(pos);
-                        for (int i = 0; i < span.Length - 2; i++)
+                        for (int i = 0; i < span.Length; i++)
                         {
-                            if (((long)((0xB9947200B9947200UL << (int)(charMinusLow = (uint)span[i] - 'A')) & (charMinusLow - 64)) < 0) &&
-                                ((long)((0x9986190099861900UL << (int)(charMinusLow = (uint)span[i + 1] - 'A')) & (charMinusLow - 64)) < 0) &&
-                                ((long)((0xB08D4840B08D4840UL << (int)(charMinusLow = (uint)span[i + 2] - 'A')) & (charMinusLow - 64)) < 0))
+                            if (((long)((0xB9D47200B9D47200UL << (int)(charMinusLow = (uint)span[i] - 'A')) & (charMinusLow - 64)) < 0))
                             {
                                 base.runtextpos = pos + i;
                                 return true;
@@ -291,7 +293,7 @@ unchecked
                     int matchStart = pos;
                     ReadOnlySpan<char> slice = inputSpan.Slice(pos);
                     
-                    // Match with 20 alternative expressions, atomically.
+                    // Match with 21 alternative expressions, atomically.
                     {
                         int alternation_starting_pos = pos;
                         
@@ -343,13 +345,25 @@ unchecked
                         
                         // Branch 2
                         {
-                            if ((uint)slice.Length < 6 ||
-                                !slice.StartsWith("length".AsSpan(), StringComparison.OrdinalIgnoreCase)) // Match the string "length" (ordinal case-insensitive)
+                            // Match if at the beginning of the string.
+                            if (pos != 0)
                             {
                                 goto AlternationBranch2;
                             }
                             
-                            pos += 6;
+                            // Match a character in the set [IJij].
+                            if (slice.IsEmpty || ((uint)((slice[0] | 0x20) - 'i') > (uint)('j' - 'i')))
+                            {
+                                goto AlternationBranch2;
+                            }
+                            
+                            // Match if at the end of the string or if before an ending newline.
+                            if (2 < slice.Length || (1 < slice.Length && slice[1] != '\n'))
+                            {
+                                goto AlternationBranch2;
+                            }
+                            
+                            pos++;
                             slice = inputSpan.Slice(pos);
                             goto AlternationMatch;
                             
@@ -360,13 +374,13 @@ unchecked
                         
                         // Branch 3
                         {
-                            if ((uint)slice.Length < 5 ||
-                                !slice.StartsWith("count".AsSpan(), StringComparison.OrdinalIgnoreCase)) // Match the string "count" (ordinal case-insensitive)
+                            if ((uint)slice.Length < 6 ||
+                                !slice.StartsWith("length".AsSpan(), StringComparison.OrdinalIgnoreCase)) // Match the string "length" (ordinal case-insensitive)
                             {
                                 goto AlternationBranch3;
                             }
                             
-                            pos += 5;
+                            pos += 6;
                             slice = inputSpan.Slice(pos);
                             goto AlternationMatch;
                             
@@ -378,7 +392,7 @@ unchecked
                         // Branch 4
                         {
                             if ((uint)slice.Length < 5 ||
-                                !slice.StartsWith("index".AsSpan(), StringComparison.OrdinalIgnoreCase)) // Match the string "index" (ordinal case-insensitive)
+                                !slice.StartsWith("count".AsSpan(), StringComparison.OrdinalIgnoreCase)) // Match the string "count" (ordinal case-insensitive)
                             {
                                 goto AlternationBranch4;
                             }
@@ -394,13 +408,13 @@ unchecked
                         
                         // Branch 5
                         {
-                            if ((uint)slice.Length < 6 ||
-                                !slice.StartsWith("remove".AsSpan(), StringComparison.OrdinalIgnoreCase)) // Match the string "remove" (ordinal case-insensitive)
+                            if ((uint)slice.Length < 5 ||
+                                !slice.StartsWith("index".AsSpan(), StringComparison.OrdinalIgnoreCase)) // Match the string "index" (ordinal case-insensitive)
                             {
                                 goto AlternationBranch5;
                             }
                             
-                            pos += 6;
+                            pos += 5;
                             slice = inputSpan.Slice(pos);
                             goto AlternationMatch;
                             
@@ -412,7 +426,7 @@ unchecked
                         // Branch 6
                         {
                             if ((uint)slice.Length < 6 ||
-                                !slice.StartsWith("search".AsSpan(), StringComparison.OrdinalIgnoreCase)) // Match the string "search" (ordinal case-insensitive)
+                                !slice.StartsWith("remove".AsSpan(), StringComparison.OrdinalIgnoreCase)) // Match the string "remove" (ordinal case-insensitive)
                             {
                                 goto AlternationBranch6;
                             }
@@ -428,13 +442,13 @@ unchecked
                         
                         // Branch 7
                         {
-                            if ((uint)slice.Length < 3 ||
-                                !slice.StartsWith("add".AsSpan(), StringComparison.OrdinalIgnoreCase)) // Match the string "add" (ordinal case-insensitive)
+                            if ((uint)slice.Length < 6 ||
+                                !slice.StartsWith("search".AsSpan(), StringComparison.OrdinalIgnoreCase)) // Match the string "search" (ordinal case-insensitive)
                             {
                                 goto AlternationBranch7;
                             }
                             
-                            pos += 3;
+                            pos += 6;
                             slice = inputSpan.Slice(pos);
                             goto AlternationMatch;
                             
@@ -445,13 +459,13 @@ unchecked
                         
                         // Branch 8
                         {
-                            if ((uint)slice.Length < 8 ||
-                                !slice.StartsWith("exchange".AsSpan(), StringComparison.OrdinalIgnoreCase)) // Match the string "exchange" (ordinal case-insensitive)
+                            if ((uint)slice.Length < 3 ||
+                                !slice.StartsWith("add".AsSpan(), StringComparison.OrdinalIgnoreCase)) // Match the string "add" (ordinal case-insensitive)
                             {
                                 goto AlternationBranch8;
                             }
                             
-                            pos += 8;
+                            pos += 3;
                             slice = inputSpan.Slice(pos);
                             goto AlternationMatch;
                             
@@ -462,13 +476,13 @@ unchecked
                         
                         // Branch 9
                         {
-                            if ((uint)slice.Length < 9 ||
-                                !slice.StartsWith("decrement".AsSpan(), StringComparison.OrdinalIgnoreCase)) // Match the string "decrement" (ordinal case-insensitive)
+                            if ((uint)slice.Length < 8 ||
+                                !slice.StartsWith("exchange".AsSpan(), StringComparison.OrdinalIgnoreCase)) // Match the string "exchange" (ordinal case-insensitive)
                             {
                                 goto AlternationBranch9;
                             }
                             
-                            pos += 9;
+                            pos += 8;
                             slice = inputSpan.Slice(pos);
                             goto AlternationMatch;
                             
@@ -480,7 +494,7 @@ unchecked
                         // Branch 10
                         {
                             if ((uint)slice.Length < 9 ||
-                                !slice.StartsWith("increment".AsSpan(), StringComparison.OrdinalIgnoreCase)) // Match the string "increment" (ordinal case-insensitive)
+                                !slice.StartsWith("decrement".AsSpan(), StringComparison.OrdinalIgnoreCase)) // Match the string "decrement" (ordinal case-insensitive)
                             {
                                 goto AlternationBranch10;
                             }
@@ -496,13 +510,13 @@ unchecked
                         
                         // Branch 11
                         {
-                            if ((uint)slice.Length < 5 ||
-                                !slice.StartsWith("width".AsSpan(), StringComparison.OrdinalIgnoreCase)) // Match the string "width" (ordinal case-insensitive)
+                            if ((uint)slice.Length < 9 ||
+                                !slice.StartsWith("increment".AsSpan(), StringComparison.OrdinalIgnoreCase)) // Match the string "increment" (ordinal case-insensitive)
                             {
                                 goto AlternationBranch11;
                             }
                             
-                            pos += 5;
+                            pos += 9;
                             slice = inputSpan.Slice(pos);
                             goto AlternationMatch;
                             
@@ -513,13 +527,13 @@ unchecked
                         
                         // Branch 12
                         {
-                            if ((uint)slice.Length < 6 ||
-                                !slice.StartsWith("height".AsSpan(), StringComparison.OrdinalIgnoreCase)) // Match the string "height" (ordinal case-insensitive)
+                            if ((uint)slice.Length < 5 ||
+                                !slice.StartsWith("width".AsSpan(), StringComparison.OrdinalIgnoreCase)) // Match the string "width" (ordinal case-insensitive)
                             {
                                 goto AlternationBranch12;
                             }
                             
-                            pos += 6;
+                            pos += 5;
                             slice = inputSpan.Slice(pos);
                             goto AlternationMatch;
                             
@@ -530,13 +544,13 @@ unchecked
                         
                         // Branch 13
                         {
-                            if ((uint)slice.Length < 5 ||
-                                !slice.StartsWith("depth".AsSpan(), StringComparison.OrdinalIgnoreCase)) // Match the string "depth" (ordinal case-insensitive)
+                            if ((uint)slice.Length < 6 ||
+                                !slice.StartsWith("height".AsSpan(), StringComparison.OrdinalIgnoreCase)) // Match the string "height" (ordinal case-insensitive)
                             {
                                 goto AlternationBranch13;
                             }
                             
-                            pos += 5;
+                            pos += 6;
                             slice = inputSpan.Slice(pos);
                             goto AlternationMatch;
                             
@@ -547,13 +561,13 @@ unchecked
                         
                         // Branch 14
                         {
-                            if ((uint)slice.Length < 4 ||
-                                !slice.StartsWith("size".AsSpan(), StringComparison.OrdinalIgnoreCase)) // Match the string "size" (ordinal case-insensitive)
+                            if ((uint)slice.Length < 5 ||
+                                !slice.StartsWith("depth".AsSpan(), StringComparison.OrdinalIgnoreCase)) // Match the string "depth" (ordinal case-insensitive)
                             {
                                 goto AlternationBranch14;
                             }
                             
-                            pos += 4;
+                            pos += 5;
                             slice = inputSpan.Slice(pos);
                             goto AlternationMatch;
                             
@@ -564,13 +578,13 @@ unchecked
                         
                         // Branch 15
                         {
-                            if ((uint)slice.Length < 8 ||
-                                !slice.StartsWith("capacity".AsSpan(), StringComparison.OrdinalIgnoreCase)) // Match the string "capacity" (ordinal case-insensitive)
+                            if ((uint)slice.Length < 4 ||
+                                !slice.StartsWith("size".AsSpan(), StringComparison.OrdinalIgnoreCase)) // Match the string "size" (ordinal case-insensitive)
                             {
                                 goto AlternationBranch15;
                             }
                             
-                            pos += 8;
+                            pos += 4;
                             slice = inputSpan.Slice(pos);
                             goto AlternationMatch;
                             
@@ -581,13 +595,13 @@ unchecked
                         
                         // Branch 16
                         {
-                            if ((uint)slice.Length < 9 ||
-                                !slice.StartsWith("threshold".AsSpan(), StringComparison.OrdinalIgnoreCase)) // Match the string "threshold" (ordinal case-insensitive)
+                            if ((uint)slice.Length < 8 ||
+                                !slice.StartsWith("capacity".AsSpan(), StringComparison.OrdinalIgnoreCase)) // Match the string "capacity" (ordinal case-insensitive)
                             {
                                 goto AlternationBranch16;
                             }
                             
-                            pos += 9;
+                            pos += 8;
                             slice = inputSpan.Slice(pos);
                             goto AlternationMatch;
                             
@@ -598,13 +612,13 @@ unchecked
                         
                         // Branch 17
                         {
-                            if ((uint)slice.Length < 4 ||
-                                !slice.StartsWith("code".AsSpan(), StringComparison.OrdinalIgnoreCase)) // Match the string "code" (ordinal case-insensitive)
+                            if ((uint)slice.Length < 9 ||
+                                !slice.StartsWith("threshold".AsSpan(), StringComparison.OrdinalIgnoreCase)) // Match the string "threshold" (ordinal case-insensitive)
                             {
                                 goto AlternationBranch17;
                             }
                             
-                            pos += 4;
+                            pos += 9;
                             slice = inputSpan.Slice(pos);
                             goto AlternationMatch;
                             
@@ -615,13 +629,13 @@ unchecked
                         
                         // Branch 18
                         {
-                            if ((uint)slice.Length < 5 ||
-                                !slice.StartsWith("start".AsSpan(), StringComparison.OrdinalIgnoreCase)) // Match the string "start" (ordinal case-insensitive)
+                            if ((uint)slice.Length < 4 ||
+                                !slice.StartsWith("code".AsSpan(), StringComparison.OrdinalIgnoreCase)) // Match the string "code" (ordinal case-insensitive)
                             {
                                 goto AlternationBranch18;
                             }
                             
-                            pos += 5;
+                            pos += 4;
                             slice = inputSpan.Slice(pos);
                             goto AlternationMatch;
                             
@@ -631,6 +645,23 @@ unchecked
                         }
                         
                         // Branch 19
+                        {
+                            if ((uint)slice.Length < 5 ||
+                                !slice.StartsWith("start".AsSpan(), StringComparison.OrdinalIgnoreCase)) // Match the string "start" (ordinal case-insensitive)
+                            {
+                                goto AlternationBranch19;
+                            }
+                            
+                            pos += 5;
+                            slice = inputSpan.Slice(pos);
+                            goto AlternationMatch;
+                            
+                            AlternationBranch19:
+                            pos = alternation_starting_pos;
+                            slice = inputSpan.Slice(pos);
+                        }
+                        
+                        // Branch 20
                         {
                             if ((uint)slice.Length < 3 ||
                                 !slice.StartsWith("end".AsSpan(), StringComparison.OrdinalIgnoreCase)) // Match the string "end" (ordinal case-insensitive)
