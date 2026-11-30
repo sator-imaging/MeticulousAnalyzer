@@ -2292,28 +2292,41 @@ class C
         }
 
         [TestMethod]
-        public async Task SMA8030_Compliant_LastIfAtMethodRootLevel_WithIncompleteElseIf()
+        public async Task SMA8030_Violation_LastIfWithElse_IncompleteExit()
         {
             var test = @"
 class C
 {
-    void DoWork() { }
-
-    void M(bool cond1, bool cond2)
+    void AtMethodStart(bool cond1, bool cond2)
     {
-        DoWork();
-
         if (cond1)
         {
-            return;
         }
         else if (cond2)
         {
-            // Last if statement can omit return
+            {|#0:return|};
+        }
+    }
+
+    void AfterEarlyExit(bool foo, bool bar)
+    {
+        if (foo)
+        {
+            return;
+        }
+
+        if (bar)
+        {
+            {|#1:return|};
+        }
+        else
+        {
         }
     }
 }";
-            await VerifyCS.VerifyAnalyzerAsync(test);
+            var expected0 = VerifyCS.Diagnostic(MidFlowBranchAnalyzer.RuleId_MidFlowBranch).WithLocation(0);
+            var expected1 = VerifyCS.Diagnostic(MidFlowBranchAnalyzer.RuleId_MidFlowBranch).WithLocation(1);
+            await VerifyCS.VerifyAnalyzerAsync(test, expected0, expected1);
         }
 
         [TestMethod]
@@ -2584,7 +2597,7 @@ class C
         }
 
         [TestMethod]
-        public async Task SMA8030_Compliant_LastIfInTryStatement_TryIsLastInMethodLikeBlock()
+        public async Task SMA8030_Violation_LastIfInTryStatement_TryIsLastInMethodLikeBlock()
         {
             var test = @"
 using System;
@@ -2602,7 +2615,7 @@ class C
             y++;
             if (cond)
             {
-                return;
+                {|#0:return|};
             }
             else
             {
@@ -2615,7 +2628,7 @@ class C
             z++;
             if (cond)
             {
-                return;
+                {|#1:return|};
             }
             else
             {
@@ -2628,7 +2641,7 @@ class C
             w++;
             if (cond)
             {
-                throw new InvalidOperationException();
+                {|#2:throw|} new InvalidOperationException();
             }
             else
             {
@@ -2637,7 +2650,10 @@ class C
         }
     }
 }";
-            await VerifyCS.VerifyAnalyzerAsync(test);
+            var expected0 = VerifyCS.Diagnostic(MidFlowBranchAnalyzer.RuleId_MidFlowBranch).WithLocation(0);
+            var expected1 = VerifyCS.Diagnostic(MidFlowBranchAnalyzer.RuleId_MidFlowBranch).WithLocation(1);
+            var expected2 = VerifyCS.Diagnostic(MidFlowBranchAnalyzer.RuleId_MidFlowBranch).WithLocation(2);
+            await VerifyCS.VerifyAnalyzerAsync(test, expected0, expected1, expected2);
         }
 
         [TestMethod]
