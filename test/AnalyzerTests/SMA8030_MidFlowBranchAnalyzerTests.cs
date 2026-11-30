@@ -2292,12 +2292,12 @@ class C
         }
 
         [TestMethod]
-        public async Task SMA8030_Violation_LastIfWithElse_IncompleteExit()
+        public async Task SMA8030_Violation_LastIfAtMethodRootLevel_WithIncompleteElseIf()
         {
             var test = @"
 class C
 {
-    void AtMethodStart(bool cond1, bool cond2)
+    void M(bool cond1, bool cond2)
     {
         if (cond1)
         {
@@ -2307,7 +2307,17 @@ class C
             {|#0:return|};
         }
     }
+}";
+            var expected = VerifyCS.Diagnostic(MidFlowBranchAnalyzer.RuleId_MidFlowBranch).WithLocation(0);
+            await VerifyCS.VerifyAnalyzerAsync(test, expected);
+        }
 
+        [TestMethod]
+        public async Task SMA8030_Violation_LastIfAfterEarlyExit_WithIncompleteElse()
+        {
+            var test = @"
+class C
+{
     void AfterEarlyExit(bool foo, bool bar)
     {
         if (foo)
@@ -2317,16 +2327,15 @@ class C
 
         if (bar)
         {
-            {|#1:return|};
+            {|#0:return|};
         }
         else
         {
         }
     }
 }";
-            var expected0 = VerifyCS.Diagnostic(MidFlowBranchAnalyzer.RuleId_MidFlowBranch).WithLocation(0);
-            var expected1 = VerifyCS.Diagnostic(MidFlowBranchAnalyzer.RuleId_MidFlowBranch).WithLocation(1);
-            await VerifyCS.VerifyAnalyzerAsync(test, expected0, expected1);
+            var expected = VerifyCS.Diagnostic(MidFlowBranchAnalyzer.RuleId_MidFlowBranch).WithLocation(0);
+            await VerifyCS.VerifyAnalyzerAsync(test, expected);
         }
 
         [TestMethod]
