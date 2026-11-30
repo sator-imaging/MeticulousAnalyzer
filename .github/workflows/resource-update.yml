@@ -43,6 +43,7 @@ jobs:
     # Required for nuget-push action
     - uses: actions/upload-artifact@v4
       with:
+        retention-days: 1
         name: ${{ github.job }}-attempt${{ github.run_attempt }}
         path: |
           src/**/Release/*.nupkg
