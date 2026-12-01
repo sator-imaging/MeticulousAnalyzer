@@ -127,5 +127,29 @@ namespace Test
 ";
             await VerifyCS.VerifyAnalyzerAsync(test);
         }
+
+        [TestMethod]
+        public async Task SMA0032_Violation_ImplicitBoxing_NestedReturnExpressionSuppressionComment()
+        {
+            var test = @"
+namespace Test
+{
+    struct MyStruct {}
+
+    class Program
+    {
+        object Method(MyStruct myStruct, bool condition)
+        {
+            // allow boxing
+            return condition ? {|#0:myStruct|} : null;
+        }
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(StructAnalyzer.RuleId_ImplicitBoxing)
+                .WithLocation(markupKey: 0)
+                .WithArguments("MyStruct", "object");
+            await VerifyCS.VerifyAnalyzerAsync(test, expected);
+        }
     }
 }
