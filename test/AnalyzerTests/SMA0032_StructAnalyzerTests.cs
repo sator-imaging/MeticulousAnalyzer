@@ -141,7 +141,7 @@ namespace Test
         object Method(MyStruct myStruct, bool condition)
         {
             // allow boxing
-            return condition ? {|#0:myStruct|} : null;
+            return condition ? myStruct : null;
         }
     }
 }
