@@ -175,7 +175,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
             if (op.Operand.Type.IsValueType && op.Type.IsReferenceType)
             {
                 if (Core.IsSuppressedByComment(op, SuppressionComment)
-                    || (op.Syntax.Parent is ReturnStatementSyntax returnStatement
+                    || (op.Syntax.FirstAncestorOrSelf<StatementSyntax>() is ReturnStatementSyntax returnStatement
                         && Core.IsSuppressedByComment(returnStatement, SuppressionComment)))
                     return;
 

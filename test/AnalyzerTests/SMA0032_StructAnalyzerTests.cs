@@ -129,7 +129,7 @@ namespace Test
         }
 
         [TestMethod]
-        public async Task SMA0032_Violation_ImplicitBoxing_NestedReturnExpressionSuppressionComment()
+        public async Task SMA0032_Compliant_ImplicitBoxing_NestedReturnExpressionSuppressionComment()
         {
             var test = @"
 namespace Test
@@ -146,10 +146,7 @@ namespace Test
     }
 }
 ";
-            var expected = VerifyCS.Diagnostic(StructAnalyzer.RuleId_ImplicitBoxing)
-                .WithLocation(markupKey: 0)
-                .WithArguments("MyStruct", "object");
-            await VerifyCS.VerifyAnalyzerAsync(test, expected);
+            await VerifyCS.VerifyAnalyzerAsync(test);
         }
     }
 }
