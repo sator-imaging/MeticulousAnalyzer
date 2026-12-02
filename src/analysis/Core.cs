@@ -489,21 +489,29 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal static bool IsSuppressedByCommentIncludingContainingInvocationOrStatement(SyntaxNode? node, string suppressionComment, bool isDiscardOperation = false)
         {
-            if (node != null && (suppressionComment == Analyzers.StructAnalyzer.SuppressionComment
-                || suppressionComment == Analyzers.EnumAnalyzer.SuppressionComment))
+            if (node == null)
             {
-                if (CheckLeadingCommentOrContainingInvocation(node, suppressionComment)
-                    || (node.FirstAncestorOrSelf<StatementSyntax>() is { } statement
-                        && (
-                            (statement is ExpressionStatementSyntax && HasSuppressionComment(statement, suppressionComment))
-                            || IsSuppressedByComment(statement, suppressionComment)
-                        )))
-                {
-                    return true;
-                }
+                return false;
+            }
+            
+            if (IsSuppressedByComment(node, suppressionComment, isDiscardOperation))
+            {
+                return true;
             }
 
-            return IsSuppressedByComment(node, suppressionComment, isDiscardOperation);
+            if (node.FirstAncestorOrSelf<StatementSyntax>(ascendOutOfTrivia: false) is { } statement
+                && HasSuppressionComment(statement, suppressionComment))
+            {
+                return true;
+            }
+            
+            if (node.FirstAncestorOrSelf<InvocationExpressionSyntax>(ascendOutOfTrivia: false) is { } invocation
+                && HasSuppressionComment(invocation, suppressionComment))
+            {
+                return true;
+            }
+
+            return false;
         }
 
         internal static string GetPrecedingComments(SyntaxNode? node)
