@@ -431,6 +431,16 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal static bool IsSuppressedByComment(IOperation operation, string suppressionComment)
         {
+            if (suppressionComment == Analyzers.StructAnalyzer.SuppressionComment
+                || suppressionComment == Analyzers.EnumAnalyzer.SuppressionComment)
+            {
+                var syntax = operation.Syntax;
+                if (syntax != null && CheckLeadingCommentOrContainingInvocation(syntax, suppressionComment))
+                {
+                    return true;
+                }
+            }
+
             var parentOp = operation.Parent;
 
             return (parentOp is ISimpleAssignmentOperation assignOp && IsSuppressedByComment(assignOp.Syntax, suppressionComment, isDiscardOperation: assignOp.Target is IDiscardOperation))

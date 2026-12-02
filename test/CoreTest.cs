@@ -575,7 +575,7 @@ class C {
         }
 
         [TestMethod]
-        public void IsSuppressedByComment_EnumAnalyzerSuppressionComment_Operation_DoesNotSpecialCaseLeadingInvocation()
+        public void IsSuppressedByComment_EnumAnalyzerSuppressionComment_Operation_ReturnsTrue()
         {
             var source = @"
 class C {
@@ -592,7 +592,7 @@ class C {
             var arg = invocation.ArgumentList.Arguments[0];
             var op = model.GetOperation(arg.Expression);
 
-            Assert.IsFalse(Core.IsSuppressedByComment(op, SatorImaging.MeticulousAnalyzer.Analysis.Analyzers.EnumAnalyzer.SuppressionComment));
+            Assert.IsTrue(Core.IsSuppressedByComment(op, SatorImaging.MeticulousAnalyzer.Analysis.Analyzers.EnumAnalyzer.SuppressionComment));
         }
 
         [TestMethod]
