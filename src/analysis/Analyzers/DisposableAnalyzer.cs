@@ -934,15 +934,13 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
             }
 
 
+            // !! REPORT !!
             if (syntax.FirstAncestorOrSelf<StatementSyntax>() is { } reportStatement
                 && Core.IsSuppressedByComment(reportStatement, SuppressionComment))
             {
-                goto NO_WARN;
-            }
-
-            // !! REPORT !!
             context.ReportDiagnostic(Diagnostic.Create(
                 Rule_MissingUsing, syntax.GetLocation(), disposableSymbol.ToDiagnosticMessageName()));
+        }
 
             return;
 
