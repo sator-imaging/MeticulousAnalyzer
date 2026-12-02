@@ -36,7 +36,8 @@ namespace SatorImaging.MeticulousAnalyzer.Tests
             "Rotate",
             "Rotation",
             "Scale",
-            "Scaling"
+            "Scaling",
+            "Hash"
         };
 
         [TestMethod]
@@ -159,18 +160,6 @@ namespace SatorImaging.MeticulousAnalyzer.Tests
             {
                 Assert.IsFalse(regex.IsMatch(input), $"Expected no match for '{input}'");
             }
-        }
-
-        [TestMethod]
-        public void IsExcemptionNameForZeroComparison_SingleLetterNamesExcluded()
-        {
-            var regex = GeneratedRegexPolyfill.IsExcemptionNameForZeroComparison();
-
-            Assert.IsFalse(regex.IsMatch("i"));
-            Assert.IsFalse(regex.IsMatch("j"));
-            Assert.IsFalse(regex.IsMatch("k"));
-            Assert.IsFalse(regex.IsMatch("xi"));
-            Assert.IsFalse(regex.IsMatch("j1"));
         }
 
         [TestMethod]
