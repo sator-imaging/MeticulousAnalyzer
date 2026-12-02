@@ -794,12 +794,6 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                     }
                 }
 
-                if (syntax.FirstAncestorOrSelf<StatementSyntax>() is { } statement
-                    && Core.IsSuppressedByComment(statement, SuppressionComment))
-                {
-                    return true;
-                }
-
                 // Return statement?
                 // --> Method() => new Disposable();
                 // --> Method() { return new Disposable(); }
@@ -939,6 +933,12 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                 }
             }
 
+
+            if (syntax.FirstAncestorOrSelf<StatementSyntax>() is { } reportStatement
+                && Core.IsSuppressedByComment(reportStatement, SuppressionComment))
+            {
+                goto NO_WARN;
+            }
 
             // !! REPORT !!
             context.ReportDiagnostic(Diagnostic.Create(
