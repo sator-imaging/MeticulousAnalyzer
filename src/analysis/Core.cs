@@ -499,7 +499,8 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis
                 return true;
             }
 
-            if (node.FirstAncestorOrSelf<ReturnStatementSyntax>(ascendOutOfTrivia: false) is { } statement
+            if (node.FirstAncestorOrSelf<StatementSyntax>(ascendOutOfTrivia: false) is { } statement
+                && statement is ReturnStatementSyntax or LocalDeclarationStatementSyntax
                 && HasSuppressionComment(statement, suppressionComment))
             {
                 return true;
