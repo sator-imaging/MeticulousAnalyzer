@@ -935,12 +935,12 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
 
 
             // !! REPORT !!
-            if (syntax.FirstAncestorOrSelf<StatementSyntax>() is { } reportStatement
-                && Core.IsSuppressedByComment(reportStatement, SuppressionComment))
+            if (syntax.FirstAncestorOrSelf<StatementSyntax>() is not { } reportStatement
+                || !Core.IsSuppressedByComment(reportStatement, SuppressionComment))
             {
-            context.ReportDiagnostic(Diagnostic.Create(
-                Rule_MissingUsing, syntax.GetLocation(), disposableSymbol.ToDiagnosticMessageName()));
-        }
+                context.ReportDiagnostic(Diagnostic.Create(
+                    Rule_MissingUsing, syntax.GetLocation(), disposableSymbol.ToDiagnosticMessageName()));
+            }
 
             return;
 
