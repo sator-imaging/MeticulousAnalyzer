@@ -558,7 +558,7 @@ class MyClass {}
         }
 
         [TestMethod]
-        public void IsSuppressedByComment_EnumAnalyzerSuppressionComment_SyntaxNode_ReturnsTrue()
+        public void IsSuppressedByComment_EnumAnalyzerSuppressionComment_SyntaxNode_DoesNotSpecialCaseLeadingInvocation()
         {
             var tree = CSharpSyntaxTree.ParseText(@"
 class C {
@@ -571,11 +571,11 @@ class C {
 ");
             var invocation = FindFirst<InvocationExpressionSyntax>(tree.GetRoot());
             var arg = invocation.ArgumentList.Arguments[0];
-            Assert.IsTrue(Core.IsSuppressedByComment(arg, SatorImaging.MeticulousAnalyzer.Analysis.Analyzers.EnumAnalyzer.SuppressionComment));
+            Assert.IsFalse(Core.IsSuppressedByComment(arg, SatorImaging.MeticulousAnalyzer.Analysis.Analyzers.EnumAnalyzer.SuppressionComment));
         }
 
         [TestMethod]
-        public void IsSuppressedByComment_EnumAnalyzerSuppressionComment_Operation_ReturnsTrue()
+        public void IsSuppressedByComment_EnumAnalyzerSuppressionComment_Operation_DoesNotSpecialCaseLeadingInvocation()
         {
             var source = @"
 class C {
@@ -592,7 +592,28 @@ class C {
             var arg = invocation.ArgumentList.Arguments[0];
             var op = model.GetOperation(arg.Expression);
 
-            Assert.IsTrue(Core.IsSuppressedByComment(op, SatorImaging.MeticulousAnalyzer.Analysis.Analyzers.EnumAnalyzer.SuppressionComment));
+            Assert.IsFalse(Core.IsSuppressedByComment(op, SatorImaging.MeticulousAnalyzer.Analysis.Analyzers.EnumAnalyzer.SuppressionComment));
+        }
+
+        [TestMethod]
+        public void IsSuppressedByCommentIncludingContainingInvocation_EnumAnalyzerSuppressionComment_Operation_ReturnsTrue()
+        {
+            var source = @"
+class C {
+    void M() {
+        // Allow enum conversion
+        Foo(1);
+    }
+    void Foo(int a) {}
+}";
+            var comp = CreateCompilation(source);
+            var tree = comp.SyntaxTrees[0];
+            var model = comp.GetSemanticModel(tree);
+            var invocation = FindFirst<InvocationExpressionSyntax>(tree.GetRoot());
+            var arg = invocation.ArgumentList.Arguments[0];
+            var op = model.GetOperation(arg.Expression);
+
+            Assert.IsTrue(Core.IsSuppressedByCommentIncludingContainingInvocation(op, SatorImaging.MeticulousAnalyzer.Analysis.Analyzers.EnumAnalyzer.SuppressionComment));
         }
 
         [TestMethod]

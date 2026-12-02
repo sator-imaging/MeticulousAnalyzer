@@ -174,7 +174,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
             // Boxing conversion from value type to reference type (including interface)
             if (op.Operand.Type.IsValueType && op.Type.IsReferenceType)
             {
-                if (Core.IsSuppressedByComment(op, SuppressionComment)
+                if (Core.IsSuppressedByCommentIncludingContainingInvocation(op, SuppressionComment)
                     || (op.Syntax.FirstAncestorOrSelf<StatementSyntax>() is ReturnStatementSyntax returnStatement
                         && Core.IsSuppressedByComment(returnStatement, SuppressionComment)))
                     return;

@@ -191,7 +191,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
             var receiverType = op.TargetMethod.ReceiverType;
             if (receiverType?.SpecialType == SpecialType.System_Enum)
             {
-                if (Core.IsSuppressedByComment(op, SuppressionComment))
+                if (Core.IsSuppressedByCommentIncludingContainingInvocation(op, SuppressionComment))
                 {
                     return;
                 }
@@ -265,8 +265,8 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                 // context.Operation: {foo} -> Parent: $"...{foo}..."
                 if (context.Operation.Parent is IOperation parentOp
                         && (
-                            Core.IsSuppressedByComment(parentOp, SuppressionComment)
-                            || (parentOp.Parent is IOperation pp && Core.IsSuppressedByComment(pp, SuppressionComment))
+                            Core.IsSuppressedByCommentIncludingContainingInvocation(parentOp, SuppressionComment)
+                            || (parentOp.Parent is IOperation pp && Core.IsSuppressedByCommentIncludingContainingInvocation(pp, SuppressionComment))
                             || (
                                 parentOp.Syntax.FirstAncestorOrSelf<StatementSyntax>() is { } statement
                                 && Core.IsSuppressedByComment(statement, SuppressionComment)
@@ -315,7 +315,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                 }
             }
 
-            if (Core.IsSuppressedByComment(op, SuppressionComment))
+            if (Core.IsSuppressedByCommentIncludingContainingInvocation(op, SuppressionComment))
             {
                 return;
             }
