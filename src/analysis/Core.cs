@@ -501,7 +501,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis
 
             if (node.FirstAncestorOrSelf<StatementSyntax>(ascendOutOfTrivia: false) is { } statement
                 && (
-                    IsSuppressedByComment(node, suppressionComment, isDiscardOperation)
+                    IsSuppressedByComment(statement, suppressionComment, isDiscardOperation)
                     || (
                         statement is ExpressionStatementSyntax expr
                         && expr.Expression is InvocationExpressionSyntax invocation
