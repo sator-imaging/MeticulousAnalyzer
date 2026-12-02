@@ -122,7 +122,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
             if (context.Operation is not IInvocationOperation invocation)
                 return;
 
-            if (IsKnownAssertionOrMathMethod(invocation))
+            if (IsKnownExemptMethod(invocation))
                 return;
 
             var method = invocation.TargetMethod;
@@ -258,9 +258,9 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                 return;
             }
 
-            // Test framework methods are exempt from all checks.
+            // Known exempt methods are exempt from all checks.
             var invocationOp = argOp.Parent as IInvocationOperation;
-            if (invocationOp != null && IsKnownAssertionOrMathMethod(invocationOp))
+            if (invocationOp != null && IsKnownExemptMethod(invocationOp))
             {
                 return;
             }
@@ -269,11 +269,6 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
 
             // 'null', 'default', or 'default(T)' is not allowed at all.
             if (!IsPossibleOperation(argValue, out var requireReporting))
-            {
-                return;
-            }
-
-            if (invocationOp?.TargetMethod.Name == "ConfigureAwait")
             {
                 return;
             }
@@ -380,8 +375,11 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
             return false;
         }
 
-        private static bool IsKnownAssertionOrMathMethod(IInvocationOperation invocation)
+        private static bool IsKnownExemptMethod(IInvocationOperation invocation)
         {
+            if (invocation.TargetMethod.Name == "ConfigureAwait")
+                return true;
+
             return invocation.TargetMethod.ContainingType?.Name
                 is "Must" or "Assert" or "Debug"
                 // NOTE: 'Mathf' and 'math' for Unity engine and Burst compiler
