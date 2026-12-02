@@ -78,6 +78,44 @@ namespace Test
         }
 
         [TestMethod]
+        public async Task SMA8000_Compliant_ConfigureAwaitLiteralArgument()
+        {
+            var test = @"
+using System.Threading.Tasks;
+namespace Test
+{
+    public class CTest
+    {
+        public async Task Test()
+        {
+            await Task.Delay(1).ConfigureAwait(false);
+        }
+    }
+}
+";
+            await VerifyCS.VerifyAnalyzerAsync(test);
+        }
+
+        [TestMethod]
+        public async Task SMA8000_Compliant_ConfigureAwaitBooleanExpression()
+        {
+            var test = @"
+using System.Threading.Tasks;
+namespace Test
+{
+    public class CTest
+    {
+        public async Task Test(bool value)
+        {
+            await Task.Delay(1).ConfigureAwait(value == false);
+        }
+    }
+}
+";
+            await VerifyCS.VerifyAnalyzerAsync(test);
+        }
+
+        [TestMethod]
         public async Task SMA8000_Violation_SystemNamespaceConstructorStillReported()
         {
             var test = @"
