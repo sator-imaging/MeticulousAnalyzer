@@ -1173,7 +1173,7 @@ namespace Test
 {
     public class C
     {
-        public void M(int time, int position, int translate, int translation, int rotate, int rotation, int scale, int scaling)
+        public void M(int time, int position, int translate, int translation, int rotate, int rotation, int scale, int scaling, int hash, int cursor)
         {
             if (time == 0)
             {
@@ -1204,6 +1204,14 @@ namespace Test
             }
 
             if (scaling == 0)
+            {
+            }
+
+            if (hash == 0)
+            {
+            }
+
+            if (cursor == 0)
             {
             }
         }
