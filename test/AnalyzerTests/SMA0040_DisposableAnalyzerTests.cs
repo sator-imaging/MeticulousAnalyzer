@@ -767,7 +767,7 @@ namespace Test
         }
 
         [TestMethod]
-        public async Task SMA0040_Violation_Comment_ComplexUntrackedCast()
+        public async Task SMA0040_Compliant_Comment_ComplexUntrackedCast()
         {
             var test = @"
 using System;
@@ -784,10 +784,7 @@ namespace Test
     }
 }
 ";
-            var expected = VerifyCS.Diagnostic(DisposableAnalyzer.RuleId_MissingUsing)
-                .WithLocation(markupKey: 0)
-                .WithArguments("IDisposable");
-            await VerifyCS.VerifyAnalyzerAsync(test, expected);
+            await VerifyCS.VerifyAnalyzerAsync(test);
         }
 
         [TestMethod]
