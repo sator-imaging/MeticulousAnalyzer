@@ -633,7 +633,9 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
             // Report untracked cast operation here.
             if (untrackedCastOperandType is not null)
             {
-                if (!Core.IsSuppressedByComment(focusedOp, SuppressionComment))
+                if (!Core.IsSuppressedByComment(focusedOp, SuppressionComment)
+                    && (focusedOp.Syntax.FirstAncestorOrSelf<StatementSyntax>() is not { } statement
+                        || !Core.IsSuppressedByComment(statement, SuppressionComment)))
                 {
                     if (IsDisposable(context, operation.Type))
                     {
@@ -934,8 +936,12 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
 
 
             // !! REPORT !!
-            context.ReportDiagnostic(Diagnostic.Create(
-                Rule_MissingUsing, syntax.GetLocation(), disposableSymbol.ToDiagnosticMessageName()));
+            if (syntax.FirstAncestorOrSelf<StatementSyntax>() is not { } reportStatement
+                || !Core.IsSuppressedByComment(reportStatement, SuppressionComment))
+            {
+                context.ReportDiagnostic(Diagnostic.Create(
+                    Rule_MissingUsing, syntax.GetLocation(), disposableSymbol.ToDiagnosticMessageName()));
+            }
 
             return;
 
