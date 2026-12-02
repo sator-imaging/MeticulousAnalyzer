@@ -191,7 +191,8 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
             var receiverType = op.TargetMethod.ReceiverType;
             if (receiverType?.SpecialType == SpecialType.System_Enum)
             {
-                if (Core.IsSuppressedByCommentIncludingContainingInvocationOrStatement(op.Syntax, SuppressionComment))
+                if (Core.IsSuppressedByComment(op, SuppressionComment)
+                    || Core.IsSuppressedByCommentIncludingContainingInvocationOrStatement(op.Syntax, SuppressionComment))
                 {
                     return;
                 }
@@ -266,7 +267,6 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                 if (context.Operation.Parent is IOperation parentOp
                     && (
                         Core.IsSuppressedByComment(parentOp, SuppressionComment)
-                        || (parentOp.Parent is IOperation pp && Core.IsSuppressedByComment(pp, SuppressionComment))
                         || Core.IsSuppressedByCommentIncludingContainingInvocationOrStatement(parentOp.Syntax, SuppressionComment)
                     )
                 )
@@ -312,7 +312,8 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                 }
             }
 
-            if (Core.IsSuppressedByCommentIncludingContainingInvocationOrStatement(op.Syntax, SuppressionComment))
+            if (Core.IsSuppressedByComment(op, SuppressionComment)
+                || Core.IsSuppressedByCommentIncludingContainingInvocationOrStatement(op.Syntax, SuppressionComment))
             {
                 return;
             }
