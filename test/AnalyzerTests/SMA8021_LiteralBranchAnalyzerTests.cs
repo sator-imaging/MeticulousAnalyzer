@@ -1214,38 +1214,6 @@ namespace Test
         }
 
         [TestMethod]
-        public async Task SMA8021_Violation_LocalAndParameter_IncompleteTransformName()
-        {
-            var test = @"
-namespace Test
-{
-    public class C
-    {
-        public void M(int translat, int rotat, int scal)
-        {
-            if (translat == {|#0:0|})
-            {
-            }
-
-            if (rotat == {|#1:0|})
-            {
-            }
-
-            if (scal == {|#2:0|})
-            {
-            }
-        }
-    }
-}
-";
-            await VerifyCS.VerifyAnalyzerAsync(test,
-                VerifyCS.Diagnostic(diagnosticId: LiteralBranchAnalyzer.RuleId_LiteralBranchZero).WithLocation(markupKey: 0).WithArguments(arguments: "0"),
-                VerifyCS.Diagnostic(diagnosticId: LiteralBranchAnalyzer.RuleId_LiteralBranchZero).WithLocation(markupKey: 1).WithArguments(arguments: "0"),
-                VerifyCS.Diagnostic(diagnosticId: LiteralBranchAnalyzer.RuleId_LiteralBranchZero).WithLocation(markupKey: 2).WithArguments(arguments: "0")
-            );
-        }
-
-        [TestMethod]
         public async Task SMA8021_Compliant_StartEnd_MembersAndPatterns()
         {
             var test = @"

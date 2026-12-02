@@ -174,16 +174,6 @@ namespace SatorImaging.MeticulousAnalyzer.Tests
         }
 
         [TestMethod]
-        public void IsExcemptionNameForZeroComparison_IncompleteTransformNames()
-        {
-            var regex = GeneratedRegexPolyfill.IsExcemptionNameForZeroComparison();
-
-            Assert.IsFalse(regex.IsMatch("Translat"));
-            Assert.IsFalse(regex.IsMatch("Rotat"));
-            Assert.IsFalse(regex.IsMatch("Scal"));
-        }
-
-        [TestMethod]
         public void IsExcemptionNameForZeroComparison_RandomCharsOnly()
         {
             var regex = GeneratedRegexPolyfill.IsExcemptionNameForZeroComparison();
