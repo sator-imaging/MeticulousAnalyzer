@@ -575,6 +575,24 @@ class C {
         }
 
         [TestMethod]
+        public void IsSuppressedByCommentIncludingContainingInvocation_EnumAnalyzerSuppressionComment_SyntaxNode_ReturnsTrue()
+        {
+            var tree = CSharpSyntaxTree.ParseText(@"
+class C {
+    void M() {
+        // Allow enum conversion
+        Foo(1);
+    }
+    void Foo(int a) {}
+}
+");
+            var invocation = FindFirst<InvocationExpressionSyntax>(tree.GetRoot());
+            var arg = invocation.ArgumentList.Arguments[0];
+
+            Assert.IsTrue(Core.IsSuppressedByCommentIncludingContainingInvocation(arg, SatorImaging.MeticulousAnalyzer.Analysis.Analyzers.EnumAnalyzer.SuppressionComment));
+        }
+
+        [TestMethod]
         public void IsSuppressedByComment_EnumAnalyzerSuppressionComment_Operation_ReturnsTrue()
         {
             var source = @"

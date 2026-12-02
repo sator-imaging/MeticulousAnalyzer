@@ -512,6 +512,20 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis
             return false;
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        internal static bool IsSuppressedByCommentIncludingContainingInvocation(SyntaxNode? node, string suppressionComment, bool isDiscardOperation = false)
+        {
+            if (node != null
+                && (suppressionComment == Analyzers.StructAnalyzer.SuppressionComment
+                    || suppressionComment == Analyzers.EnumAnalyzer.SuppressionComment)
+                && CheckLeadingCommentOrContainingInvocation(node, suppressionComment))
+            {
+                return true;
+            }
+
+            return IsSuppressedByComment(node, suppressionComment, isDiscardOperation);
+        }
+
         internal static string GetPrecedingComments(SyntaxNode? node)
         {
             if (node == null) return string.Empty;

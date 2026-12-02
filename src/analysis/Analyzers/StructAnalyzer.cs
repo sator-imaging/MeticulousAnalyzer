@@ -176,7 +176,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
             {
                 if (Core.IsSuppressedByCommentIncludingContainingInvocation(op, SuppressionComment)
                     || (op.Syntax.FirstAncestorOrSelf<StatementSyntax>() is ReturnStatementSyntax returnStatement
-                        && Core.IsSuppressedByComment(returnStatement, SuppressionComment)))
+                        && Core.IsSuppressedByCommentIncludingContainingInvocation(returnStatement, SuppressionComment)))
                     return;
 
                 context.ReportDiagnostic(Diagnostic.Create(
