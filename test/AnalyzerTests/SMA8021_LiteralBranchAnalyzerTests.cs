@@ -1050,13 +1050,17 @@ namespace Test
 {
     public class C
     {
-        public void M(int index, int count, int length, int remove, int search, int add, int exchange, int decrement, int increment, int width, int height, int depth, int size, int capacity, int threshold, int i, int j)
+        public void M(int index, int count, int length, int remove, int search, int add, int exchange, int decrement, int increment, int width, int height, int depth, int size, int capacity, int threshold, int i, int j, int k)
         {
             if (i == 0)
             {
             }
 
             if (j == 0)
+            {
+            }
+
+            if (k == 0)
             {
             }
 
@@ -1169,7 +1173,7 @@ namespace Test
 {
     public class C
     {
-        public void M(int time, int position, int translate, int translation, int rotation, int scale)
+        public void M(int time, int position, int translate, int translation, int rotate, int rotation, int scale, int scaling)
         {
             if (time == 0)
             {
@@ -1187,6 +1191,10 @@ namespace Test
             {
             }
 
+            if (rotate == 0)
+            {
+            }
+
             if (rotation == 0)
             {
             }
@@ -1194,11 +1202,47 @@ namespace Test
             if (scale == 0)
             {
             }
+
+            if (scaling == 0)
+            {
+            }
         }
     }
 }
 ";
             await VerifyCS.VerifyAnalyzerAsync(test);
+        }
+
+        [TestMethod]
+        public async Task SMA8021_Violation_LocalAndParameter_IncompleteTransformName()
+        {
+            var test = @"
+namespace Test
+{
+    public class C
+    {
+        public void M(int translat, int rotat, int scal)
+        {
+            if (translat == {|#0:0|})
+            {
+            }
+
+            if (rotat == {|#1:0|})
+            {
+            }
+
+            if (scal == {|#2:0|})
+            {
+            }
+        }
+    }
+}
+";
+            await VerifyCS.VerifyAnalyzerAsync(test,
+                VerifyCS.Diagnostic(diagnosticId: LiteralBranchAnalyzer.RuleId_LiteralBranchZero).WithLocation(markupKey: 0).WithArguments(arguments: "0"),
+                VerifyCS.Diagnostic(diagnosticId: LiteralBranchAnalyzer.RuleId_LiteralBranchZero).WithLocation(markupKey: 1).WithArguments(arguments: "0"),
+                VerifyCS.Diagnostic(diagnosticId: LiteralBranchAnalyzer.RuleId_LiteralBranchZero).WithLocation(markupKey: 2).WithArguments(arguments: "0")
+            );
         }
 
         [TestMethod]

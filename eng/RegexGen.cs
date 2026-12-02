@@ -18,7 +18,7 @@ const string OutputClassName = "GeneratedRegexPolyfill";
 
 (string TargetNamespace, string Name, string Pattern, string Options)[] RegexPatterns = new[]
 {
-    ("SatorImaging.MeticulousAnalyzer.Analysis", "IsExcemptionNameForZeroComparison", @"^len|^num|Length|Count|Index|Remove|Search|Add|Exchange|Decrement|Increment|Width|Height|Depth|Size|Capacity|Threshold|Code|Start|End|Time|Pos|Translat(?:e|ion)|Rotat(?:e|ion)|Scal(?:e|ing)", "RegexOptions.IgnoreCase"),
+    ("SatorImaging.MeticulousAnalyzer.Analysis", "IsExcemptionNameForZeroComparison", @"^len|^num|Length|Count|Index|Remove|Search|Add|Exchange|Decrement|Increment|Width|Height|Depth|Size|Capacity|Threshold|Code|Start|End|Time|Pos|Translate|Translation|Rotate|Rotation|Scale|Scaling", "RegexOptions.IgnoreCase"),
 };
 
 if (args.Length == 0 || string.IsNullOrWhiteSpace(args[0]))
@@ -113,6 +113,11 @@ try
     string generatedCode = string.Join("\n\n", generatedFiles.Select(f => File.ReadAllText(f)))
         .Replace("\r\n", "\n")
         .Replace("\r", "\n");
+
+    generatedCode = Regex.Replace(
+        generatedCode,
+        @"StartsWith\(""([^""]*)"", StringComparison\.OrdinalIgnoreCase\)",
+        "StartsWith(\"$1\".AsSpan(), StringComparison.OrdinalIgnoreCase)");
 
     // Strip "file " modifier as required
     generatedCode = Regex.Replace(generatedCode, @"\bfile\s+", "internal ");

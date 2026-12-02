@@ -31,9 +31,12 @@ namespace SatorImaging.MeticulousAnalyzer.Tests
             "End",
             "Time",
             "Pos",
-            "Translat",
-            "Rotat",
-            "Scale"
+            "Translate",
+            "Translation",
+            "Rotate",
+            "Rotation",
+            "Scale",
+            "Scaling"
         };
 
         [TestMethod]
@@ -159,16 +162,25 @@ namespace SatorImaging.MeticulousAnalyzer.Tests
         }
 
         [TestMethod]
-        public void IsExcemptionNameForZeroComparison_SingleLetterNames()
+        public void IsExcemptionNameForZeroComparison_SingleLetterNamesExcluded()
         {
             var regex = GeneratedRegexPolyfill.IsExcemptionNameForZeroComparison();
 
-            Assert.IsTrue(regex.IsMatch("i"));
-            Assert.IsTrue(regex.IsMatch("I"));
-            Assert.IsTrue(regex.IsMatch("j"));
-            Assert.IsTrue(regex.IsMatch("J"));
+            Assert.IsFalse(regex.IsMatch("i"));
+            Assert.IsFalse(regex.IsMatch("j"));
+            Assert.IsFalse(regex.IsMatch("k"));
             Assert.IsFalse(regex.IsMatch("xi"));
             Assert.IsFalse(regex.IsMatch("j1"));
+        }
+
+        [TestMethod]
+        public void IsExcemptionNameForZeroComparison_IncompleteTransformNames()
+        {
+            var regex = GeneratedRegexPolyfill.IsExcemptionNameForZeroComparison();
+
+            Assert.IsFalse(regex.IsMatch("Translat"));
+            Assert.IsFalse(regex.IsMatch("Rotat"));
+            Assert.IsFalse(regex.IsMatch("Scal"));
         }
 
         [TestMethod]
