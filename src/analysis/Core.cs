@@ -494,11 +494,6 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis
                 return false;
             }
             
-            if (IsSuppressedByComment(node, suppressionComment, isDiscardOperation))
-            {
-                return true;
-            }
-
             if (HasSuppressionComment(node, suppressionComment)
                 || (
                     node.FirstAncestorOrSelf<StatementSyntax>(ascendOutOfTrivia: false) is { } statement
