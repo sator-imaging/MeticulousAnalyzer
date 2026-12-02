@@ -2,7 +2,7 @@
 //     Source generated files collected:
 //     - RegexGenerator.g.cs
 //     Patterns:
-//     - IsExcemptionNameForZeroComparison: @"^len|^num|Length|Count|Index|Remove|Search|Add|Exchange|Decrement|Increment|Width|Height|Depth|Size|Capacity|Threshold|Code|Start|End|Time|Pos|Translat(?:e|ion)|Rotat(?:e|ion)|Scal(?:e|ing)|Hash", RegexOptions.IgnoreCase
+//     - IsExcemptionNameForZeroComparison: @"^len|^num|Length|Count|Index|Remove|Search|Add|Exchange|Decrement|Increment|Width|Height|Depth|Size|Capacity|Threshold|Code|Start|End|Time|Pos|Translat(?:e|ion)|Rotat(?:e|ion)|Scal(?:e|ing)|Hash|Cursor", RegexOptions.IgnoreCase
 // </auto-generated>
 
 namespace SatorImaging.MeticulousAnalyzer.Analysis
@@ -26,7 +26,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis
         /// <remarks>
         /// Pattern explanation:<br/>
         /// <code>
-        /// ○ Match with 26 alternative expressions, atomically.<br/>
+        /// ○ Match with 27 alternative expressions, atomically.<br/>
         ///     ○ Match a sequence of expressions.<br/>
         ///         ○ Match if at the beginning of the string.<br/>
         ///         ○ Match a character in the set [Ll].<br/>
@@ -212,6 +212,13 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis
         ///         ○ Match a character in the set [Aa].<br/>
         ///         ○ Match a character in the set [Ss].<br/>
         ///         ○ Match a character in the set [Hh].<br/>
+        ///     ○ Match a sequence of expressions.<br/>
+        ///         ○ Match a character in the set [Cc].<br/>
+        ///         ○ Match a character in the set [Uu].<br/>
+        ///         ○ Match a character in the set [Rr].<br/>
+        ///         ○ Match a character in the set [Ss].<br/>
+        ///         ○ Match a character in the set [Oo].<br/>
+        ///         ○ Match a character in the set [Rr].<br/>
         /// </code>
         /// </remarks>
         [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Text.RegularExpressions.Generator", "7.0.10.26716")]
@@ -240,7 +247,7 @@ namespace System.Text.RegularExpressions.Generated
         /// <summary>Initializes the instance.</summary>
         private IsExcemptionNameForZeroComparison_0()
         {
-            base.pattern = "^len|^num|Length|Count|Index|Remove|Search|Add|Exchange|Decrement|Increment|Width|Height|Depth|Size|Capacity|Threshold|Code|Start|End|Time|Pos|Translat(?:e|ion)|Rotat(?:e|ion)|Scal(?:e|ing)|Hash";
+            base.pattern = "^len|^num|Length|Count|Index|Remove|Search|Add|Exchange|Decrement|Increment|Width|Height|Depth|Size|Capacity|Threshold|Code|Start|End|Time|Pos|Translat(?:e|ion)|Rotat(?:e|ion)|Scal(?:e|ing)|Hash|Cursor";
             base.roptions = RegexOptions.IgnoreCase;
             ValidateMatchTimeout(Utilities.s_defaultTimeout);
             base.internalMatchTimeout = Utilities.s_defaultTimeout;
@@ -343,7 +350,7 @@ unchecked
                     int matchStart = pos;
                     ReadOnlySpan<char> slice = inputSpan.Slice(pos);
                     
-                    // Match with 26 alternative expressions, atomically.
+                    // Match with 27 alternative expressions, atomically.
                     {
                         int alternation_starting_pos = pos;
                         
@@ -873,10 +880,27 @@ unchecked
                             if ((uint)slice.Length < 4 ||
                                 !slice.StartsWith("hash".AsSpan(), StringComparison.OrdinalIgnoreCase)) // Match the string "hash" (ordinal case-insensitive)
                             {
-                                return false; // The input didn't match.
+                                goto AlternationBranch25;
                             }
                             
                             pos += 4;
+                            slice = inputSpan.Slice(pos);
+                            goto AlternationMatch;
+                            
+                            AlternationBranch25:
+                            pos = alternation_starting_pos;
+                            slice = inputSpan.Slice(pos);
+                        }
+                        
+                        // Branch 26
+                        {
+                            if ((uint)slice.Length < 6 ||
+                                !slice.StartsWith("cursor".AsSpan(), StringComparison.OrdinalIgnoreCase)) // Match the string "cursor" (ordinal case-insensitive)
+                            {
+                                return false; // The input didn't match.
+                            }
+                            
+                            pos += 6;
                             slice = inputSpan.Slice(pos);
                         }
                         

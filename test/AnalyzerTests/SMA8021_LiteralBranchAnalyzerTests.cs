@@ -538,8 +538,8 @@ namespace Test
     {
         public void M(string some)
         {
-            int cursor = some.IndexOf('a');
-            if (cursor < {|#0:0|})
+            int foundAt = some.IndexOf('a');
+            if (foundAt < {|#0:0|})
             {
             }
         }

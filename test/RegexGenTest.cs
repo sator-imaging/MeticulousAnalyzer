@@ -37,7 +37,8 @@ namespace SatorImaging.MeticulousAnalyzer.Tests
             "Rotation",
             "Scale",
             "Scaling",
-            "Hash"
+            "Hash",
+            "Cursor"
         };
 
         [TestMethod]
