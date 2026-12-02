@@ -13,6 +13,44 @@ namespace SatorImaging.MeticulousAnalyzer.Tests.AnalyzerTests
     public class SMA8020_LiteralBranchAnalyzerTests
     {
         [TestMethod]
+        public async Task SMA8020_Compliant_AssertCallsAndAssertNamedMethod()
+        {
+            var test = @"
+using System.Diagnostics;
+
+namespace Test
+{
+    public class C
+    {
+        public void M(int value, string text, char character)
+        {
+            Debug.Assert(value == 5);
+            Debug.Assert(value is 10);
+            Debug.Assert(text == ""value"");
+            Debug.Assert(character == 'x');
+        }
+
+        private void AssertMethod(int value, string text, char character)
+        {
+            if (value == 15)
+            {
+            }
+
+            if (text == ""value"")
+            {
+            }
+
+            if (character == 'x')
+            {
+            }
+        }
+    }
+}
+";
+            await VerifyCS.VerifyAnalyzerAsync(test);
+        }
+
+        [TestMethod]
         public async Task SMA8020_Violation_BinaryEquals_IntegerLiteral()
         {
             var test = @"
