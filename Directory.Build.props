@@ -37,7 +37,7 @@
   </PropertyGroup>
 
   <PropertyGroup Label="UserMacros">
-    <GlobalPackageVersion>5.3.0-rc.24</GlobalPackageVersion>
+    <GlobalPackageVersion>5.3.0-rc.25</GlobalPackageVersion>
     <GlobalPackageID>SatorImaging.MeticulousAnalyzer</GlobalPackageID>
     <GlobalPackageTitle>Meticulous Analyzer</GlobalPackageTitle>
     <GlobalPackageProduct>$(GlobalPackageTitle)</GlobalPackageProduct>
