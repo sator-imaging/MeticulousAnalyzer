@@ -1166,7 +1166,7 @@ namespace Test
         }
 
         [TestMethod]
-        public async Task SMA8021_Compliant_LocalAndParameter_TimePositionTransforms()
+        public async Task SMA8021_Compliant_LocalAndParameter_TimePositionTransformHashCursorNames()
         {
             var test = @"
 namespace Test
