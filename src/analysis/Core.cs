@@ -500,13 +500,14 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis
             }
 
             if (node.FirstAncestorOrSelf<StatementSyntax>(ascendOutOfTrivia: false) is { } statement
-                && IsSuppressedByComment(node, suppressionComment, isDiscardOperation))
-            {
-                return true;
-            }
-            
-            if (node.FirstAncestorOrSelf<ExpressionSyntax>(ascendOutOfTrivia: false) is { } invocation
-                && HasSuppressionComment(invocation, suppressionComment))
+                && (
+                    IsSuppressedByComment(node, suppressionComment, isDiscardOperation)
+                    || (
+                        statement is ExpressionStatementSyntax expr
+                        && expr.Expression is InvocationExpressionSyntax invocation
+                        && HasSuppressionComment(invocation, suppressionComment)
+                    )
+                ))
             {
                 return true;
             }
