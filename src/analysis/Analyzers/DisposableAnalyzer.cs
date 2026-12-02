@@ -794,6 +794,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                     }
                 }
 
+
                 // Return statement?
                 // --> Method() => new Disposable();
                 // --> Method() { return new Disposable(); }
