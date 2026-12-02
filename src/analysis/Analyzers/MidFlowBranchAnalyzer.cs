@@ -137,7 +137,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
 
                     bool isLastInRootBlock = isRootBlock && i == count - 1;
 
-                    if (isMainFlowStarted && !isLastInRootBlock)
+                    if (isMainFlowStarted && (!isLastInRootBlock || ifStmt.Else != null))
                     {
                         CheckAndReportMidFlowBranches(context, ifStmt);
                     }
