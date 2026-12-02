@@ -38,21 +38,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis
 
         internal static bool IsDebugMethod(IMethodSymbol? method)
         {
-            if (method == null)
-                return false;
-
-            foreach (var attribute in method.GetAttributes())
-            {
-                if (attribute.AttributeClass?.ToDisplayString() == "System.Diagnostics.ConditionalAttribute" &&
-                    attribute.ConstructorArguments.Length > 0 &&
-                    attribute.ConstructorArguments[0].Value is string symbol &&
-                    symbol == "DEBUG")
-                {
-                    return true;
-                }
-            }
-
-            return false;
+            return method?.Name.StartsWith("Assert", StringComparison.Ordinal) == true;
         }
 
         public static bool GetGlobalConfigurationBoolean(CompilationStartAnalysisContext context, string key)

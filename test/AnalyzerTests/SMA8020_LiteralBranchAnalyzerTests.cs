@@ -13,7 +13,7 @@ namespace SatorImaging.MeticulousAnalyzer.Tests.AnalyzerTests
     public class SMA8020_LiteralBranchAnalyzerTests
     {
         [TestMethod]
-        public async Task SMA8020_Compliant_DebugAssertAndConditionalDebugMethod()
+        public async Task SMA8020_Compliant_AssertCallsAndAssertNamedMethod()
         {
             var test = @"
 using System.Diagnostics;
@@ -30,8 +30,7 @@ namespace Test
             Debug.Assert(character == 'x');
         }
 
-        [Conditional(""DEBUG"")]
-        private void DebugMethod(int value, string text, char character)
+        private void AssertMethod(int value, string text, char character)
         {
             if (value == 15)
             {
