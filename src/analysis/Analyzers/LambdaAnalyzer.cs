@@ -93,7 +93,9 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                 //           );
                 if (Core.IsSuppressedByComment(op.Syntax, SuppressionComment) ||
                     // Also check variable declaration.
-                    Core.IsSuppressedByComment(op.Parent, SuppressionComment))
+                    Core.IsSuppressedByComment(op.Parent, SuppressionComment) ||
+                    (op.Syntax.FirstAncestorOrSelf<StatementSyntax>() is { } statement
+                        && Core.IsSuppressedByComment(statement, SuppressionComment)))
                 {
                     return;
                 }

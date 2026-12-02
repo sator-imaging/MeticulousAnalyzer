@@ -263,11 +263,13 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
             if (enumType != null)
             {
                 // context.Operation: {foo} -> Parent: $"...{foo}..."
-                if (context.Operation.Parent is IOperation parentOp
-                    && (
-                        Core.IsSuppressedByComment(parentOp, SuppressionComment)
-                        || (parentOp.Parent is IOperation pp && Core.IsSuppressedByComment(pp, SuppressionComment))
-                    )
+                if ((op.Syntax.FirstAncestorOrSelf<StatementSyntax>() is { } statement
+                        && Core.IsSuppressedByComment(statement, SuppressionComment))
+                    || (context.Operation.Parent is IOperation parentOp
+                        && (
+                            Core.IsSuppressedByComment(parentOp, SuppressionComment)
+                            || (parentOp.Parent is IOperation pp && Core.IsSuppressedByComment(pp, SuppressionComment))
+                        ))
                 )
                 {
                     return;
