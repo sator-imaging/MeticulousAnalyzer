@@ -36,6 +36,25 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis
             return compilation.AssemblyName?.IndexOf("Test", StringComparison.Ordinal) >= 0;
         }
 
+        internal static bool IsDebugMethod(IMethodSymbol? method)
+        {
+            if (method == null)
+                return false;
+
+            foreach (var attribute in method.GetAttributes())
+            {
+                if (attribute.AttributeClass?.ToDisplayString() == "System.Diagnostics.ConditionalAttribute" &&
+                    attribute.ConstructorArguments.Length > 0 &&
+                    attribute.ConstructorArguments[0].Value is string symbol &&
+                    symbol == "DEBUG")
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         public static bool GetGlobalConfigurationBoolean(CompilationStartAnalysisContext context, string key)
         {
             // GlobalOptions is NOT .editorconfig. Just check falsy.
