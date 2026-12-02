@@ -106,5 +106,47 @@ namespace Test
                 .WithArguments("int?", "object");
             await VerifyCS.VerifyAnalyzerAsync(test, expected);
         }
+
+        [TestMethod]
+        public async Task SMA0032_Compliant_ImplicitBoxing_ReturnStatementSuppressionComment()
+        {
+            var test = @"
+namespace Test
+{
+    struct MyStruct {}
+
+    class Program
+    {
+        object Method(MyStruct myStruct)
+        {
+            // allow boxing
+            return myStruct;
+        }
+    }
+}
+";
+            await VerifyCS.VerifyAnalyzerAsync(test);
+        }
+
+        [TestMethod]
+        public async Task SMA0032_Compliant_ImplicitBoxing_NestedReturnExpressionSuppressionComment()
+        {
+            var test = @"
+namespace Test
+{
+    struct MyStruct {}
+
+    class Program
+    {
+        object Method(MyStruct myStruct, bool condition)
+        {
+            // allow boxing
+            return condition ? myStruct : null;
+        }
+    }
+}
+";
+            await VerifyCS.VerifyAnalyzerAsync(test);
+        }
     }
 }
