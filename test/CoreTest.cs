@@ -575,7 +575,7 @@ class C {
         }
 
         [TestMethod]
-        public void IsSuppressedByCommentIncludingContainingInvocation_EnumAnalyzerSuppressionComment_SyntaxNode_ReturnsTrue()
+        public void IsSuppressedByCommentIncludingContainingInvocationOrStatement_EnumAnalyzerSuppressionComment_SyntaxNode_ContainingInvocation_ReturnsTrue()
         {
             var tree = CSharpSyntaxTree.ParseText(@"
 class C {
@@ -589,7 +589,24 @@ class C {
             var invocation = FindFirst<InvocationExpressionSyntax>(tree.GetRoot());
             var arg = invocation.ArgumentList.Arguments[0];
 
-            Assert.IsTrue(Core.IsSuppressedByCommentIncludingContainingInvocation(arg, SatorImaging.MeticulousAnalyzer.Analysis.Analyzers.EnumAnalyzer.SuppressionComment));
+            Assert.IsTrue(Core.IsSuppressedByCommentIncludingContainingInvocationOrStatement(arg, SatorImaging.MeticulousAnalyzer.Analysis.Analyzers.EnumAnalyzer.SuppressionComment));
+        }
+
+        [TestMethod]
+        public void IsSuppressedByCommentIncludingContainingInvocationOrStatement_EnumAnalyzerSuppressionComment_SyntaxNode_ContainingStatement_ReturnsTrue()
+        {
+            var tree = CSharpSyntaxTree.ParseText(@"
+class C {
+    int M() {
+        // Allow enum conversion
+        return Foo();
+    }
+    int Foo() => 1;
+}
+");
+            var invocation = FindFirst<InvocationExpressionSyntax>(tree.GetRoot());
+
+            Assert.IsTrue(Core.IsSuppressedByCommentIncludingContainingInvocationOrStatement(invocation, SatorImaging.MeticulousAnalyzer.Analysis.Analyzers.EnumAnalyzer.SuppressionComment));
         }
 
         [TestMethod]
@@ -611,27 +628,6 @@ class C {
             var op = model.GetOperation(arg.Expression);
 
             Assert.IsFalse(Core.IsSuppressedByComment(op, SatorImaging.MeticulousAnalyzer.Analysis.Analyzers.EnumAnalyzer.SuppressionComment));
-        }
-
-        [TestMethod]
-        public void IsSuppressedByCommentIncludingContainingInvocation_EnumAnalyzerSuppressionComment_Operation_ReturnsTrue()
-        {
-            var source = @"
-class C {
-    void M() {
-        // Allow enum conversion
-        Foo(1);
-    }
-    void Foo(int a) {}
-}";
-            var comp = CreateCompilation(source);
-            var tree = comp.SyntaxTrees[0];
-            var model = comp.GetSemanticModel(tree);
-            var invocation = FindFirst<InvocationExpressionSyntax>(tree.GetRoot());
-            var arg = invocation.ArgumentList.Arguments[0];
-            var op = model.GetOperation(arg.Expression);
-
-            Assert.IsTrue(Core.IsSuppressedByCommentIncludingContainingInvocation(op, SatorImaging.MeticulousAnalyzer.Analysis.Analyzers.EnumAnalyzer.SuppressionComment));
         }
 
         [TestMethod]

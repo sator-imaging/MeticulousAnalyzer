@@ -441,22 +441,6 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis
                 ;
         }
 
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        internal static bool IsSuppressedByCommentIncludingContainingInvocation(IOperation operation, string suppressionComment)
-        {
-            if (suppressionComment == Analyzers.StructAnalyzer.SuppressionComment
-                || suppressionComment == Analyzers.EnumAnalyzer.SuppressionComment)
-            {
-                var syntax = operation.Syntax;
-                if (syntax != null && CheckLeadingCommentOrContainingInvocation(syntax, suppressionComment))
-                {
-                    return true;
-                }
-            }
-
-            return IsSuppressedByComment(operation, suppressionComment);
-        }
-
         internal static SyntaxTrivia GetFirstSingleLineCommentTrivia(SyntaxNode node)
         {
             foreach (var trivia in node.GetFirstToken().LeadingTrivia)
@@ -503,14 +487,20 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        internal static bool IsSuppressedByCommentIncludingContainingInvocation(SyntaxNode? node, string suppressionComment, bool isDiscardOperation = false)
+        internal static bool IsSuppressedByCommentIncludingContainingInvocationOrStatement(SyntaxNode? node, string suppressionComment, bool isDiscardOperation = false)
         {
-            if (node != null
-                && (suppressionComment == Analyzers.StructAnalyzer.SuppressionComment
-                    || suppressionComment == Analyzers.EnumAnalyzer.SuppressionComment)
-                && CheckLeadingCommentOrContainingInvocation(node, suppressionComment))
+            if (node != null && (suppressionComment == Analyzers.StructAnalyzer.SuppressionComment
+                || suppressionComment == Analyzers.EnumAnalyzer.SuppressionComment))
             {
-                return true;
+                if (CheckLeadingCommentOrContainingInvocation(node, suppressionComment)
+                    || (node.FirstAncestorOrSelf<StatementSyntax>() is { } statement
+                        && (
+                            (statement is ExpressionStatementSyntax && HasSuppressionComment(statement, suppressionComment))
+                            || IsSuppressedByComment(statement, suppressionComment)
+                        )))
+                {
+                    return true;
+                }
             }
 
             return IsSuppressedByComment(node, suppressionComment, isDiscardOperation);

@@ -191,7 +191,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
             var receiverType = op.TargetMethod.ReceiverType;
             if (receiverType?.SpecialType == SpecialType.System_Enum)
             {
-                if (Core.IsSuppressedByCommentIncludingContainingInvocation(op, SuppressionComment))
+                if (Core.IsSuppressedByCommentIncludingContainingInvocationOrStatement(op.Syntax, SuppressionComment))
                 {
                     return;
                 }
@@ -265,12 +265,8 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                 // context.Operation: {foo} -> Parent: $"...{foo}..."
                 if (context.Operation.Parent is IOperation parentOp
                         && (
-                            Core.IsSuppressedByCommentIncludingContainingInvocation(parentOp, SuppressionComment)
-                            || (parentOp.Parent is IOperation pp && Core.IsSuppressedByCommentIncludingContainingInvocation(pp, SuppressionComment))
-                            || (
-                                parentOp.Syntax.FirstAncestorOrSelf<StatementSyntax>() is { } statement
-                                && Core.IsSuppressedByCommentIncludingContainingInvocation(statement, SuppressionComment)
-                            )
+                            Core.IsSuppressedByCommentIncludingContainingInvocationOrStatement(parentOp.Syntax, SuppressionComment)
+                            || (parentOp.Parent is IOperation pp && Core.IsSuppressedByCommentIncludingContainingInvocationOrStatement(pp.Syntax, SuppressionComment))
                     )
                 )
                 {
@@ -315,7 +311,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                 }
             }
 
-            if (Core.IsSuppressedByCommentIncludingContainingInvocation(op, SuppressionComment))
+            if (Core.IsSuppressedByCommentIncludingContainingInvocationOrStatement(op.Syntax, SuppressionComment))
             {
                 return;
             }
