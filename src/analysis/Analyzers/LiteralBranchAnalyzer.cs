@@ -274,7 +274,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
         private static bool IsMatchingMemberName(string name)
         {
             if (name.Length == 1)
-                return GeneratedRegexPolyfill.IsExcemptionNameForZeroComparison().IsMatch(name);
+                return name is "i" or "j" or "k";
 
             if (name.Length < 3)
                 return false;
