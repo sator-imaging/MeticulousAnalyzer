@@ -1,5 +1,15 @@
 # Changelog
 
+## [5.3.0-rc.25](https://github.com/sator-imaging/MeticulousAnalyzer/releases/tag/v5.3.0-rc.25) (2026-12-02)
+
+### 🚀 Features
+* feat: extend SMA0024 EnumAnalyzer and SMA7002 LambdaAnalyzer suppression scope by [@sator-imaging](https://github.com/sator-imaging) in [#818](https://github.com/sator-imaging/MeticulousAnalyzer/pull/818)
+* feat: extend SMA0040 DisposableAnalyzer suppression scope by [@sator-imaging](https://github.com/sator-imaging) in [#819](https://github.com/sator-imaging/MeticulousAnalyzer/pull/819)
+
+
+**Full Changelog**: https://github.com/sator-imaging/MeticulousAnalyzer/compare/v5.3.0-rc.24...v5.3.0-rc.25
+
+
 ## [5.3.0-rc.24](https://github.com/sator-imaging/MeticulousAnalyzer/releases/tag/v5.3.0-rc.24) (2026-12-02)
 
 ### 🚀 Features
