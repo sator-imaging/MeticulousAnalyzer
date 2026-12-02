@@ -538,8 +538,8 @@ namespace Test
     {
         public void M(string some)
         {
-            int pos = some.IndexOf('a');
-            if (pos < {|#0:0|})
+            int foundAt = some.IndexOf('a');
+            if (foundAt < {|#0:0|})
             {
             }
         }
@@ -1050,8 +1050,20 @@ namespace Test
 {
     public class C
     {
-        public void M(int index, int count, int length, int remove, int search, int add, int exchange, int decrement, int increment, int width, int height, int depth, int size, int capacity, int threshold)
+        public void M(int index, int count, int length, int remove, int search, int add, int exchange, int decrement, int increment, int width, int height, int depth, int size, int capacity, int threshold, int i, int j, int k)
         {
+            if (i == 0)
+            {
+            }
+
+            if (j == 0)
+            {
+            }
+
+            if (k == 0)
+            {
+            }
+
             if (index >= 0)
             {
             }
@@ -1144,6 +1156,62 @@ namespace Test
 
             int NUM_ENTRIES = 3;
             if (NUM_ENTRIES != 0)
+            {
+            }
+        }
+    }
+}
+";
+            await VerifyCS.VerifyAnalyzerAsync(test);
+        }
+
+        [TestMethod]
+        public async Task SMA8021_Compliant_LocalAndParameter_TimePositionTransformHashCursorNames()
+        {
+            var test = @"
+namespace Test
+{
+    public class C
+    {
+        public void M(int time, int position, int translate, int translation, int rotate, int rotation, int scale, int scaling, int hash, int cursor)
+        {
+            if (time == 0)
+            {
+            }
+
+            if (position == 0)
+            {
+            }
+
+            if (translate == 0)
+            {
+            }
+
+            if (translation == 0)
+            {
+            }
+
+            if (rotate == 0)
+            {
+            }
+
+            if (rotation == 0)
+            {
+            }
+
+            if (scale == 0)
+            {
+            }
+
+            if (scaling == 0)
+            {
+            }
+
+            if (hash == 0)
+            {
+            }
+
+            if (cursor == 0)
             {
             }
         }

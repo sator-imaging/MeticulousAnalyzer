@@ -2,7 +2,7 @@
 //     Source generated files collected:
 //     - RegexGenerator.g.cs
 //     Patterns:
-//     - IsExcemptionNameForZeroComparison: @"^len|^num|Length|Count|Index|Remove|Search|Add|Exchange|Decrement|Increment|Width|Height|Depth|Size|Capacity|Threshold|Code|Start|End", RegexOptions.IgnoreCase
+//     - IsExcemptionNameForZeroComparison: @"^len|^num|Length|Count|Index|Remove|Search|Add|Exchange|Decrement|Increment|Width|Height|Depth|Size|Capacity|Threshold|Code|Start|End|Time|Pos|Translat(?:e|ion)|Rotat(?:e|ion)|Scal(?:e|ing)|Hash|Cursor", RegexOptions.IgnoreCase
 // </auto-generated>
 
 namespace SatorImaging.MeticulousAnalyzer.Analysis
@@ -26,7 +26,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis
         /// <remarks>
         /// Pattern explanation:<br/>
         /// <code>
-        /// ○ Match with 20 alternative expressions, atomically.<br/>
+        /// ○ Match with 27 alternative expressions, atomically.<br/>
         ///     ○ Match a sequence of expressions.<br/>
         ///         ○ Match if at the beginning of the string.<br/>
         ///         ○ Match a character in the set [Ll].<br/>
@@ -160,6 +160,65 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis
         ///         ○ Match a character in the set [Ee].<br/>
         ///         ○ Match a character in the set [Nn].<br/>
         ///         ○ Match a character in the set [Dd].<br/>
+        ///     ○ Match a sequence of expressions.<br/>
+        ///         ○ Match a character in the set [Tt].<br/>
+        ///         ○ Match a character in the set [Ii].<br/>
+        ///         ○ Match a character in the set [Mm].<br/>
+        ///         ○ Match a character in the set [Ee].<br/>
+        ///     ○ Match a sequence of expressions.<br/>
+        ///         ○ Match a character in the set [Pp].<br/>
+        ///         ○ Match a character in the set [Oo].<br/>
+        ///         ○ Match a character in the set [Ss].<br/>
+        ///     ○ Match a sequence of expressions.<br/>
+        ///         ○ Match a character in the set [Tt].<br/>
+        ///         ○ Match a character in the set [Rr].<br/>
+        ///         ○ Match a character in the set [Aa].<br/>
+        ///         ○ Match a character in the set [Nn].<br/>
+        ///         ○ Match a character in the set [Ss].<br/>
+        ///         ○ Match a character in the set [Ll].<br/>
+        ///         ○ Match a character in the set [Aa].<br/>
+        ///         ○ Match a character in the set [Tt].<br/>
+        ///         ○ Match with 2 alternative expressions, atomically.<br/>
+        ///             ○ Match a character in the set [Ee].<br/>
+        ///             ○ Match a sequence of expressions.<br/>
+        ///                 ○ Match a character in the set [Ii].<br/>
+        ///                 ○ Match a character in the set [Oo].<br/>
+        ///                 ○ Match a character in the set [Nn].<br/>
+        ///     ○ Match a sequence of expressions.<br/>
+        ///         ○ Match a character in the set [Rr].<br/>
+        ///         ○ Match a character in the set [Oo].<br/>
+        ///         ○ Match a character in the set [Tt].<br/>
+        ///         ○ Match a character in the set [Aa].<br/>
+        ///         ○ Match a character in the set [Tt].<br/>
+        ///         ○ Match with 2 alternative expressions, atomically.<br/>
+        ///             ○ Match a character in the set [Ee].<br/>
+        ///             ○ Match a sequence of expressions.<br/>
+        ///                 ○ Match a character in the set [Ii].<br/>
+        ///                 ○ Match a character in the set [Oo].<br/>
+        ///                 ○ Match a character in the set [Nn].<br/>
+        ///     ○ Match a sequence of expressions.<br/>
+        ///         ○ Match a character in the set [Ss].<br/>
+        ///         ○ Match a character in the set [Cc].<br/>
+        ///         ○ Match a character in the set [Aa].<br/>
+        ///         ○ Match a character in the set [Ll].<br/>
+        ///         ○ Match with 2 alternative expressions, atomically.<br/>
+        ///             ○ Match a character in the set [Ee].<br/>
+        ///             ○ Match a sequence of expressions.<br/>
+        ///                 ○ Match a character in the set [Ii].<br/>
+        ///                 ○ Match a character in the set [Nn].<br/>
+        ///                 ○ Match a character in the set [Gg].<br/>
+        ///     ○ Match a sequence of expressions.<br/>
+        ///         ○ Match a character in the set [Hh].<br/>
+        ///         ○ Match a character in the set [Aa].<br/>
+        ///         ○ Match a character in the set [Ss].<br/>
+        ///         ○ Match a character in the set [Hh].<br/>
+        ///     ○ Match a sequence of expressions.<br/>
+        ///         ○ Match a character in the set [Cc].<br/>
+        ///         ○ Match a character in the set [Uu].<br/>
+        ///         ○ Match a character in the set [Rr].<br/>
+        ///         ○ Match a character in the set [Ss].<br/>
+        ///         ○ Match a character in the set [Oo].<br/>
+        ///         ○ Match a character in the set [Rr].<br/>
         /// </code>
         /// </remarks>
         [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Text.RegularExpressions.Generator", "7.0.10.26716")]
@@ -188,7 +247,7 @@ namespace System.Text.RegularExpressions.Generated
         /// <summary>Initializes the instance.</summary>
         private IsExcemptionNameForZeroComparison_0()
         {
-            base.pattern = "^len|^num|Length|Count|Index|Remove|Search|Add|Exchange|Decrement|Increment|Width|Height|Depth|Size|Capacity|Threshold|Code|Start|End";
+            base.pattern = "^len|^num|Length|Count|Index|Remove|Search|Add|Exchange|Decrement|Increment|Width|Height|Depth|Size|Capacity|Threshold|Code|Start|End|Time|Pos|Translat(?:e|ion)|Rotat(?:e|ion)|Scal(?:e|ing)|Hash|Cursor";
             base.roptions = RegexOptions.IgnoreCase;
             ValidateMatchTimeout(Utilities.s_defaultTimeout);
             base.internalMatchTimeout = Utilities.s_defaultTimeout;
@@ -259,14 +318,14 @@ unchecked
                     // Any possible match is at least 3 characters.
                     if (pos <= inputSpan.Length - 3)
                     {
-                        // The pattern begins with a character in the set [AC-EHILNR-TWac-ehilnr-tw].
+                        // The pattern begins with a character in the set [AC-EHILNPR-TWac-ehilnpr-tw].
                         // Find the next occurrence. If it can't be found, there's no match.
                         ReadOnlySpan<char> span = inputSpan.Slice(pos);
                         for (int i = 0; i < span.Length - 2; i++)
                         {
-                            if (((long)((0xB9947200B9947200UL << (int)(charMinusLow = (uint)span[i] - 'A')) & (charMinusLow - 64)) < 0) &&
-                                ((long)((0x9986190099861900UL << (int)(charMinusLow = (uint)span[i + 1] - 'A')) & (charMinusLow - 64)) < 0) &&
-                                ((long)((0xB08D4840B08D4840UL << (int)(charMinusLow = (uint)span[i + 2] - 'A')) & (charMinusLow - 64)) < 0))
+                            if (((long)((0xB9957200B9957200UL << (int)(charMinusLow = (uint)span[i] - 'A')) & (charMinusLow - 64)) < 0) &&
+                                ((long)((0xB9865900B9865900UL << (int)(charMinusLow = (uint)span[i + 1] - 'A')) & (charMinusLow - 64)) < 0) &&
+                                ((long)((0xB08D7840B08D7840UL << (int)(charMinusLow = (uint)span[i + 2] - 'A')) & (charMinusLow - 64)) < 0))
                             {
                                 base.runtextpos = pos + i;
                                 return true;
@@ -291,7 +350,7 @@ unchecked
                     int matchStart = pos;
                     ReadOnlySpan<char> slice = inputSpan.Slice(pos);
                     
-                    // Match with 20 alternative expressions, atomically.
+                    // Match with 27 alternative expressions, atomically.
                     {
                         int alternation_starting_pos = pos;
                         
@@ -635,10 +694,213 @@ unchecked
                             if ((uint)slice.Length < 3 ||
                                 !slice.StartsWith("end".AsSpan(), StringComparison.OrdinalIgnoreCase)) // Match the string "end" (ordinal case-insensitive)
                             {
-                                return false; // The input didn't match.
+                                goto AlternationBranch19;
                             }
                             
                             pos += 3;
+                            slice = inputSpan.Slice(pos);
+                            goto AlternationMatch;
+                            
+                            AlternationBranch19:
+                            pos = alternation_starting_pos;
+                            slice = inputSpan.Slice(pos);
+                        }
+                        
+                        // Branch 20
+                        {
+                            if ((uint)slice.Length < 4 ||
+                                !slice.StartsWith("time".AsSpan(), StringComparison.OrdinalIgnoreCase)) // Match the string "time" (ordinal case-insensitive)
+                            {
+                                goto AlternationBranch20;
+                            }
+                            
+                            pos += 4;
+                            slice = inputSpan.Slice(pos);
+                            goto AlternationMatch;
+                            
+                            AlternationBranch20:
+                            pos = alternation_starting_pos;
+                            slice = inputSpan.Slice(pos);
+                        }
+                        
+                        // Branch 21
+                        {
+                            if ((uint)slice.Length < 3 ||
+                                !slice.StartsWith("pos".AsSpan(), StringComparison.OrdinalIgnoreCase)) // Match the string "pos" (ordinal case-insensitive)
+                            {
+                                goto AlternationBranch21;
+                            }
+                            
+                            pos += 3;
+                            slice = inputSpan.Slice(pos);
+                            goto AlternationMatch;
+                            
+                            AlternationBranch21:
+                            pos = alternation_starting_pos;
+                            slice = inputSpan.Slice(pos);
+                        }
+                        
+                        // Branch 22
+                        {
+                            if ((uint)slice.Length < 8 ||
+                                !slice.StartsWith("translat".AsSpan(), StringComparison.OrdinalIgnoreCase)) // Match the string "translat" (ordinal case-insensitive)
+                            {
+                                goto AlternationBranch22;
+                            }
+                            
+                            // Match with 2 alternative expressions, atomically.
+                            {
+                                if ((uint)slice.Length < 9)
+                                {
+                                    goto AlternationBranch22;
+                                }
+                                
+                                switch (slice[8])
+                                {
+                                    case 'E' or 'e':
+                                        pos += 9;
+                                        slice = inputSpan.Slice(pos);
+                                        break;
+                                        
+                                    case 'I' or 'i':
+                                        if ((uint)slice.Length < 11 ||
+                                            !slice.Slice(9).StartsWith("on".AsSpan(), StringComparison.OrdinalIgnoreCase)) // Match the string "on" (ordinal case-insensitive)
+                                        {
+                                            goto AlternationBranch22;
+                                        }
+                                        
+                                        pos += 11;
+                                        slice = inputSpan.Slice(pos);
+                                        break;
+                                        
+                                    default:
+                                        goto AlternationBranch22;
+                                }
+                            }
+                            
+                            goto AlternationMatch;
+                            
+                            AlternationBranch22:
+                            pos = alternation_starting_pos;
+                            slice = inputSpan.Slice(pos);
+                        }
+                        
+                        // Branch 23
+                        {
+                            if ((uint)slice.Length < 5 ||
+                                !slice.StartsWith("rotat".AsSpan(), StringComparison.OrdinalIgnoreCase)) // Match the string "rotat" (ordinal case-insensitive)
+                            {
+                                goto AlternationBranch23;
+                            }
+                            
+                            // Match with 2 alternative expressions, atomically.
+                            {
+                                if ((uint)slice.Length < 6)
+                                {
+                                    goto AlternationBranch23;
+                                }
+                                
+                                switch (slice[5])
+                                {
+                                    case 'E' or 'e':
+                                        pos += 6;
+                                        slice = inputSpan.Slice(pos);
+                                        break;
+                                        
+                                    case 'I' or 'i':
+                                        if ((uint)slice.Length < 8 ||
+                                            !slice.Slice(6).StartsWith("on".AsSpan(), StringComparison.OrdinalIgnoreCase)) // Match the string "on" (ordinal case-insensitive)
+                                        {
+                                            goto AlternationBranch23;
+                                        }
+                                        
+                                        pos += 8;
+                                        slice = inputSpan.Slice(pos);
+                                        break;
+                                        
+                                    default:
+                                        goto AlternationBranch23;
+                                }
+                            }
+                            
+                            goto AlternationMatch;
+                            
+                            AlternationBranch23:
+                            pos = alternation_starting_pos;
+                            slice = inputSpan.Slice(pos);
+                        }
+                        
+                        // Branch 24
+                        {
+                            if ((uint)slice.Length < 4 ||
+                                !slice.StartsWith("scal".AsSpan(), StringComparison.OrdinalIgnoreCase)) // Match the string "scal" (ordinal case-insensitive)
+                            {
+                                goto AlternationBranch24;
+                            }
+                            
+                            // Match with 2 alternative expressions, atomically.
+                            {
+                                if ((uint)slice.Length < 5)
+                                {
+                                    goto AlternationBranch24;
+                                }
+                                
+                                switch (slice[4])
+                                {
+                                    case 'E' or 'e':
+                                        pos += 5;
+                                        slice = inputSpan.Slice(pos);
+                                        break;
+                                        
+                                    case 'I' or 'i':
+                                        if ((uint)slice.Length < 7 ||
+                                            !slice.Slice(5).StartsWith("ng".AsSpan(), StringComparison.OrdinalIgnoreCase)) // Match the string "ng" (ordinal case-insensitive)
+                                        {
+                                            goto AlternationBranch24;
+                                        }
+                                        
+                                        pos += 7;
+                                        slice = inputSpan.Slice(pos);
+                                        break;
+                                        
+                                    default:
+                                        goto AlternationBranch24;
+                                }
+                            }
+                            
+                            goto AlternationMatch;
+                            
+                            AlternationBranch24:
+                            pos = alternation_starting_pos;
+                            slice = inputSpan.Slice(pos);
+                        }
+                        
+                        // Branch 25
+                        {
+                            if ((uint)slice.Length < 4 ||
+                                !slice.StartsWith("hash".AsSpan(), StringComparison.OrdinalIgnoreCase)) // Match the string "hash" (ordinal case-insensitive)
+                            {
+                                goto AlternationBranch25;
+                            }
+                            
+                            pos += 4;
+                            slice = inputSpan.Slice(pos);
+                            goto AlternationMatch;
+                            
+                            AlternationBranch25:
+                            pos = alternation_starting_pos;
+                            slice = inputSpan.Slice(pos);
+                        }
+                        
+                        // Branch 26
+                        {
+                            if ((uint)slice.Length < 6 ||
+                                !slice.StartsWith("cursor".AsSpan(), StringComparison.OrdinalIgnoreCase)) // Match the string "cursor" (ordinal case-insensitive)
+                            {
+                                return false; // The input didn't match.
+                            }
+                            
+                            pos += 6;
                             slice = inputSpan.Slice(pos);
                         }
                         

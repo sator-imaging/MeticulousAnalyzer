@@ -28,7 +28,17 @@ namespace SatorImaging.MeticulousAnalyzer.Tests
             "Threshold",
             "Code",
             "Start",
-            "End"
+            "End",
+            "Time",
+            "Pos",
+            "Translate",
+            "Translation",
+            "Rotate",
+            "Rotation",
+            "Scale",
+            "Scaling",
+            "Hash",
+            "Cursor"
         };
 
         [TestMethod]
