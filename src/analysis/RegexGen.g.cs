@@ -2,7 +2,7 @@
 //     Source generated files collected:
 //     - RegexGenerator.g.cs
 //     Patterns:
-//     - IsExcemptionNameForZeroComparison: @"^len|^num|Length|Count|Index|Remove|Search|Add|Exchange|Decrement|Increment|Width|Height|Depth|Size|Capacity|Threshold|Code|Start|End|Time|Pos|Translate|Translation|Rotate|Rotation|Scale|Scaling", RegexOptions.IgnoreCase
+//     - IsExcemptionNameForZeroComparison: @"^len|^num|Length|Count|Index|Remove|Search|Add|Exchange|Decrement|Increment|Width|Height|Depth|Size|Capacity|Threshold|Code|Start|End|Time|Pos|Translat(?:e|ion)|Rotat(?:e|ion)|Scal(?:e|ing)", RegexOptions.IgnoreCase
 // </auto-generated>
 
 namespace SatorImaging.MeticulousAnalyzer.Analysis
@@ -235,7 +235,7 @@ namespace System.Text.RegularExpressions.Generated
         /// <summary>Initializes the instance.</summary>
         private IsExcemptionNameForZeroComparison_0()
         {
-            base.pattern = "^len|^num|Length|Count|Index|Remove|Search|Add|Exchange|Decrement|Increment|Width|Height|Depth|Size|Capacity|Threshold|Code|Start|End|Time|Pos|Translate|Translation|Rotate|Rotation|Scale|Scaling";
+            base.pattern = "^len|^num|Length|Count|Index|Remove|Search|Add|Exchange|Decrement|Increment|Width|Height|Depth|Size|Capacity|Threshold|Code|Start|End|Time|Pos|Translat(?:e|ion)|Rotat(?:e|ion)|Scal(?:e|ing)";
             base.roptions = RegexOptions.IgnoreCase;
             ValidateMatchTimeout(Utilities.s_defaultTimeout);
             base.internalMatchTimeout = Utilities.s_defaultTimeout;
