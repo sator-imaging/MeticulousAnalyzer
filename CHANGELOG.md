@@ -1,5 +1,22 @@
 # Changelog
 
+## [5.3.0-rc.24](https://github.com/sator-imaging/MeticulousAnalyzer/releases/tag/v5.3.0-rc.24) (2026-12-02)
+
+### 🚀 Features
+* fix(StructAnalyzer): SMA0032 allow return suppression comment by [@sator-imaging](https://github.com/sator-imaging) in [#810](https://github.com/sator-imaging/MeticulousAnalyzer/pull/810)
+* feat(SMA8021): exempt single-letter i and j comparisons by [@sator-imaging](https://github.com/sator-imaging) in [#811](https://github.com/sator-imaging/MeticulousAnalyzer/pull/811)
+### ✨ Bug Fixes
+* fix(SMA7050 LinqOperationCodeFixProvider): shorten MethodImpl attributes by [@sator-imaging](https://github.com/sator-imaging) in [#805](https://github.com/sator-imaging/MeticulousAnalyzer/pull/805)
+* fix(ArgumentAnalyzer): exempt ConfigureAwait arguments (SMA8000) by [@sator-imaging](https://github.com/sator-imaging) in [#807](https://github.com/sator-imaging/MeticulousAnalyzer/pull/807)
+### 📚 Other Changes
+* build: remove property requirement by [@sator-imaging](https://github.com/sator-imaging) in [#808](https://github.com/sator-imaging/MeticulousAnalyzer/pull/808)
+* build: chore by [@sator-imaging](https://github.com/sator-imaging) in [#809](https://github.com/sator-imaging/MeticulousAnalyzer/pull/809)
+* chore: reduce artifact retention to one day by [@sator-imaging](https://github.com/sator-imaging) in [#813](https://github.com/sator-imaging/MeticulousAnalyzer/pull/813)
+
+
+**Full Changelog**: https://github.com/sator-imaging/MeticulousAnalyzer/compare/v5.3.0-rc.23...v5.3.0-rc.24
+
+
 ## [5.3.0-rc.23](https://github.com/sator-imaging/MeticulousAnalyzer/releases/tag/v5.3.0-rc.23) (2026-11-23)
 
 ### ✨ Bug Fixes
