@@ -475,8 +475,6 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis
                      or UsingDirectiveSyntax
                      // Allow suppression comment on type declaration
                      or BaseTypeDeclarationSyntax
-                     // Allow suppression comment on return statement
-                     or ReturnStatementSyntax
                 // Discard assignment is only allowed. e.g. _ = Foo;
                 || (isDiscardOperation && node is AssignmentExpressionSyntax))
             {
@@ -486,7 +484,6 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis
             return false;
         }
 
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal static bool IsSuppressedByCommentIncludingStatement
 (SyntaxNode? node, string suppressionComment)
         {
