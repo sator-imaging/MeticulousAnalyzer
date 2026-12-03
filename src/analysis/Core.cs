@@ -512,7 +512,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis
                 return true;
             }
 
-            return IsSuppressedByComment(node, suppressionComment, isDiscardOperation);
+            return false;
         }
 
         internal static string GetPrecedingComments(SyntaxNode? node)
