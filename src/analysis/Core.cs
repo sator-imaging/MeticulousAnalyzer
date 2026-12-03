@@ -498,7 +498,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis
                 || (
                     node.FirstAncestorOrSelf<StatementSyntax>(ascendOutOfTrivia: false) is { } statement
                     && (
-                        HasSuppressionComment(statement, suppressionComment, isDiscardOperation)
+                        HasSuppressionComment(statement, suppressionComment)
                         || (
                             node.FirstAncestorOrSelf<InvocationExpressionSyntax>(ascendOutOfTrivia: false) is { } invocation
                             && invocation.FirstAncestorOrSelf<StatementSyntax>(ascendOutOfTrivia: false) is { } enclosing
