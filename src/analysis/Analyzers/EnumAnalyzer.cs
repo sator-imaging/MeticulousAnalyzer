@@ -273,7 +273,6 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                                 || Core.IsSuppressedByCommentIncludingContainingInvocationOrStatement(pp.Syntax, SuppressionComment)
                             )
                         )
-                        || Core.IsSuppressedByCommentIncludingContainingInvocationOrStatement(parentOp.Syntax, SuppressionComment)
                     )
                 )
                 {
