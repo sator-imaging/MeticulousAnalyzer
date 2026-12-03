@@ -501,7 +501,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis
                         IsSuppressedByComment(statement, suppressionComment, isDiscardOperation)
                         || (
                             statement is ExpressionStatementSyntax expr
-                            && node.FirstAncestorOrSelf<InvocationStatementSyntax>(ascendOutOfTrivia: false) is { } invocation
+                            && node.FirstAncestorOrSelf<InvocationExpressionSyntax>(ascendOutOfTrivia: false) is { } invocation
                             && invocation.FirstAncestorOrSelf<StatementSyntax>(ascendOutOfTrivia: false) is { } enclosing
                             && statement == enclosing
                             && HasSuppressionComment(invocation, suppressionComment)
