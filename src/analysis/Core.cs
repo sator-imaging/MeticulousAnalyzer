@@ -487,7 +487,8 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        internal static bool IsSuppressedByCommentIncludingContainingInvocationOrStatement(SyntaxNode? node, string suppressionComment, bool isDiscardOperation = false)
+        internal static bool IsSuppressedByCommentIncludingStatement
+(SyntaxNode? node, string suppressionComment)
         {
             if (node == null)
             {
@@ -496,6 +497,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis
             
             if (HasSuppressionComment(node, suppressionComment)
                 || (
+                    // Limit traversal to enclusing statement
                     node.FirstAncestorOrSelf<StatementSyntax>(ascendOutOfTrivia: false) is { } statement
                     && (
                         HasSuppressionComment(statement, suppressionComment)

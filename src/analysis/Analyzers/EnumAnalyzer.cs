@@ -264,7 +264,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
             if (enumType != null)
             {
                 // context.Operation: {foo} -> Parent: $"...{foo}..."
-                if (Core.IsSuppressedByCommentIncludingContainingInvocationOrStatement(context.Operation.Syntax, SuppressionComment))
+                if (Core.IsSuppressedByCommentIncludingStatement(context.Operation.Syntax, SuppressionComment))
                 {
                     return;
                 }
@@ -307,7 +307,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                 }
             }
 
-            if (Core.IsSuppressedByCommentIncludingContainingInvocationOrStatement(op.Syntax, SuppressionComment))
+            if (Core.IsSuppressedByCommentIncludingStatement(op.Syntax, SuppressionComment))
             {
                 return;
             }
