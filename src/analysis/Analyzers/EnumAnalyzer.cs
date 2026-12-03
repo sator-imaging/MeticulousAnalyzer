@@ -263,13 +263,15 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
             var (enumType, _) = GetEnumInfo(op.Type);
             if (enumType != null)
             {
+                var stx = context.Operation.Syntax;
+                stx = stx.FirstAncestorOrSelf<SwitchExpressionArmSyntax>(ascendOutOfTrivia: false) ?? stx;
+
                 // context.Operation: {foo} -> Parent: $"...{foo}..."
-                if (context.Operation.Parent is IOperation parentOp
+                if (Core.IsSuppressedByCommentIncludingContainingInvocationOrStatement(stx, SuppressionComment)
                     && (
                         Core.IsSuppressedByComment(parentOp, SuppressionComment)
                         || (parentOp.Parent is IOperation pp && Core.IsSuppressedByComment(pp, SuppressionComment))
                     )
-                    || Core.IsSuppressedByCommentIncludingContainingInvocationOrStatement(context.Operation.Syntax, SuppressionComment)
                 )
                 {
                     return;
