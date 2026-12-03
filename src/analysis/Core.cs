@@ -475,6 +475,8 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis
                      or UsingDirectiveSyntax
                      // Allow suppression comment on type declaration
                      or BaseTypeDeclarationSyntax
+                     // Allow suppression comment on return statement
+                     or ReturnStatementSyntax
                 // Discard assignment is only allowed. e.g. _ = Foo;
                 || (isDiscardOperation && node is AssignmentExpressionSyntax))
             {
