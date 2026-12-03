@@ -575,7 +575,7 @@ class C {
         }
 
         [TestMethod]
-        public void IsSuppressedByCommentIncludingContainingInvocationOrStatement_EnumAnalyzerSuppressionComment_SyntaxNode_ContainingInvocation_ReturnsTrue()
+        public void IsSuppressedByCommentIncludingStatement_EnumAnalyzerSuppressionComment_SyntaxNode_ContainingInvocation_ReturnsTrue()
         {
             var tree = CSharpSyntaxTree.ParseText(@"
 class C {
@@ -589,11 +589,11 @@ class C {
             var invocation = FindFirst<InvocationExpressionSyntax>(tree.GetRoot());
             var arg = invocation.ArgumentList.Arguments[0];
 
-            Assert.IsTrue(Core.IsSuppressedByCommentIncludingContainingInvocationOrStatement(arg, SatorImaging.MeticulousAnalyzer.Analysis.Analyzers.EnumAnalyzer.SuppressionComment));
+            Assert.IsTrue(Core.IsSuppressedByCommentIncludingStatement(arg, SatorImaging.MeticulousAnalyzer.Analysis.Analyzers.EnumAnalyzer.SuppressionComment));
         }
 
         [TestMethod]
-        public void IsSuppressedByCommentIncludingContainingInvocationOrStatement_EnumAnalyzerSuppressionComment_SyntaxNode_ContainingStatement_ReturnsTrue()
+        public void IsSuppressedByCommentIncludingStatement_EnumAnalyzerSuppressionComment_SyntaxNode_ContainingStatement_ReturnsTrue()
         {
             var tree = CSharpSyntaxTree.ParseText(@"
 class C {
@@ -606,7 +606,7 @@ class C {
 ");
             var invocation = FindFirst<InvocationExpressionSyntax>(tree.GetRoot());
 
-            Assert.IsTrue(Core.IsSuppressedByCommentIncludingContainingInvocationOrStatement(invocation, SatorImaging.MeticulousAnalyzer.Analysis.Analyzers.EnumAnalyzer.SuppressionComment));
+            Assert.IsTrue(Core.IsSuppressedByCommentIncludingStatement(invocation, SatorImaging.MeticulousAnalyzer.Analysis.Analyzers.EnumAnalyzer.SuppressionComment));
         }
 
         [TestMethod]

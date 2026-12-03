@@ -484,8 +484,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis
             return false;
         }
 
-        internal static bool IsSuppressedByCommentIncludingStatement
-(SyntaxNode? node, string suppressionComment)
+        internal static bool IsSuppressedByCommentIncludingStatement(SyntaxNode? node, string suppressionComment)
         {
             if (node == null)
             {
