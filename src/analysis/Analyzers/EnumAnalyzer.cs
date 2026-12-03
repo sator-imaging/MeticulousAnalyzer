@@ -307,8 +307,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                 }
             }
 
-            if (Core.IsSuppressedByComment(op, SuppressionComment)
-                || Core.IsSuppressedByCommentIncludingContainingInvocationOrStatement(op.Syntax, SuppressionComment))
+            if (Core.IsSuppressedByCommentIncludingContainingInvocationOrStatement(op.Syntax, SuppressionComment))
             {
                 return;
             }
