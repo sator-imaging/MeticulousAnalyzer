@@ -267,8 +267,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                     && (
                         Core.IsSuppressedByComment(parentOp, SuppressionComment)
                         || (parentOp.Parent is IOperation pp && Core.IsSuppressedByComment(pp, SuppressionComment))
-                        || (parentOp.Syntax.FirstAncestorOrSelf<StatementSyntax>() is { } statement
-                            && Core.IsSuppressedByComment(statement, SuppressionComment)
+                        || IsSuppressedByCommentIncludingContainingInvocationOrStatement(parentOp.Syntax, SuppressionComment)
                         )
                     )
                 )
