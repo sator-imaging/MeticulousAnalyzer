@@ -501,9 +501,15 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis
                         HasSuppressionComment(statement, suppressionComment)
                         || (
                             node.FirstAncestorOrSelf<InvocationExpressionSyntax>(ascendOutOfTrivia: false) is { } invocation
-                            //&& invocation.FirstAncestorOrSelf<StatementSyntax>(ascendOutOfTrivia: false) is { } enclosing
-                            //&& enclosing == statement
+                            && invocation.FirstAncestorOrSelf<StatementSyntax>(ascendOutOfTrivia: false) is { } invocationStmt
+                            && invocationStmt == statement
                             && HasSuppressionComment(invocation, suppressionComment)
+                        )
+                        || (
+                            node.FirstAncestorOrSelf<SwitchExpressionArmSyntax>(ascendOutOfTrivia: false) is { } arm
+                            && arm.FirstAncestorOrSelf<StatementSyntax>(ascendOutOfTrivia: false) is { } armStmt
+                            && armStmt == statement
+                            && HasSuppressionComment(arm, suppressionComment)
                         )
                     )
                 )
