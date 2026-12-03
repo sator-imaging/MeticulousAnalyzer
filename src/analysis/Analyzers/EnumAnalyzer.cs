@@ -263,13 +263,8 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
             var (enumType, _) = GetEnumInfo(op.Type);
             if (enumType != null)
             {
-                // explicitly check the nearest switch expression arm
-                // don't need to check interpolated string hole syntax
-                //   --> Operation: {HERE}
-                //   --> Operation.Parent: $"{HERE}"
-                var stx = context.Operation.Syntax;
-                stx = stx.FirstAncestorOrSelf<SwitchExpressionArmSyntax>(ascendOutOfTrivia: false) ?? stx;
-                if (Core.IsSuppressedByCommentIncludingContainingInvocationOrStatement(stx, SuppressionComment))
+                // context.Operation: {foo} -> Parent: $"...{foo}..."
+                if (Core.IsSuppressedByCommentIncludingContainingInvocationOrStatement(context.Operation.Syntax, SuppressionComment))
                 {
                     return;
                 }
