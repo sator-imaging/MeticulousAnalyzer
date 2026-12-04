@@ -68,10 +68,10 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                 return;
             }
 
-            if (Core.IsSuppressedByCommentIncludingStatement(assignment.Syntax, SuppressionComment))
-            {
-                return;
-            }
+            //if (Core.IsSuppressedByCommentIncludingStatement(assignment.Syntax, SuppressionComment))
+            //{
+            //    return;
+            //}
 
             context.ReportDiagnostic(Diagnostic.Create(Rule_MissingAwait, assignment.Value.Syntax.GetLocation(), assignment.Target.Syntax.ToString()));
         }
