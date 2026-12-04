@@ -405,7 +405,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis
         /*  Suppression  ================================================================ */
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        internal static bool HasSuppressionComment(SyntaxNode node, string suppressionComment)
+        private static bool HasSuppressionComment(SyntaxNode node, string suppressionComment)
         {
             var comment = GetFirstSingleLineCommentTrivia(node);
 
@@ -414,18 +414,6 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis
             Debug.Assert(suppressionComment.Length > 0);
             return comment.Span.Length >= suppressionComment.Length
                 && comment.ToString().StartsWith(suppressionComment, StringComparison.OrdinalIgnoreCase);
-        }
-
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        internal static bool CheckLeadingCommentOrContainingInvocation(SyntaxNode syntaxNode, string suppressionComment)
-        {
-            if (HasSuppressionComment(syntaxNode, suppressionComment))
-            {
-                return true;
-            }
-
-            var invocation = syntaxNode.FirstAncestorOrSelf<InvocationExpressionSyntax>(ascendOutOfTrivia: false);
-            return invocation != null && HasSuppressionComment(invocation, suppressionComment);
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -490,11 +478,6 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis
         {
             if (node != null)
             {
-                if ()
-                {
-                    return true;
-                }
-
                 foreach (var x in node.AncestorsAndSelf(ascendOutOfTrivia: false))
                 {
                     if (HasSuppressionComment(x, suppressionComment))
