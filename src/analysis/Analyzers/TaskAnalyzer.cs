@@ -70,7 +70,10 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
 
             if (Core.IsSuppressedByComment(assignment.Syntax, SuppressionComment))
             {
-                return;
+                if (assignment.Target is IDiscardOperation)
+                {
+                    return;
+                }
             }
 
             context.ReportDiagnostic(Diagnostic.Create(Rule_MissingAwait, assignment.Value.Syntax.GetLocation(), assignment.Target.Syntax.ToString()));
