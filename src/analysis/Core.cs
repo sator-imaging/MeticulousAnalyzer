@@ -421,11 +421,12 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis
         {
             var parentOp = operation.Parent;
 
-            // NOTE: Null check is not required.
-            //       Always not null if code is valid, otherwise compile error.
-            //       --> Initializer -> Declarator -> Declaration -> LocalDeclaration
-            return parentOp is IVariableInitializerOperation initOp
-                && IsSuppressedByComment(initOp.Parent.Parent.Parent.Syntax, suppressionComment);
+            return (parentOp is ISimpleAssignmentOperation assignOp && IsSuppressedByComment(assignOp.Syntax, suppressionComment))
+                // NOTE: Null check is not required.
+                //       Always not null if code is valid, otherwise compile error.
+                //       --> Initializer -> Declarator -> Declaration -> LocalDeclaration
+                || (parentOp is IVariableInitializerOperation initOp && IsSuppressedByComment(initOp.Parent.Parent.Parent.Syntax, suppressionComment))
+                ;
         }
 
         internal static SyntaxTrivia GetFirstSingleLineCommentTrivia(SyntaxNode node)
