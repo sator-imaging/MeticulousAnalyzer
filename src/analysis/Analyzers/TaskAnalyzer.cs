@@ -60,7 +60,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
 
             if (assignment.Target is not IDiscardOperation)
             {
-                return;
+                //return;
             }
 
             if (!assignment.Value.Type.IsTaskLikeType())
