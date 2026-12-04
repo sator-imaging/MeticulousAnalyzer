@@ -421,12 +421,11 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis
         {
             var parentOp = operation.Parent;
 
-            return (parentOp is ISimpleAssignmentOperation assignOp && IsSuppressedByComment(assignOp.Syntax, suppressionComment, isDiscardOperation: assignOp.Target is IDiscardOperation))
-                // NOTE: Null check is not required.
-                //       Always not null if code is valid, otherwise compile error.
-                //       --> Initializer -> Declarator -> Declaration -> LocalDeclaration
-                || (parentOp is IVariableInitializerOperation initOp && IsSuppressedByComment(initOp.Parent.Parent.Parent.Syntax, suppressionComment))
-                ;
+            // NOTE: Null check is not required.
+            //       Always not null if code is valid, otherwise compile error.
+            //       --> Initializer -> Declarator -> Declaration -> LocalDeclaration
+            return parentOp is IVariableInitializerOperation initOp
+                && IsSuppressedByComment(initOp.Parent.Parent.Parent.Syntax, suppressionComment);
         }
 
         internal static SyntaxTrivia GetFirstSingleLineCommentTrivia(SyntaxNode node)
@@ -442,10 +441,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis
             return default;
         }
 
-        /// <param name="isDiscardOperation">
-        /// Discard assignment is only allowed to be suppressed. e.g. `_ = Foo()`
-        /// </param>
-        internal static bool IsSuppressedByComment(SyntaxNode? node, string suppressionComment, bool isDiscardOperation = false)
+        internal static bool IsSuppressedByComment(SyntaxNode? node, string suppressionComment)
         {
             if (node == null)
             {
@@ -464,9 +460,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis
                      // Allow suppression comment on type declaration
                      or BaseTypeDeclarationSyntax
                      // Allow suppression comment on return statement
-                     or ReturnStatementSyntax
-                // Discard assignment is only allowed. e.g. _ = Foo;
-                || (isDiscardOperation && node is AssignmentExpressionSyntax))
+                     or ReturnStatementSyntax)
             {
                 return HasSuppressionComment(node, suppressionComment);
             }

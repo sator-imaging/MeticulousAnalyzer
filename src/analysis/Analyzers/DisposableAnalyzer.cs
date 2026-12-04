@@ -633,7 +633,9 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
             // Report untracked cast operation here.
             if (untrackedCastOperandType is not null)
             {
-                if (!Core.IsSuppressedByComment(focusedOp, SuppressionComment)
+                if (!(focusedOp.Parent is ISimpleAssignmentOperation { Target: IDiscardOperation } discardAssignment
+                        && Core.GetFirstSingleLineCommentTrivia(discardAssignment.Syntax).ToString().StartsWith(SuppressionComment, StringComparison.OrdinalIgnoreCase))
+                    && !Core.IsSuppressedByComment(focusedOp, SuppressionComment)
                     && (focusedOp.Syntax.FirstAncestorOrSelf<StatementSyntax>() is not { } statement
                         || !Core.IsSuppressedByComment(statement, SuppressionComment)))
                 {
@@ -895,7 +897,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                         if (leftOp is IDiscardOperation)
                         {
                             // Won't allow silent suppression
-                            if (Core.IsSuppressedByComment(assignStx, SuppressionComment, isDiscardOperation: true))
+                            if (Core.GetFirstSingleLineCommentTrivia(assignStx).ToString().StartsWith(SuppressionComment, StringComparison.OrdinalIgnoreCase))
                             {
                                 return true;
                             }
