@@ -405,7 +405,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis
         /*  Suppression  ================================================================ */
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        internal static bool HasSuppressionComment(SyntaxNode node, string suppressionComment)
+        private static bool HasSuppressionComment(SyntaxNode node, string suppressionComment)
         {
             var comment = GetFirstSingleLineCommentTrivia(node);
 
@@ -417,30 +417,8 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        internal static bool CheckLeadingCommentOrContainingInvocation(SyntaxNode syntaxNode, string suppressionComment)
-        {
-            if (HasSuppressionComment(syntaxNode, suppressionComment))
-            {
-                return true;
-            }
-
-            var invocation = syntaxNode.FirstAncestorOrSelf<InvocationExpressionSyntax>(ascendOutOfTrivia: false);
-            return invocation != null && HasSuppressionComment(invocation, suppressionComment);
-        }
-
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal static bool IsSuppressedByComment(IOperation operation, string suppressionComment)
         {
-            if (suppressionComment == Analyzers.StructAnalyzer.SuppressionComment
-                || suppressionComment == Analyzers.EnumAnalyzer.SuppressionComment)
-            {
-                var syntax = operation.Syntax;
-                if (syntax != null && CheckLeadingCommentOrContainingInvocation(syntax, suppressionComment))
-                {
-                    return true;
-                }
-            }
-
             var parentOp = operation.Parent;
 
             return (parentOp is ISimpleAssignmentOperation assignOp && IsSuppressedByComment(assignOp.Syntax, suppressionComment, isDiscardOperation: assignOp.Target is IDiscardOperation))
@@ -474,15 +452,6 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis
                 return false;
             }
 
-            if (suppressionComment == Analyzers.StructAnalyzer.SuppressionComment
-                || suppressionComment == Analyzers.EnumAnalyzer.SuppressionComment)
-            {
-                if (CheckLeadingCommentOrContainingInvocation(node, suppressionComment))
-                {
-                    return true;
-                }
-            }
-
             if (node is LocalDeclarationStatementSyntax
                      // Allow suppression comment "Don't dispose" on field declaration
                      or BaseFieldDeclarationSyntax
@@ -494,10 +463,34 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis
                      or UsingDirectiveSyntax
                      // Allow suppression comment on type declaration
                      or BaseTypeDeclarationSyntax
+                     // Allow suppression comment on return statement
+                     or ReturnStatementSyntax
                 // Discard assignment is only allowed. e.g. _ = Foo;
                 || (isDiscardOperation && node is AssignmentExpressionSyntax))
             {
                 return HasSuppressionComment(node, suppressionComment);
+            }
+
+            return false;
+        }
+
+        internal static bool IsSuppressedByCommentIncludingStatement(SyntaxNode? node, string suppressionComment)
+        {
+            if (node != null)
+            {
+                foreach (var x in node.AncestorsAndSelf(ascendOutOfTrivia: false))
+                {
+                    if (HasSuppressionComment(x, suppressionComment))
+                    {
+                        return true;
+                    }
+
+                    // Limit traversal to enclosing statement
+                    if (x is StatementSyntax)
+                    {
+                        break;
+                    }
+                }
             }
 
             return false;

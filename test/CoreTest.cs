@@ -558,7 +558,7 @@ class MyClass {}
         }
 
         [TestMethod]
-        public void IsSuppressedByComment_EnumAnalyzerSuppressionComment_SyntaxNode_ReturnsTrue()
+        public void IsSuppressedByComment_EnumAnalyzerSuppressionComment_SyntaxNode_DoesNotSpecialCaseLeadingInvocation()
         {
             var tree = CSharpSyntaxTree.ParseText(@"
 class C {
@@ -571,11 +571,46 @@ class C {
 ");
             var invocation = FindFirst<InvocationExpressionSyntax>(tree.GetRoot());
             var arg = invocation.ArgumentList.Arguments[0];
-            Assert.IsTrue(Core.IsSuppressedByComment(arg, SatorImaging.MeticulousAnalyzer.Analysis.Analyzers.EnumAnalyzer.SuppressionComment));
+            Assert.IsFalse(Core.IsSuppressedByComment(arg, SatorImaging.MeticulousAnalyzer.Analysis.Analyzers.EnumAnalyzer.SuppressionComment));
         }
 
         [TestMethod]
-        public void IsSuppressedByComment_EnumAnalyzerSuppressionComment_Operation_ReturnsTrue()
+        public void IsSuppressedByCommentIncludingStatement_EnumAnalyzerSuppressionComment_SyntaxNode_ContainingInvocation_ReturnsTrue()
+        {
+            var tree = CSharpSyntaxTree.ParseText(@"
+class C {
+    void M() {
+        // Allow enum conversion
+        Foo(1);
+    }
+    void Foo(int a) {}
+}
+");
+            var invocation = FindFirst<InvocationExpressionSyntax>(tree.GetRoot());
+            var arg = invocation.ArgumentList.Arguments[0];
+
+            Assert.IsTrue(Core.IsSuppressedByCommentIncludingStatement(arg, SatorImaging.MeticulousAnalyzer.Analysis.Analyzers.EnumAnalyzer.SuppressionComment));
+        }
+
+        [TestMethod]
+        public void IsSuppressedByCommentIncludingStatement_EnumAnalyzerSuppressionComment_SyntaxNode_ContainingStatement_ReturnsTrue()
+        {
+            var tree = CSharpSyntaxTree.ParseText(@"
+class C {
+    int M() {
+        // Allow enum conversion
+        return Foo();
+    }
+    int Foo() => 1;
+}
+");
+            var invocation = FindFirst<InvocationExpressionSyntax>(tree.GetRoot());
+
+            Assert.IsTrue(Core.IsSuppressedByCommentIncludingStatement(invocation, SatorImaging.MeticulousAnalyzer.Analysis.Analyzers.EnumAnalyzer.SuppressionComment));
+        }
+
+        [TestMethod]
+        public void IsSuppressedByComment_EnumAnalyzerSuppressionComment_Operation_DoesNotCheckContainingInvocation()
         {
             var source = @"
 class C {
@@ -592,7 +627,7 @@ class C {
             var arg = invocation.ArgumentList.Arguments[0];
             var op = model.GetOperation(arg.Expression);
 
-            Assert.IsTrue(Core.IsSuppressedByComment(op, SatorImaging.MeticulousAnalyzer.Analysis.Analyzers.EnumAnalyzer.SuppressionComment));
+            Assert.IsFalse(Core.IsSuppressedByComment(op, SatorImaging.MeticulousAnalyzer.Analysis.Analyzers.EnumAnalyzer.SuppressionComment));
         }
 
         [TestMethod]
@@ -610,63 +645,6 @@ class C {
             var invocation = FindFirst<InvocationExpressionSyntax>(tree.GetRoot());
             var arg = invocation.ArgumentList.Arguments[0];
             Assert.IsFalse(Core.IsSuppressedByComment(arg, SatorImaging.MeticulousAnalyzer.Analysis.Analyzers.MidFlowBranchAnalyzer.MarkerComment));
-        }
-
-        // ===== HasSuppressionComment & CheckLeadingCommentOrContainingInvocation =====
-
-        [TestMethod]
-        public void HasSuppressionComment_MatchingComment_ReturnsTrue()
-        {
-            var tree = CSharpSyntaxTree.ParseText(@"
-// Target comment
-var x = 1;
-");
-            var local = FindFirst<LocalDeclarationStatementSyntax>(tree.GetRoot());
-            Assert.IsTrue(Core.HasSuppressionComment(local, "// Target comment"));
-        }
-
-        [TestMethod]
-        public void HasSuppressionComment_NonMatchingComment_ReturnsFalse()
-        {
-            var tree = CSharpSyntaxTree.ParseText(@"
-// Other comment
-var x = 1;
-");
-            var local = FindFirst<LocalDeclarationStatementSyntax>(tree.GetRoot());
-            Assert.IsFalse(Core.HasSuppressionComment(local, "// Target comment"));
-        }
-
-        [TestMethod]
-        public void CheckLeadingCommentOrContainingInvocation_OnInvocation_ReturnsTrue()
-        {
-            var tree = CSharpSyntaxTree.ParseText(@"
-class C {
-    void M() {
-        // Target comment
-        Foo(1);
-    }
-    void Foo(int a) {}
-}
-");
-            var invocation = FindFirst<InvocationExpressionSyntax>(tree.GetRoot());
-            var arg = invocation.ArgumentList.Arguments[0];
-            Assert.IsTrue(Core.CheckLeadingCommentOrContainingInvocation(arg, "// Target comment"));
-        }
-
-        [TestMethod]
-        public void CheckLeadingCommentOrContainingInvocation_NoComment_ReturnsFalse()
-        {
-            var tree = CSharpSyntaxTree.ParseText(@"
-class C {
-    void M() {
-        Foo(1);
-    }
-    void Foo(int a) {}
-}
-");
-            var invocation = FindFirst<InvocationExpressionSyntax>(tree.GetRoot());
-            var arg = invocation.ArgumentList.Arguments[0];
-            Assert.IsFalse(Core.CheckLeadingCommentOrContainingInvocation(arg, "// Target comment"));
         }
 
         // ===== UnwrapAllNullCoalesceOperation =====

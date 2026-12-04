@@ -626,6 +626,30 @@ namespace Test
         }
 
         [TestMethod]
+        public async Task SMA0040_Compliant_SuppressionComment_ReturnStatement_GetEnumerator()
+        {
+            var test = @"
+using System.Collections;
+using System.Collections.Generic;
+
+namespace Test
+{
+    class Foo : IEnumerable<int>
+    {
+        public IEnumerator<int> GetEnumerator() => new List<int>().GetEnumerator();
+        IEnumerator IEnumerable.GetEnumerator()
+        {
+            // Don't dispose
+            return this.GetEnumerator();
+        }
+    }
+}
+";
+
+            await VerifyCS.VerifyAnalyzerAsync(test);
+        }
+
+        [TestMethod]
         public async Task SMA0040_Compliant_Comment()
         {
             var test = @"

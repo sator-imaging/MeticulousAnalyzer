@@ -191,6 +191,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
             var receiverType = op.TargetMethod.ReceiverType;
             if (receiverType?.SpecialType == SpecialType.System_Enum)
             {
+                // Don't check comment on statement for method invocation
                 if (Core.IsSuppressedByComment(op, SuppressionComment))
                 {
                     return;
@@ -262,17 +263,9 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
             var (enumType, _) = GetEnumInfo(op.Type);
             if (enumType != null)
             {
-                // context.Operation: {foo} -> Parent: $"...{foo}..."
-                if (context.Operation.Parent is IOperation parentOp
-                        && (
-                            Core.IsSuppressedByComment(parentOp, SuppressionComment)
-                            || (parentOp.Parent is IOperation pp && Core.IsSuppressedByComment(pp, SuppressionComment))
-                            || (
-                                parentOp.Syntax.FirstAncestorOrSelf<StatementSyntax>() is { } statement
-                                && Core.IsSuppressedByComment(statement, SuppressionComment)
-                            )
-                    )
-                )
+                // context.Operation: {op}
+                // context.Operation.Parent: $"{op}"
+                if (Core.IsSuppressedByCommentIncludingStatement(context.Operation.Syntax, SuppressionComment))
                 {
                     return;
                 }
@@ -315,7 +308,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                 }
             }
 
-            if (Core.IsSuppressedByComment(op, SuppressionComment))
+            if (Core.IsSuppressedByCommentIncludingStatement(op.Syntax, SuppressionComment))
             {
                 return;
             }
