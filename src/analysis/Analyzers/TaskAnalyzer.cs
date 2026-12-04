@@ -68,7 +68,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                 return;
             }
 
-            if (Core.IsSuppressedByComment(assignment.Syntax, SuppressionComment))
+            if (assignment.Target is IDiscardOperation)
             {
                 if (assignment.Target is IDiscardOperation)
                 {
