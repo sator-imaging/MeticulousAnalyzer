@@ -70,7 +70,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
 
             if (assignment.Target is IDiscardOperation)
             {
-                if (assignment.Target is IDiscardOperation)
+                            if (Core.IsSuppressedByComment(assignment.Syntax, SuppressionComment))
                 {
                     return;
                 }
