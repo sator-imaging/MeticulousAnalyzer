@@ -263,7 +263,8 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
             var (enumType, _) = GetEnumInfo(op.Type);
             if (enumType != null)
             {
-                // context.Operation: {foo} -> Parent: $"...{foo}..."
+                // context.Operation: {op}
+                // context.Operation.Parent: $"{op}"
                 if (Core.IsSuppressedByCommentIncludingStatement(context.Operation.Syntax, SuppressionComment))
                 {
                     return;

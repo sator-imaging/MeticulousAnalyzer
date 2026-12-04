@@ -488,34 +488,26 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis
 
         internal static bool IsSuppressedByCommentIncludingStatement(SyntaxNode? node, string suppressionComment)
         {
-            if (node == null)
+            if (node != null)
             {
-                return false;
-            }
-            
-            if (HasSuppressionComment(node, suppressionComment)
-                || (
+                if ()
+                {
+                    return true;
+                }
+
+                foreach (var x in node.AncestorsAndSelf(ascendOutOfTrivia: false))
+                {
+                    if (HasSuppressionComment(x, suppressionComment))
+                    {
+                        return true;
+                    }
+
                     // Limit traversal to enclusing statement
-                    node.FirstAncestorOrSelf<StatementSyntax>(ascendOutOfTrivia: false) is { } statement
-                    && (
-                        HasSuppressionComment(statement, suppressionComment)
-                        || (
-                            node.FirstAncestorOrSelf<InvocationExpressionSyntax>(ascendOutOfTrivia: false) is { } invocation
-                            && invocation.FirstAncestorOrSelf<StatementSyntax>(ascendOutOfTrivia: false) is { } invocationStmt
-                            && invocationStmt == statement
-                            && HasSuppressionComment(invocation, suppressionComment)
-                        )
-                        || (
-                            node.FirstAncestorOrSelf<SwitchExpressionArmSyntax>(ascendOutOfTrivia: false) is { } arm
-                            && arm.FirstAncestorOrSelf<StatementSyntax>(ascendOutOfTrivia: false) is { } armStmt
-                            && armStmt == statement
-                            && HasSuppressionComment(arm, suppressionComment)
-                        )
-                    )
-                )
-            )
-            {
-                return true;
+                    if (x is StatementSyntax)
+                    {
+                        break;
+                    }
+                }
             }
 
             return false;
