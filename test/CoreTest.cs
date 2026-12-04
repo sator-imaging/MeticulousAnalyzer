@@ -325,7 +325,7 @@ class C {
         }
 
         [TestMethod]
-        public void IsSuppressedByComment_AssignmentWithComment_ReturnsFalse()
+        public void IsSuppressedByComment_AssignmentWithDiscardTrue_ReturnsTrue()
         {
             var tree = CSharpSyntaxTree.ParseText(@"
 class C {
@@ -335,7 +335,21 @@ class C {
     }
 }");
             var assignment = FindFirst<AssignmentExpressionSyntax>(tree.GetRoot());
-            Assert.IsFalse(Core.IsSuppressedByComment(assignment, "// suppress"));
+            Assert.IsTrue(Core.IsSuppressedByComment(assignment, "// suppress", isDiscardOperation: true));
+        }
+
+        [TestMethod]
+        public void IsSuppressedByComment_AssignmentWithDiscardFalse_ReturnsFalse()
+        {
+            var tree = CSharpSyntaxTree.ParseText(@"
+class C {
+    void M() {
+        // suppress
+        _ = 1;
+    }
+}");
+            var assignment = FindFirst<AssignmentExpressionSyntax>(tree.GetRoot());
+            Assert.IsFalse(Core.IsSuppressedByComment(assignment, "// suppress", isDiscardOperation: false));
         }
 
         [TestMethod]
@@ -1013,10 +1027,11 @@ class C {
             }
 
             Assert.IsTrue(Core.IsSuppressedByComment(field, "// suppress"));
-            Assert.IsFalse(Core.IsSuppressedByComment(assign, "// suppress"));
+            Assert.IsTrue(Core.IsSuppressedByComment(assign, "// suppress", true));
+            Assert.IsFalse(Core.IsSuppressedByComment(assign, "// suppress", false));
 
             var rightOp = model.GetOperation(assign.Right);
-            Assert.IsFalse(Core.IsSuppressedByComment(rightOp, "// suppress"));
+            Assert.IsTrue(Core.IsSuppressedByComment(rightOp, "// suppress"));
 
             var localOp = model.GetOperation(local.Declaration.Variables[0].Initializer.Value);
             Assert.IsTrue(Core.IsSuppressedByComment(localOp, "// suppress"));

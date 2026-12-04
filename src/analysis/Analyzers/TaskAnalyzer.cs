@@ -7,7 +7,6 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.FlowAnalysis;
 using Microsoft.CodeAnalysis.Operations;
-using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 
@@ -69,7 +68,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                 return;
             }
 
-            if (Core.GetFirstSingleLineCommentTrivia(assignment.Syntax).ToString().StartsWith(SuppressionComment, StringComparison.OrdinalIgnoreCase))
+            if (Core.IsSuppressedByCommentIncludingStatement(assignment.Syntax, SuppressionComment))
             {
                 return;
             }

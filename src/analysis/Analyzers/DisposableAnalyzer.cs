@@ -633,9 +633,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
             // Report untracked cast operation here.
             if (untrackedCastOperandType is not null)
             {
-                if (!(focusedOp.Parent is ISimpleAssignmentOperation { Target: IDiscardOperation } discardAssignment
-                        && Core.GetFirstSingleLineCommentTrivia(discardAssignment.Syntax).ToString().StartsWith(SuppressionComment, StringComparison.OrdinalIgnoreCase))
-                    && !Core.IsSuppressedByComment(focusedOp, SuppressionComment)
+                if (!Core.IsSuppressedByComment(focusedOp, SuppressionComment)
                     && (focusedOp.Syntax.FirstAncestorOrSelf<StatementSyntax>() is not { } statement
                         || !Core.IsSuppressedByComment(statement, SuppressionComment)))
                 {
@@ -893,32 +891,25 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                         var model = focusedOp.SemanticModel ?? context.Compilation.GetSemanticModel(syntax.SyntaxTree);
                         var leftOp = model.GetOperation(leftStx);
 
-                        // Discarding?
-                        if (leftOp is IDiscardOperation)
+                        if (leftOp is IDiscardOperation && Core.IsSuppressedByCommentIncludingStatement(assignStx, SuppressionComment))
                         {
-                            // Won't allow silent suppression
-                            if (Core.GetFirstSingleLineCommentTrivia(assignStx).ToString().StartsWith(SuppressionComment, StringComparison.OrdinalIgnoreCase))
-                            {
-                                return true;
-                            }
+                            return true;
                         }
-                        else
-                        {
-                            // Left hand is indexer?
-                            if (leftOp is IArrayElementReferenceOperation elementOp)
-                            {
-                                leftOp = elementOp.ArrayReference;
-                            }
-                            else if (leftOp is IPropertyReferenceOperation indexerOp && indexerOp.Property.IsIndexer)
-                            {
-                                leftOp = indexerOp.Instance;
-                            }
 
-                            // Ignore field/property
-                            if (leftOp?.Kind is OperationKind.FieldReference or OperationKind.PropertyReference)
-                            {
-                                return true;
-                            }
+                        // Left hand is indexer?
+                        if (leftOp is IArrayElementReferenceOperation elementOp)
+                        {
+                            leftOp = elementOp.ArrayReference;
+                        }
+                        else if (leftOp is IPropertyReferenceOperation indexerOp && indexerOp.Property.IsIndexer)
+                        {
+                            leftOp = indexerOp.Instance;
+                        }
+
+                        // Ignore field/property
+                        if (leftOp?.Kind is OperationKind.FieldReference or OperationKind.PropertyReference)
+                        {
+                            return true;
                         }
                     }
                     // --> if (disposable == ...)
