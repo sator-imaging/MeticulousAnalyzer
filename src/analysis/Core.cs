@@ -481,7 +481,8 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis
                 foreach (var x in node.AncestorsAndSelf(ascendOutOfTrivia: false))
                 {
                     // Ignore suppression on if, while, or other control statement
-                    if (x != node && x is not InvocationExpressionSyntax and not StatementSyntax)
+                    if (x is not InvocationExpressionSyntax and not StatementSyntax
+                        && x != node)
                     {
                         continue;
                     }
