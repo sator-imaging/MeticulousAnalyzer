@@ -75,7 +75,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
             {
                 //if (Core.IsSuppressedByComment(assignment.Syntax, SuppressionComment))
                 {
-                    return;
+                    //return;
                 }
             }
 
