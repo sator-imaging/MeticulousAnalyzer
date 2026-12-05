@@ -895,7 +895,9 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                         {
                             return true;
                         }
-
+                        }
+                        else
+                        {
                         // Left hand is indexer?
                         if (leftOp is IArrayElementReferenceOperation elementOp)
                         {
