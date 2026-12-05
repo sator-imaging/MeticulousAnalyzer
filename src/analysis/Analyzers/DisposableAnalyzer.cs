@@ -891,7 +891,10 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                         var model = focusedOp.SemanticModel ?? context.Compilation.GetSemanticModel(syntax.SyntaxTree);
                         var leftOp = model.GetOperation(leftStx);
 
-                        if (leftOp is IDiscardOperation && Core.IsSuppressedByCommentIncludingStatement(assignStx, SuppressionComment))
+                        // Won't allow suppression without discarding
+                        if (leftOp is IDiscardOperation)
+                        {
+                            if (Core.IsSuppressedByCommentIncludingStatement(assignStx, SuppressionComment))
                         {
                             return true;
                         }
