@@ -901,20 +901,21 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                         }
                         else
                         {
-                        // Left hand is indexer?
-                        if (leftOp is IArrayElementReferenceOperation elementOp)
-                        {
-                            leftOp = elementOp.ArrayReference;
-                        }
-                        else if (leftOp is IPropertyReferenceOperation indexerOp && indexerOp.Property.IsIndexer)
-                        {
-                            leftOp = indexerOp.Instance;
-                        }
+                            // Left hand is indexer?
+                            if (leftOp is IArrayElementReferenceOperation elementOp)
+                            {
+                                leftOp = elementOp.ArrayReference;
+                            }
+                            else if (leftOp is IPropertyReferenceOperation indexerOp && indexerOp.Property.IsIndexer)
+                            {
+                                leftOp = indexerOp.Instance;
+                            }
 
-                        // Ignore field/property
-                        if (leftOp?.Kind is OperationKind.FieldReference or OperationKind.PropertyReference)
-                        {
-                            return true;
+                            // Ignore field/property
+                            if (leftOp?.Kind is OperationKind.FieldReference or OperationKind.PropertyReference)
+                            {
+                                return true;
+                            }
                         }
                     }
                     // --> if (disposable == ...)
