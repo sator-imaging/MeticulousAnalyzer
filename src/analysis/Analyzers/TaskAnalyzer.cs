@@ -66,7 +66,10 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
             // reassignment is checked by CFG analysis
             if (assignment.Target is not IDiscardOperation)
             {
-                //return;
+                if (IsFirstAssignment(context, assignment))
+                {
+                    return;
+                }
             }
             else
             {
@@ -78,6 +81,112 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
             }
 
             context.ReportDiagnostic(Diagnostic.Create(Rule_MissingAwait, assignment.Value.Syntax.GetLocation(), assignment.Target.Syntax.ToString()));
+        }
+
+        private static bool IsFirstAssignment(OperationAnalysisContext context, ISimpleAssignmentOperation assignment)
+        {
+            if (assignment.Target is not ILocalReferenceOperation localReference)
+            {
+                return false;
+            }
+
+            var enclosingMember = assignment.Syntax.Ancestors().FirstOrDefault(static x => x is BaseMethodDeclarationSyntax or AccessorDeclarationSyntax or AnonymousFunctionExpressionSyntax);
+            var semanticModel = context.Operation.SemanticModel;
+            if (enclosingMember == null || semanticModel == null)
+            {
+                return false;
+            }
+
+            ControlFlowGraph cfg;
+            try
+            {
+                cfg = ControlFlowGraph.Create(enclosingMember, semanticModel);
+            }
+            catch
+            {
+                return false;
+            }
+
+            var visited = new HashSet<(int Ordinal, bool HasPreviousAssignment)>();
+            var stack = new Stack<(int Ordinal, bool HasPreviousAssignment)>();
+            bool foundFirstAssignment = false;
+            stack.Push((0, false));
+
+            while (stack.Count > 0)
+            {
+                var (ordinal, hasPreviousAssignment) = stack.Pop();
+                if (!visited.Add((ordinal, hasPreviousAssignment)))
+                {
+                    continue;
+                }
+
+                var block = cfg.Blocks[ordinal];
+                var operations = new List<IOperation>(block.Operations.Length + 1);
+                foreach (var op in block.Operations)
+                {
+                    operations.Add(op);
+                }
+
+                if (block.BranchValue != null)
+                {
+                    operations.Add(block.BranchValue);
+                }
+
+                bool reachedAssignment = false;
+                foreach (var op in operations)
+                {
+                    foreach (var descendant in op.DescendantsAndSelf())
+                    {
+                        if (descendant is IVariableDeclaratorOperation declarator
+                            && declarator.Initializer != null
+                            && SymbolEqualityComparer.Default.Equals(declarator.Symbol, localReference.Local))
+                        {
+                            hasPreviousAssignment = true;
+                        }
+                        else if (descendant is ISimpleAssignmentOperation simpleAssignment
+                            && simpleAssignment.Target is ILocalReferenceOperation target
+                            && SymbolEqualityComparer.Default.Equals(target.Local, localReference.Local))
+                        {
+                            if (simpleAssignment.Syntax.Span == assignment.Syntax.Span
+                                && simpleAssignment.Syntax.SyntaxTree == assignment.Syntax.SyntaxTree)
+                            {
+                                if (hasPreviousAssignment)
+                                {
+                                    return false;
+                                }
+
+                                reachedAssignment = true;
+                                break;
+                            }
+
+                            hasPreviousAssignment = true;
+                        }
+                    }
+
+                    if (reachedAssignment)
+                    {
+                        break;
+                    }
+                }
+
+                if (reachedAssignment)
+                {
+                    foundFirstAssignment = true;
+                    continue;
+                }
+
+                if (block.FallThroughSuccessor != null)
+                {
+                    stack.Push((block.FallThroughSuccessor.Destination.Ordinal, hasPreviousAssignment));
+                }
+
+                if (block.ConditionalSuccessor != null)
+                {
+                    stack.Push((block.ConditionalSuccessor.Destination.Ordinal, hasPreviousAssignment));
+                }
+            }
+
+            return foundFirstAssignment;
         }
 
         private static void AnalyzeVariableDeclarator(OperationAnalysisContext context)
