@@ -1161,7 +1161,7 @@ namespace Test
         }
 
         [TestMethod]
-        public async Task SMA0040_Compliant_MethodInvocationWithoutAssignment_WithComment()
+        public async Task SMA0040_Violation_MethodInvocationWithoutAssignment_WithComment()
         {
             var test = @"
 using System;
@@ -1176,12 +1176,15 @@ namespace Test
         void Method()
         {
             // Don't dispose
-            CreateDisposable();
+            {|#0:CreateDisposable()|};
         }
     }
 }
 ";
-            await VerifyCS.VerifyAnalyzerAsync(test);
+            var expected = VerifyCS.Diagnostic(DisposableAnalyzer.RuleId_MissingUsing)
+                .WithLocation(markupKey: 0)
+                .WithArguments("MyDisposable");
+            await VerifyCS.VerifyAnalyzerAsync(test, expected);
         }
 
         [TestMethod]
