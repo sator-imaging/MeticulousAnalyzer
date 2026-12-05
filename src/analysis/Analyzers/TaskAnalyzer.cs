@@ -58,18 +58,19 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                 return;
             }
 
-            if (assignment.Target is not IDiscardOperation)
-            {
-                return;
-            }
-
             if (!assignment.Value.Type.IsTaskLikeType())
             {
                 return;
             }
 
-            if (assignment.Target is IDiscardOperation)
+            // reassignment is checked by CFG analysis
+            if (assignment.Target is not IDiscardOperation)
             {
+                return;
+            }
+            else
+            {
+                // allow suppressing comment on discarding
                 if (Core.IsSuppressedByComment(assignment.Syntax, SuppressionComment))
                 {
                     return;
