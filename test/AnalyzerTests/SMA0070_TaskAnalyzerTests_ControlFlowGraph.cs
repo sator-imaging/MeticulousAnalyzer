@@ -137,5 +137,118 @@ namespace Test
                 .WithArguments("t");
             await VerifyCS.VerifyAnalyzerAsync(test, expected);
         }
+
+        [TestMethod]
+        public async Task SMA0070_Violation_Task_ReassignedInLoopBeforeReturn()
+        {
+            var test = @"
+using System.Threading.Tasks;
+
+namespace Test
+{
+    class Program
+    {
+        Task Method(int count)
+        {
+            Task t;
+            do
+            {
+                {|#0:t|} = Task.Run(() => {});
+            } while (--count > 0);
+            return t;
+        }
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(TaskAnalyzer.RuleId_MissingAwait)
+                .WithLocation(markupKey: 0)
+                .WithArguments("t");
+            await VerifyCS.VerifyAnalyzerAsync(test, expected);
+        }
+
+        [TestMethod]
+        public async Task SMA0070_Compliant_Task_ReassignedInConstantFalseLoop()
+        {
+            var test = @"
+using System.Threading.Tasks;
+
+namespace Test
+{
+    class Program
+    {
+        Task Method()
+        {
+            Task t;
+            do
+            {
+                t = Task.Run(() => {});
+            } while (false);
+            return t;
+        }
+    }
+}
+";
+            await VerifyCS.VerifyAnalyzerAsync(test);
+        }
+
+        [TestMethod]
+        public async Task SMA0070_Compliant_Task_AwaitedInFinallyBeforeLoopReassignment()
+        {
+            var test = @"
+using System;
+using System.Threading.Tasks;
+
+namespace Test
+{
+    class Program
+    {
+        async Task Method(bool condition)
+        {
+            Task t;
+            do
+            {
+                t = Task.Run(() => {});
+                try
+                {
+                    Console.WriteLine();
+                }
+                finally
+                {
+                    await t;
+                }
+            } while (condition);
+            await t;
+        }
+    }
+}
+";
+            await VerifyCS.VerifyAnalyzerAsync(test);
+        }
+
+        [TestMethod]
+        public async Task SMA0070_Violation_Task_AssignmentBeforeThrow()
+        {
+            var test = @"
+using System;
+using System.Threading.Tasks;
+
+namespace Test
+{
+    class Program
+    {
+        Task Method()
+        {
+            Task {|#0:t|};
+            t = Task.Run(() => {});
+            throw new Exception();
+        }
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(TaskAnalyzer.RuleId_MissingAwait)
+                .WithLocation(markupKey: 0)
+                .WithArguments("t");
+            await VerifyCS.VerifyAnalyzerAsync(test, expected);
+        }
     }
 }

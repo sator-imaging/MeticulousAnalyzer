@@ -176,6 +176,8 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
             int declarationBlock = -1;
             int firstAssignmentBlock = -1;
             int assignmentCount = 0;
+            int singleAssignmentBlock = -1;
+            Location? singleAssignmentLocation = null;
             var allBlocks = cfg.Blocks;
 
             for (int i = 0; i < allBlocks.Length; i++)
@@ -220,9 +222,11 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                             }
 
                             assignmentCount++;
+                            singleAssignmentBlock = i;
+                            singleAssignmentLocation = target.Syntax.GetLocation();
                             if (assignmentCount > 1)
                             {
-                                repeatedAssignmentLocation = target.Syntax.GetLocation();
+                                repeatedAssignmentLocation = singleAssignmentLocation;
                                 return false;
                             }
                         }
@@ -248,7 +252,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                         }
                         else if (desc is ILocalReferenceOperation lr && SymbolEqualityComparer.Default.Equals(lr.Local, localSymbol))
                         {
-                            if (op == block.BranchValue && block.FallThroughSuccessor?.Destination.Kind == BasicBlockKind.Exit)
+                            if (op == block.BranchValue && block.FallThroughSuccessor?.Destination?.Kind == BasicBlockKind.Exit)
                             {
                                 isHandled = true;
                                 break;
@@ -261,6 +265,14 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                 {
                     (handledBlocks ??= new()).Add(i);
                 }
+            }
+
+            if (singleAssignmentBlock != -1
+                && handledBlocks?.Contains(singleAssignmentBlock) != true
+                && CanReachAssignmentBeforeHandling(singleAssignmentBlock, allBlocks, handledBlocks))
+            {
+                repeatedAssignmentLocation = singleAssignmentLocation;
+                return false;
             }
 
             if (variableDeclarator.Initializer == null && assignmentCount == 0)
@@ -285,8 +297,8 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                 for (int i = 0, count = allBlocks.Length; i < count; i++)
                 {
                     var block = allBlocks[i];
-                    if (block.FallThroughSuccessor?.Destination.Ordinal == firstAssignmentBlock
-                        || block.ConditionalSuccessor?.Destination.Ordinal == firstAssignmentBlock)
+                    if (block.FallThroughSuccessor?.Destination?.Ordinal == firstAssignmentBlock
+                        || block.ConditionalSuccessor?.Destination?.Ordinal == firstAssignmentBlock)
                     {
                         stack.Push(i);
                     }
@@ -324,12 +336,12 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                     return true;
                 }
 
-                if (currentBlock.FallThroughSuccessor != null)
+                if (currentBlock.FallThroughSuccessor?.Destination != null)
                 {
                     stack.Push(currentBlock.FallThroughSuccessor.Destination.Ordinal);
                 }
 
-                if (currentBlock.ConditionalSuccessor != null)
+                if (currentBlock.ConditionalSuccessor?.Destination != null)
                 {
                     stack.Push(currentBlock.ConditionalSuccessor.Destination.Ordinal);
                 }
@@ -338,6 +350,69 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
 
             inAllCodePaths = true;
             return true;
+        }
+
+        private static bool CanReachAssignmentBeforeHandling(int assignmentBlock, ImmutableArray<BasicBlock> blocks, HashSet<int>? handledBlocks)
+        {
+            var visited = new HashSet<int>();
+            var stack = new Stack<int>();
+            PushSuccessors(blocks[assignmentBlock], stack);
+
+            while (stack.Count > 0)
+            {
+                int currentOrdinal = stack.Pop();
+                if (currentOrdinal == assignmentBlock)
+                {
+                    return true;
+                }
+
+                if (handledBlocks?.Contains(currentOrdinal) == true || !visited.Add(currentOrdinal))
+                {
+                    continue;
+                }
+
+                var currentBlock = blocks[currentOrdinal];
+                PushSuccessors(currentBlock, stack);
+            }
+
+            return false;
+        }
+
+        private static void PushSuccessors(BasicBlock block, Stack<int> stack)
+        {
+            var branchValue = block.BranchValue?.ConstantValue;
+            if (branchValue is { HasValue: true, Value: bool condition }
+                && block.ConditionKind != ControlFlowConditionKind.None)
+            {
+                var conditionalBranchIsTaken = block.ConditionKind == ControlFlowConditionKind.WhenTrue
+                    ? condition
+                    : !condition;
+                PushBranch(
+                    conditionalBranchIsTaken ? block.ConditionalSuccessor : block.FallThroughSuccessor,
+                    stack);
+                return;
+            }
+
+            PushBranch(block.FallThroughSuccessor, stack);
+            PushBranch(block.ConditionalSuccessor, stack);
+        }
+
+        private static void PushBranch(ControlFlowBranch? branch, Stack<int> stack)
+        {
+            if (branch == null)
+            {
+                return;
+            }
+
+            if (branch.FinallyRegions.IsEmpty && branch.Destination != null)
+            {
+                stack.Push(branch.Destination.Ordinal);
+            }
+
+            for (int i = branch.FinallyRegions.Length - 1; i >= 0; i--)
+            {
+                stack.Push(branch.FinallyRegions[i].FirstBlockOrdinal);
+            }
         }
     }
 }
