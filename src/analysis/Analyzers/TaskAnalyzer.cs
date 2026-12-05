@@ -66,9 +66,9 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
             // reassignment is checked by CFG analysis
             if (assignment.Target is not IDiscardOperation)
             {
-                if (IsFirstAssignment(context, assignment))
+                //if (IsFirstAssignment(context, assignment))
                 {
-                    return;
+                    //return;
                 }
             }
             else
