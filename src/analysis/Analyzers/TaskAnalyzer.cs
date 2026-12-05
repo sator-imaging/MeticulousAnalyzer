@@ -115,13 +115,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                 {
                     foreach (var descendant in operation.DescendantsAndSelf())
                     {
-                        if (descendant is IVariableDeclaratorOperation declarator
-                            && declarator.Initializer != null
-                            && SymbolEqualityComparer.Default.Equals(declarator.Symbol, localReference.Local))
-                        {
-                            return false;
-                        }
-                        else if (descendant is ISimpleAssignmentOperation simpleAssignment
+                        if (descendant is ISimpleAssignmentOperation simpleAssignment
                             && simpleAssignment.Target is ILocalReferenceOperation target
                             && SymbolEqualityComparer.Default.Equals(target.Local, localReference.Local))
                         {
