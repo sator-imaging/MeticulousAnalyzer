@@ -516,7 +516,7 @@ namespace Test
         }
 
         [TestMethod]
-        public async Task SMA0070_Violation_Task_AssignmentToVariableNamedUnderscore()
+        public async Task SMA0070_Violation_Task_AssignedToUninitializedVariable()
         {
             var test = @"
 using System.Threading.Tasks;
@@ -529,7 +529,6 @@ namespace Test
         {
             Task {|#0:_|};
 
-            // Don't await
             _ = Task.Run(() => {});
         }
     }
