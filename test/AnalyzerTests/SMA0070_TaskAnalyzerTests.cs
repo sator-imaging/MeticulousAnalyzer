@@ -542,7 +542,7 @@ namespace Test
         }
 
         [TestMethod]
-        public async Task SMA0070_Compliant_MethodInvocationWithoutAssignment_WithComment()
+        public async Task SMA0070_Violation_MethodInvocationWithoutAssignment_WithComment()
         {
             var test = @"
 using System.Threading.Tasks;
@@ -556,12 +556,15 @@ namespace Test
         void Method()
         {
             // Don't await
-            GetTask();
+            {|#0:GetTask()|};
         }
     }
 }
 ";
-            await VerifyCS.VerifyAnalyzerAsync(test);
+            var expected = VerifyCS.Diagnostic(TaskAnalyzer.RuleId_MissingAwait)
+                .WithLocation(markupKey: 0)
+                .WithArguments("Task");
+            await VerifyCS.VerifyAnalyzerAsync(test, expected);
         }
 
         [TestMethod]

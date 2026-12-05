@@ -49,6 +49,22 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
 
             context.RegisterOperationAction(AnalyzeVariableDeclarator, OperationKind.VariableDeclarator);
             context.RegisterOperationAction(AnalyzeSimpleAssignment, OperationKind.SimpleAssignment);
+            context.RegisterOperationAction(AnalyzeInvocation, OperationKind.Invocation);
+        }
+
+        private static void AnalyzeInvocation(OperationAnalysisContext context)
+        {
+            if (context.Operation is not IInvocationOperation invocation
+                || invocation.Parent is not IExpressionStatementOperation
+                || !invocation.Type.IsTaskLikeType())
+            {
+                return;
+            }
+
+            context.ReportDiagnostic(Diagnostic.Create(
+                Rule_MissingAwait,
+                invocation.Syntax.GetLocation(),
+                invocation.Type.ToDiagnosticMessageName()));
         }
 
         private static void AnalyzeSimpleAssignment(OperationAnalysisContext context)
