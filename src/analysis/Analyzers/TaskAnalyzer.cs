@@ -83,66 +83,6 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
             context.ReportDiagnostic(Diagnostic.Create(Rule_MissingAwait, assignment.Value.Syntax.GetLocation(), assignment.Target.Syntax.ToString()));
         }
 
-        private static bool IsFirstAssignment(OperationAnalysisContext context, ISimpleAssignmentOperation assignment)
-        {
-            if (assignment.Target is not ILocalReferenceOperation localReference)
-            {
-                return false;
-            }
-
-            var enclosingMember = assignment.Syntax.Ancestors().FirstOrDefault(static x => x is BaseMethodDeclarationSyntax or AccessorDeclarationSyntax or AnonymousFunctionExpressionSyntax);
-            var semanticModel = context.Operation.SemanticModel;
-            if (enclosingMember == null || semanticModel == null)
-            {
-                return false;
-            }
-
-            ControlFlowGraph cfg;
-            try
-            {
-                cfg = ControlFlowGraph.Create(enclosingMember, semanticModel);
-            }
-            catch
-            {
-                return false;
-            }
-
-            var blocks = cfg.Blocks;
-            for (int i = 0, count = blocks.Length; i < count; i++)
-            {
-                var block = blocks[i];
-                foreach (var operation in block.Operations)
-                {
-                    foreach (var descendant in operation.DescendantsAndSelf())
-                    {
-                        if (descendant is ISimpleAssignmentOperation simpleAssignment
-                            && simpleAssignment.Target is ILocalReferenceOperation target
-                            && SymbolEqualityComparer.Default.Equals(target.Local, localReference.Local))
-                        {
-                            return simpleAssignment.Syntax.Span == assignment.Syntax.Span
-                                && simpleAssignment.Syntax.SyntaxTree == assignment.Syntax.SyntaxTree;
-                        }
-                    }
-                }
-
-                if (block.BranchValue != null)
-                {
-                    foreach (var descendant in block.BranchValue.DescendantsAndSelf())
-                    {
-                        if (descendant is ISimpleAssignmentOperation simpleAssignment
-                            && simpleAssignment.Target is ILocalReferenceOperation target
-                            && SymbolEqualityComparer.Default.Equals(target.Local, localReference.Local))
-                        {
-                            return simpleAssignment.Syntax.Span == assignment.Syntax.Span
-                                && simpleAssignment.Syntax.SyntaxTree == assignment.Syntax.SyntaxTree;
-                        }
-                    }
-                }
-            }
-
-            return false;
-        }
-
         private static void AnalyzeVariableDeclarator(OperationAnalysisContext context)
         {
             if (context.Operation is not IVariableDeclaratorOperation declarator)
