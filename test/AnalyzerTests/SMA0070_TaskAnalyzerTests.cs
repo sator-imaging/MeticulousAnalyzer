@@ -516,6 +516,57 @@ namespace Test
         }
 
         [TestMethod]
+        public async Task SMA0070_Violation_Task_AssignedToUninitializedVariable()
+        {
+            var test = @"
+using System.Threading.Tasks;
+
+namespace Test
+{
+    class Program
+    {
+        void Method()
+        {
+            Task {|#0:_|};
+
+            _ = Task.Run(() => {});
+        }
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(TaskAnalyzer.RuleId_MissingAwait)
+                .WithLocation(markupKey: 0)
+                .WithArguments("_");
+            await VerifyCS.VerifyAnalyzerAsync(test, expected);
+        }
+
+        [TestMethod]
+        public async Task SMA0070_Violation_MethodInvocationWithoutAssignment_WithComment()
+        {
+            var test = @"
+using System.Threading.Tasks;
+
+namespace Test
+{
+    class Program
+    {
+        Task GetTask() => Task.Run(() => {});
+
+        void Method()
+        {
+            // Don't await
+            {|#0:GetTask()|};
+        }
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(TaskAnalyzer.RuleId_MissingAwait)
+                .WithLocation(markupKey: 0)
+                .WithArguments("Task");
+            await VerifyCS.VerifyAnalyzerAsync(test, expected);
+        }
+
+        [TestMethod]
         public async Task SMA0070_Compliant_NonTaskType_LocalVariable()
         {
             var test = @"

@@ -49,6 +49,22 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
 
             context.RegisterOperationAction(AnalyzeVariableDeclarator, OperationKind.VariableDeclarator);
             context.RegisterOperationAction(AnalyzeSimpleAssignment, OperationKind.SimpleAssignment);
+            context.RegisterOperationAction(AnalyzeInvocation, OperationKind.Invocation);
+        }
+
+        private static void AnalyzeInvocation(OperationAnalysisContext context)
+        {
+            if (context.Operation is not IInvocationOperation invocation
+                || invocation.Parent is not IExpressionStatementOperation
+                || !invocation.Type.IsTaskLikeType())
+            {
+                return;
+            }
+
+            context.ReportDiagnostic(Diagnostic.Create(
+                Rule_MissingAwait,
+                invocation.Syntax.GetLocation(),
+                invocation.Type.ToDiagnosticMessageName()));
         }
 
         private static void AnalyzeSimpleAssignment(OperationAnalysisContext context)
@@ -58,19 +74,23 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                 return;
             }
 
-            if (assignment.Target is not IDiscardOperation)
-            {
-                return;
-            }
-
             if (!assignment.Value.Type.IsTaskLikeType())
             {
                 return;
             }
 
-            if (Core.IsSuppressedByComment(assignment.Syntax, SuppressionComment, isDiscardOperation: true))
+            // reassignment is checked by CFG analysis
+            if (assignment.Target is not IDiscardOperation)
             {
                 return;
+            }
+            else
+            {
+                // allow suppression comment on discarding
+                if (Core.IsSuppressedByCommentIncludingStatement(assignment.Syntax, SuppressionComment))
+                {
+                    return;
+                }
             }
 
             context.ReportDiagnostic(Diagnostic.Create(Rule_MissingAwait, assignment.Value.Syntax.GetLocation(), assignment.Target.Syntax.ToString()));
@@ -90,11 +110,6 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
             }
 
             if (declarator.Syntax is not VariableDeclaratorSyntax syntax)
-            {
-                return;
-            }
-
-            if (syntax.Initializer == null)
             {
                 return;
             }
@@ -152,6 +167,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
 
             HashSet<int>? handledBlocks = null;
             int declarationBlock = -1;
+            int assignmentCount = 0;
             var allBlocks = cfg.Blocks;
 
             for (int i = 0; i < allBlocks.Length; i++)
@@ -179,7 +195,22 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
 
                     foreach (var desc in op.DescendantsAndSelf())
                     {
-                        if (desc is IAwaitOperation awaitOp)
+                        if (desc is ISimpleAssignmentOperation assignment
+                            && assignment.Target is ILocalReferenceOperation target
+                            && SymbolEqualityComparer.Default.Equals(target.Local, localSymbol))
+                        {
+                            if (variableDeclarator.Initializer == null && assignmentCount == 0)
+                            {
+                                declarationBlock = i;
+                            }
+
+                            assignmentCount++;
+                            if (assignmentCount > 1)
+                            {
+                                return false;
+                            }
+                        }
+                        else if (desc is IAwaitOperation awaitOp)
                         {
                             var operand = awaitOp.Operation.UnwrapConversion();
 
