@@ -137,5 +137,33 @@ namespace Test
                 .WithArguments("t");
             await VerifyCS.VerifyAnalyzerAsync(test, expected);
         }
+
+        [TestMethod]
+        public async Task SMA0070_Violation_Task_ReassignedInLoopBeforeReturn()
+        {
+            var test = @"
+using System.Threading.Tasks;
+
+namespace Test
+{
+    class Program
+    {
+        Task Method(int count)
+        {
+            Task t;
+            do
+            {
+                {|#0:t|} = Task.Run(() => {});
+            } while (--count > 0);
+            return t;
+        }
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(TaskAnalyzer.RuleId_MissingAwait)
+                .WithLocation(markupKey: 0)
+                .WithArguments("t");
+            await VerifyCS.VerifyAnalyzerAsync(test, expected);
+        }
     }
 }

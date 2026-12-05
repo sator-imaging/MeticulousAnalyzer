@@ -176,6 +176,8 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
             int declarationBlock = -1;
             int firstAssignmentBlock = -1;
             int assignmentCount = 0;
+            int singleAssignmentBlock = -1;
+            Location? singleAssignmentLocation = null;
             var allBlocks = cfg.Blocks;
 
             for (int i = 0; i < allBlocks.Length; i++)
@@ -220,9 +222,11 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                             }
 
                             assignmentCount++;
+                            singleAssignmentBlock = i;
+                            singleAssignmentLocation = target.Syntax.GetLocation();
                             if (assignmentCount > 1)
                             {
-                                repeatedAssignmentLocation = target.Syntax.GetLocation();
+                                repeatedAssignmentLocation = singleAssignmentLocation;
                                 return false;
                             }
                         }
@@ -261,6 +265,14 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                 {
                     (handledBlocks ??= new()).Add(i);
                 }
+            }
+
+            if (singleAssignmentBlock != -1
+                && handledBlocks?.Contains(singleAssignmentBlock) != true
+                && CanReachAssignmentBeforeHandling(singleAssignmentBlock, allBlocks, handledBlocks))
+            {
+                repeatedAssignmentLocation = singleAssignmentLocation;
+                return false;
             }
 
             if (variableDeclarator.Initializer == null && assignmentCount == 0)
@@ -338,6 +350,50 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
 
             inAllCodePaths = true;
             return true;
+        }
+
+        private static bool CanReachAssignmentBeforeHandling(int assignmentBlock, ImmutableArray<BasicBlock> blocks, HashSet<int>? handledBlocks)
+        {
+            var visited = new HashSet<int>();
+            var stack = new Stack<int>();
+            var block = blocks[assignmentBlock];
+
+            if (block.FallThroughSuccessor != null)
+            {
+                stack.Push(block.FallThroughSuccessor.Destination.Ordinal);
+            }
+
+            if (block.ConditionalSuccessor != null)
+            {
+                stack.Push(block.ConditionalSuccessor.Destination.Ordinal);
+            }
+
+            while (stack.Count > 0)
+            {
+                int currentOrdinal = stack.Pop();
+                if (currentOrdinal == assignmentBlock)
+                {
+                    return true;
+                }
+
+                if (handledBlocks?.Contains(currentOrdinal) == true || !visited.Add(currentOrdinal))
+                {
+                    continue;
+                }
+
+                var currentBlock = blocks[currentOrdinal];
+                if (currentBlock.FallThroughSuccessor != null)
+                {
+                    stack.Push(currentBlock.FallThroughSuccessor.Destination.Ordinal);
+                }
+
+                if (currentBlock.ConditionalSuccessor != null)
+                {
+                    stack.Push(currentBlock.ConditionalSuccessor.Destination.Ordinal);
+                }
+            }
+
+            return false;
         }
     }
 }
