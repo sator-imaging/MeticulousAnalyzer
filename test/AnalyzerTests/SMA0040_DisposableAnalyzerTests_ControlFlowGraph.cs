@@ -1,0 +1,167 @@
+// Licensed under the MIT License
+// https://github.com/sator-imaging/MeticulousAnalyzer
+
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using SatorImaging.MeticulousAnalyzer.Analysis.Analyzers;
+using System;
+using System.Threading.Tasks;
+using VerifyCS = SatorImaging.MeticulousAnalyzer.Tests.CSharpCodeFixVerifier<
+    SatorImaging.MeticulousAnalyzer.Analysis.Analyzers.DisposableAnalyzer,
+    Microsoft.CodeAnalysis.Testing.EmptyCodeFixProvider>;
+
+namespace SatorImaging.MeticulousAnalyzer.Tests.AnalyzerTests
+{
+    [TestClass]
+    public class SMA0040_DisposableAnalyzerTests_ControlFlowGraph
+    {
+        [TestMethod]
+        public async Task SMA0040_Compliant_Disposable_Unassigned()
+        {
+            var test = @"
+using System;
+
+namespace Test
+{
+    class Program
+    {
+        void Method()
+        {
+            IDisposable d;
+        }
+    }
+}
+";
+            await VerifyCS.VerifyAnalyzerAsync(test);
+        }
+
+        [TestMethod]
+        public async Task SMA0040_Violation_Disposable_AssignedAndReturnedOnSomePaths()
+        {
+            var test = @"
+using System;
+
+namespace Test
+{
+    class MyDisposable : IDisposable
+    {
+        public void Dispose() { }
+    }
+
+    class Program
+    {
+        MyDisposable Method(bool condition)
+        {
+            MyDisposable d;
+            if (condition)
+            {
+                d = {|#0:new MyDisposable()|};
+                return d;
+            }
+
+            throw new InvalidOperationException();
+        }
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(DisposableAnalyzer.RuleId_MissingUsing)
+                .WithLocation(markupKey: 0)
+                .WithArguments("MyDisposable");
+            await VerifyCS.VerifyAnalyzerAsync(test, expected);
+        }
+
+        [TestMethod]
+        public async Task SMA0040_Compliant_Disposable_AssignedOnceAndReturnedOnAllPaths()
+        {
+            var test = @"
+using System;
+
+namespace Test
+{
+    class MyDisposable : IDisposable
+    {
+        public void Dispose() { }
+    }
+
+    class Program
+    {
+        MyDisposable Method(bool condition)
+        {
+            MyDisposable d;
+            d = new MyDisposable();
+            if (condition)
+            {
+                return d;
+            }
+
+            return d;
+        }
+    }
+}
+";
+            await VerifyCS.VerifyAnalyzerAsync(test);
+        }
+
+        [TestMethod]
+        public async Task SMA0040_Violation_Disposable_ReassignedBeforeReturn()
+        {
+            var test = @"
+using System;
+
+namespace Test
+{
+    class MyDisposable : IDisposable
+    {
+        public void Dispose() { }
+    }
+
+    class Program
+    {
+        MyDisposable Method()
+        {
+            MyDisposable d;
+            d = new MyDisposable();
+            d = {|#0:new MyDisposable()|};
+            return d;
+        }
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(DisposableAnalyzer.RuleId_MissingUsing)
+                .WithLocation(markupKey: 0)
+                .WithArguments("MyDisposable");
+            await VerifyCS.VerifyAnalyzerAsync(test, expected);
+        }
+
+        [TestMethod]
+        public async Task SMA0040_Violation_Disposable_ReassignedBeforeReturn_SuppressionComment()
+        {
+            var test = @"
+using System;
+
+namespace Test
+{
+    class MyDisposable : IDisposable
+    {
+        public void Dispose() { }
+    }
+
+    class Program
+    {
+        MyDisposable Method()
+        {
+            MyDisposable d;
+            d = new MyDisposable();
+            // Don't dispose
+            d = {|#0:new MyDisposable()|};
+            return d;
+        }
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(DisposableAnalyzer.RuleId_MissingUsing)
+                .WithLocation(markupKey: 0)
+                .WithArguments("MyDisposable");
+            await VerifyCS.VerifyAnalyzerAsync(test, expected);
+        }
+    }
+}

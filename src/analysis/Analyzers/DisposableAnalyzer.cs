@@ -901,6 +901,25 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                         }
                         else
                         {
+                            if (leftOp is ILocalReferenceOperation localReference
+                                && localReference.Local.DeclaringSyntaxReferences.Length > 0
+                                && localReference.Local.DeclaringSyntaxReferences[0].GetSyntax() is VariableDeclaratorSyntax variableDeclarator
+                                && variableDeclarator.Initializer == null
+                                && !HasPreviousAssignment(context, assignStx, localReference.Local)
+                                && IsLocalVariableReturned(context, variableDeclarator, out var inAllCodePaths))
+                            {
+                                if (!inAllCodePaths)
+                                {
+                                    var localName = context.Operation.SemanticModel
+                                        .GetDeclaredSymbol(variableDeclarator)?.ToDiagnosticMessageName()
+                                        ?? UnknownLocalName;
+                                    context.ReportDiagnostic(Diagnostic.Create(
+                                        Rule_NotAllCodePathsReturn, variableDeclarator.GetLocation(), localName));
+                                }
+
+                                return true;
+                            }
+
                             // Left hand is indexer?
                             if (leftOp is IArrayElementReferenceOperation elementOp)
                             {
@@ -948,6 +967,34 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
         NO_WARN:
 
             return;
+        }
+
+        private static bool HasPreviousAssignment(OperationAnalysisContext context, AssignmentExpressionSyntax currentAssignment, ILocalSymbol localSymbol)
+        {
+            var enclosingMember = currentAssignment.Ancestors().FirstOrDefault(static x => x is BaseMethodDeclarationSyntax or AccessorDeclarationSyntax);
+            var semanticModel = context.Operation.SemanticModel;
+            if (enclosingMember == null || semanticModel == null)
+            {
+                return true;
+            }
+
+            foreach (var node in enclosingMember.DescendantNodes())
+            {
+                if (node.SpanStart >= currentAssignment.SpanStart)
+                {
+                    continue;
+                }
+
+                if (node is AssignmentExpressionSyntax assignment
+                    && assignment.IsKind(SyntaxKind.SimpleAssignmentExpression)
+                    && semanticModel.GetSymbolInfo(assignment.Left).Symbol is ILocalSymbol assignedLocal
+                    && SymbolEqualityComparer.Default.Equals(assignedLocal, localSymbol))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private static bool IsLocalVariableReturned(OperationAnalysisContext context, VariableDeclaratorSyntax variableDeclarator, out bool inAllCodePaths)
