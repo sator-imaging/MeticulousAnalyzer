@@ -527,10 +527,10 @@ namespace Test
     {
         void Method()
         {
-            Task _;
+            Task {|#0:_|};
 
             // Don't await
-            _ = {|#0:Task.Run(() => {})|};
+            _ = Task.Run(() => {});
         }
     }
 }
