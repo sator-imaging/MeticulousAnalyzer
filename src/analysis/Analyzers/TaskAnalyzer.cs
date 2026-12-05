@@ -66,10 +66,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
             // reassignment is checked by CFG analysis
             if (assignment.Target is not IDiscardOperation)
             {
-                //if (IsFirstAssignment(context, assignment))
-                {
-                    //return;
-                }
+                return;
             }
             else
             {
@@ -97,11 +94,6 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
             }
 
             if (declarator.Syntax is not VariableDeclaratorSyntax syntax)
-            {
-                return;
-            }
-
-            if (syntax.Initializer == null)
             {
                 return;
             }
@@ -159,6 +151,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
 
             HashSet<int>? handledBlocks = null;
             int declarationBlock = -1;
+            int assignmentCount = 0;
             var allBlocks = cfg.Blocks;
 
             for (int i = 0; i < allBlocks.Length; i++)
@@ -186,7 +179,17 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
 
                     foreach (var desc in op.DescendantsAndSelf())
                     {
-                        if (desc is IAwaitOperation awaitOp)
+                        if (desc is ISimpleAssignmentOperation assignment
+                            && assignment.Target is ILocalReferenceOperation target
+                            && SymbolEqualityComparer.Default.Equals(target.Local, localSymbol))
+                        {
+                            assignmentCount++;
+                            if (assignmentCount > 1)
+                            {
+                                return false;
+                            }
+                        }
+                        else if (desc is IAwaitOperation awaitOp)
                         {
                             var operand = awaitOp.Operation.UnwrapConversion();
 
@@ -225,6 +228,12 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                 {
                     (handledBlocks ??= new()).Add(i);
                 }
+            }
+
+            if (variableDeclarator.Initializer == null)
+            {
+                inAllCodePaths = true;
+                return true;
             }
 
             if (handledBlocks == null || handledBlocks.Count == 0)
