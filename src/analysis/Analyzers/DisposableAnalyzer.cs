@@ -1012,17 +1012,66 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                     semanticModel.GetSymbolInfo(currentAssignment.Left).Symbol,
                     declaredSymbol))
             {
+                foreach (var ancestor in currentAssignment.Ancestors())
+                {
+                    var loopBody = ancestor switch
+                    {
+                        ForStatementSyntax loop => loop.Statement,
+                        ForEachStatementSyntax loop => loop.Statement,
+                        ForEachVariableStatementSyntax loop => loop.Statement,
+                        WhileStatementSyntax loop => loop.Statement,
+                        DoStatementSyntax loop => loop.Statement,
+                        _ => null
+                    };
+
+                    if (loopBody?.Span.Contains(currentAssignment.Span) == true)
+                    {
+                        foreach (var returnNode in body.DescendantNodes())
+                        {
+                            if (returnNode is ReturnStatementSyntax returnStatement
+                                && returnStatement.SpanStart > ancestor.Span.End
+                                && returnStatement.Expression is IdentifierNameSyntax identifier
+                                && SymbolEqualityComparer.Default.Equals(
+                                    semanticModel.GetSymbolInfo(identifier).Symbol,
+                                    declaredSymbol))
+                            {
+                                return false;
+                            }
+                        }
+                    }
+                }
+
                 foreach (var node in body.DescendantNodes())
                 {
-                    if (node is AssignmentExpressionSyntax assignment
-                        && assignment.SpanStart < currentAssignment.SpanStart
-                        && assignment.IsKind(SyntaxKind.SimpleAssignmentExpression)
-                        && IsDisposable(context, semanticModel.GetTypeInfo(assignment.Right).Type)
-                        && SymbolEqualityComparer.Default.Equals(
+                    if (node is not AssignmentExpressionSyntax assignment
+                        || !assignment.IsKind(SyntaxKind.SimpleAssignmentExpression)
+                        || !SymbolEqualityComparer.Default.Equals(
                             semanticModel.GetSymbolInfo(assignment.Left).Symbol,
                             declaredSymbol))
                     {
+                        continue;
+                    }
+
+                    if (assignment.SpanStart < currentAssignment.SpanStart
+                        && IsDisposable(context, semanticModel.GetTypeInfo(assignment.Right).Type))
+                    {
                         return false;
+                    }
+
+                    if (assignment.SpanStart > currentAssignment.SpanStart)
+                    {
+                        foreach (var returnNode in body.DescendantNodes())
+                        {
+                            if (returnNode is ReturnStatementSyntax returnStatement
+                                && returnStatement.SpanStart > assignment.SpanStart
+                                && returnStatement.Expression is IdentifierNameSyntax identifier
+                                && SymbolEqualityComparer.Default.Equals(
+                                    semanticModel.GetSymbolInfo(identifier).Symbol,
+                                    declaredSymbol))
+                            {
+                                return false;
+                            }
+                        }
                     }
                 }
             }

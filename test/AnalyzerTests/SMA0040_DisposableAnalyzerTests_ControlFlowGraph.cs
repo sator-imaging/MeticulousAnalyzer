@@ -102,6 +102,73 @@ namespace Test
         }
 
         [TestMethod]
+        public async Task SMA0040_Violation_Disposable_OverwrittenBeforeReturn()
+        {
+            var test = @"
+using System;
+
+namespace Test
+{
+    class MyDisposable : IDisposable
+    {
+        public void Dispose() { }
+    }
+
+    class Program
+    {
+        IDisposable Method(IDisposable other)
+        {
+            IDisposable d;
+            d = {|#0:new MyDisposable()|};
+            d = other;
+            return d;
+        }
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(DisposableAnalyzer.RuleId_MissingUsing)
+                .WithLocation(markupKey: 0)
+                .WithArguments("MyDisposable");
+            await VerifyCS.VerifyAnalyzerAsync(test, expected);
+        }
+
+        [TestMethod]
+        public async Task SMA0040_Violation_Disposable_AssignmentRepeatsInLoop()
+        {
+            var test = @"
+using System;
+
+namespace Test
+{
+    class MyDisposable : IDisposable
+    {
+        public void Dispose() { }
+    }
+
+    class Program
+    {
+        IDisposable Method()
+        {
+            IDisposable d;
+            int i = 0;
+            do
+            {
+                d = {|#0:new MyDisposable()|};
+            }
+            while (++i < 2);
+
+            return d;
+        }
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(DisposableAnalyzer.RuleId_MissingUsing)
+                .WithLocation(markupKey: 0)
+                .WithArguments("MyDisposable");
+            await VerifyCS.VerifyAnalyzerAsync(test, expected);
+        }
+
+        [TestMethod]
         public async Task SMA0040_Violation_Disposable_ReassignedBeforeReturn()
         {
             var test = @"
@@ -119,16 +186,22 @@ namespace Test
         MyDisposable Method()
         {
             MyDisposable d;
-            d = new MyDisposable();
+            d = {|#1:new MyDisposable()|};
             d = {|#0:new MyDisposable()|};
             return d;
         }
     }
 }
 ";
-            var expected = VerifyCS.Diagnostic(DisposableAnalyzer.RuleId_MissingUsing)
-                .WithLocation(markupKey: 0)
-                .WithArguments("MyDisposable");
+            var expected = new[]
+            {
+                VerifyCS.Diagnostic(DisposableAnalyzer.RuleId_MissingUsing)
+                    .WithLocation(markupKey: 1)
+                    .WithArguments("MyDisposable"),
+                VerifyCS.Diagnostic(DisposableAnalyzer.RuleId_MissingUsing)
+                    .WithLocation(markupKey: 0)
+                    .WithArguments("MyDisposable")
+            };
             await VerifyCS.VerifyAnalyzerAsync(test, expected);
         }
 
@@ -150,7 +223,7 @@ namespace Test
         MyDisposable Method()
         {
             MyDisposable d;
-            d = new MyDisposable();
+            d = {|#1:new MyDisposable()|};
             // Don't dispose
             d = {|#0:new MyDisposable()|};
             return d;
@@ -158,9 +231,15 @@ namespace Test
     }
 }
 ";
-            var expected = VerifyCS.Diagnostic(DisposableAnalyzer.RuleId_MissingUsing)
-                .WithLocation(markupKey: 0)
-                .WithArguments("MyDisposable");
+            var expected = new[]
+            {
+                VerifyCS.Diagnostic(DisposableAnalyzer.RuleId_MissingUsing)
+                    .WithLocation(markupKey: 1)
+                    .WithArguments("MyDisposable"),
+                VerifyCS.Diagnostic(DisposableAnalyzer.RuleId_MissingUsing)
+                    .WithLocation(markupKey: 0)
+                    .WithArguments("MyDisposable")
+            };
             await VerifyCS.VerifyAnalyzerAsync(test, expected);
         }
     }
