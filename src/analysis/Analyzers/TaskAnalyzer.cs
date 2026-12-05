@@ -183,6 +183,11 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                             && assignment.Target is ILocalReferenceOperation target
                             && SymbolEqualityComparer.Default.Equals(target.Local, localSymbol))
                         {
+                            if (variableDeclarator.Initializer == null && assignmentCount == 0)
+                            {
+                                declarationBlock = i;
+                            }
+
                             assignmentCount++;
                             if (assignmentCount > 1)
                             {
@@ -228,12 +233,6 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                 {
                     (handledBlocks ??= new()).Add(i);
                 }
-            }
-
-            if (variableDeclarator.Initializer == null)
-            {
-                inAllCodePaths = true;
-                return true;
             }
 
             if (handledBlocks == null || handledBlocks.Count == 0)
