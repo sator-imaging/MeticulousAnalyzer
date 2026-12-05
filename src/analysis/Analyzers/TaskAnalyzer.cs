@@ -121,7 +121,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                 return;
             }
 
-            if (IsTaskAwaitedOrReturned(context, syntax, out var inAllCodePaths))
+            if (IsTaskAwaitedOrReturned(context, syntax, out var inAllCodePaths, out var repeatedAssignmentLocation))
             {
                 if (!inAllCodePaths)
                 {
@@ -130,12 +130,19 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                 return;
             }
 
+            if (repeatedAssignmentLocation != null)
+            {
+                context.ReportDiagnostic(Diagnostic.Create(Rule_MissingAwait, repeatedAssignmentLocation, local.ToDiagnosticMessageName()));
+                return;
+            }
+
             context.ReportDiagnostic(Diagnostic.Create(Rule_MissingAwait, syntax.Identifier.GetLocation(), local.ToDiagnosticMessageName()));
         }
 
-        private static bool IsTaskAwaitedOrReturned(OperationAnalysisContext context, VariableDeclaratorSyntax variableDeclarator, out bool inAllCodePaths)
+        private static bool IsTaskAwaitedOrReturned(OperationAnalysisContext context, VariableDeclaratorSyntax variableDeclarator, out bool inAllCodePaths, out Location? repeatedAssignmentLocation)
         {
             inAllCodePaths = false;
+            repeatedAssignmentLocation = null;
 
             var enclosingMember = variableDeclarator.Ancestors().FirstOrDefault(static x => x is BaseMethodDeclarationSyntax or AccessorDeclarationSyntax or AnonymousFunctionExpressionSyntax);
             if (enclosingMember == null)
@@ -167,6 +174,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
 
             HashSet<int>? handledBlocks = null;
             int declarationBlock = -1;
+            int firstAssignmentBlock = -1;
             int assignmentCount = 0;
             var allBlocks = cfg.Blocks;
 
@@ -195,18 +203,26 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
 
                     foreach (var desc in op.DescendantsAndSelf())
                     {
+                        if (declarationBlock == -1
+                            && desc is IVariableDeclaratorOperation declaredVariable
+                            && SymbolEqualityComparer.Default.Equals(declaredVariable.Symbol, localSymbol))
+                        {
+                            declarationBlock = i;
+                        }
+
                         if (desc is ISimpleAssignmentOperation assignment
                             && assignment.Target is ILocalReferenceOperation target
                             && SymbolEqualityComparer.Default.Equals(target.Local, localSymbol))
                         {
-                            if (variableDeclarator.Initializer == null && assignmentCount == 0)
+                            if (assignmentCount == 0)
                             {
-                                declarationBlock = i;
+                                firstAssignmentBlock = i;
                             }
 
                             assignmentCount++;
                             if (assignmentCount > 1)
                             {
+                                repeatedAssignmentLocation = target.Syntax.GetLocation();
                                 return false;
                             }
                         }
@@ -239,10 +255,6 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                             }
                         }
                     }
-                    if (isHandled)
-                    {
-                        break;
-                    }
                 }
 
                 if (isHandled)
@@ -251,19 +263,44 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                 }
             }
 
-            if (handledBlocks == null || handledBlocks.Count == 0)
+            if (variableDeclarator.Initializer == null && assignmentCount == 0)
             {
-                return false;
+                inAllCodePaths = true;
+                return true;
             }
 
-            if (declarationBlock == -1)
+            if (handledBlocks == null || handledBlocks.Count == 0)
             {
                 return false;
             }
 
             var visited = new HashSet<int>();
             var stack = new Stack<int>();
-            stack.Push(declarationBlock);
+            if (declarationBlock != -1)
+            {
+                stack.Push(declarationBlock);
+            }
+            else if (variableDeclarator.Initializer == null)
+            {
+                for (int i = 0, count = allBlocks.Length; i < count; i++)
+                {
+                    var block = allBlocks[i];
+                    if (block.FallThroughSuccessor?.Destination.Ordinal == firstAssignmentBlock
+                        || block.ConditionalSuccessor?.Destination.Ordinal == firstAssignmentBlock)
+                    {
+                        stack.Push(i);
+                    }
+                }
+
+                if (stack.Count == 0)
+                {
+                    stack.Push(firstAssignmentBlock);
+                }
+            }
+            else
+            {
+                return false;
+            }
 
             do
             {

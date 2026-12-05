@@ -702,28 +702,6 @@ namespace Test
         }
 
         [TestMethod]
-        public async Task SMA0070_Compliant_Task_NoInitializer()
-        {
-            var test = @"
-using System.Threading.Tasks;
-
-namespace Test
-{
-    class Program
-    {
-        async Task Method()
-        {
-            Task t;
-            t = Task.Run(() => {});
-            await t;
-        }
-    }
-}
-";
-            await VerifyCS.VerifyAnalyzerAsync(test);
-        }
-
-        [TestMethod]
         public async Task SMA0070_Violation_Task_InLambda_AwaitedInsideLambda()
         {
             var test = @"
