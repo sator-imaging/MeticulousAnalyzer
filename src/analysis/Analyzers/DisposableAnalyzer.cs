@@ -1023,8 +1023,16 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                         DoStatementSyntax loop => loop.Statement,
                         _ => null
                     };
+                    var loopCondition = ancestor switch
+                    {
+                        ForStatementSyntax loop => loop.Condition,
+                        WhileStatementSyntax loop => loop.Condition,
+                        DoStatementSyntax loop => loop.Condition,
+                        _ => null
+                    };
 
-                    if (loopBody?.Span.Contains(currentAssignment.Span) == true)
+                    if (loopBody?.Span.Contains(currentAssignment.Span) == true
+                        && !(loopCondition != null && semanticModel.GetConstantValue(loopCondition).Value is false))
                     {
                         foreach (var returnNode in body.DescendantNodes())
                         {

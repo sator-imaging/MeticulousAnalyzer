@@ -169,6 +169,38 @@ namespace Test
         }
 
         [TestMethod]
+        public async Task SMA0040_Compliant_Disposable_AssignmentInDoWhileFalse()
+        {
+            var test = @"
+using System;
+
+namespace Test
+{
+    class MyDisposable : IDisposable
+    {
+        public void Dispose() { }
+    }
+
+    class Program
+    {
+        IDisposable Method()
+        {
+            IDisposable d;
+            do
+            {
+                d = new MyDisposable();
+            }
+            while (false);
+
+            return d;
+        }
+    }
+}
+";
+            await VerifyCS.VerifyAnalyzerAsync(test);
+        }
+
+        [TestMethod]
         public async Task SMA0040_Violation_Disposable_ReassignedBeforeReturn()
         {
             var test = @"
