@@ -70,7 +70,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
             }
             else
             {
-                // allow suppressing comment on discarding
+                // allow suppression comment on discarding
                 if (Core.IsSuppressedByComment(assignment.Syntax, SuppressionComment))
                 {
                     return;
