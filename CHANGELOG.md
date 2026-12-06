@@ -1,5 +1,22 @@
 # Changelog
 
+## [5.3.0-rc.26](https://github.com/sator-imaging/MeticulousAnalyzer/releases/tag/v5.3.0-rc.26) (2026-12-06)
+
+### 🚀 Features
+* fix: DisposableAnalyzer SMA0040 return-statement suppression by [@sator-imaging](https://github.com/sator-imaging) in [#822](https://github.com/sator-imaging/MeticulousAnalyzer/pull/822)
+* feat: improve TaskAnalyzer SMA0070/0071 CFG analysis by [@sator-imaging](https://github.com/sator-imaging) in [#825](https://github.com/sator-imaging/MeticulousAnalyzer/pull/825)
+### ✨ Bug Fixes
+* fix: improve DisposableAnalyzer SMA0040 CFG handling by [@sator-imaging](https://github.com/sator-imaging) in [#826](https://github.com/sator-imaging/MeticulousAnalyzer/pull/826)
+* fix: prevent repeated TaskAnalyzer SMA0070 assignments by [@sator-imaging](https://github.com/sator-imaging) in [#827](https://github.com/sator-imaging/MeticulousAnalyzer/pull/827)
+### 📚 Other Changes
+* refactor: extract discard comment checks from DisposableAnalyzer and TaskAnalyzer (SMA0040, SMA0070) by [@sator-imaging](https://github.com/sator-imaging) in [#823](https://github.com/sator-imaging/MeticulousAnalyzer/pull/823)
+* refactor: remove discard flag from comment suppression (SMA0040, SMA0070) by [@sator-imaging](https://github.com/sator-imaging) in [#824](https://github.com/sator-imaging/MeticulousAnalyzer/pull/824)
+* test: add SMA0040 loop-local CFG coverage by [@sator-imaging](https://github.com/sator-imaging) in [#828](https://github.com/sator-imaging/MeticulousAnalyzer/pull/828)
+
+
+**Full Changelog**: https://github.com/sator-imaging/MeticulousAnalyzer/compare/v5.3.0-rc.25...v5.3.0-rc.26
+
+
 ## [5.3.0-rc.25](https://github.com/sator-imaging/MeticulousAnalyzer/releases/tag/v5.3.0-rc.25) (2026-12-02)
 
 ### 🚀 Features
