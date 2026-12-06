@@ -475,7 +475,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis
         {
             if (node != null)
             {
-                var isRoot = true;
+                var hasFoundLambda = false;
                 foreach (var x in node.AncestorsAndSelf(ascendOutOfTrivia: false))
                 {
                     if (x is StatementSyntax)
@@ -488,25 +488,27 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis
                         break;
                     }
 
-                    if (!isRoot && x is MemberDeclarationSyntax)
+                    if (x is MemberDeclarationSyntax)
                     {
                         // Suppression comments do not apply across member boundaries.
                         break;
                     }
 
-                    if (node is LambdaExpressionSyntax && !isRoot && x is LambdaExpressionSyntax)
+                    if (x is LambdaExpressionSyntax)
                     {
-                        // An outer lambda's comment does not suppress a nested lambda, but its statement can.
-                        isRoot = false;
-                        continue;
+                        if (hasFoundLambda)
+                        {
+                            // Check the reported lambda, but not an enclosing lambda.
+                            continue;
+                        }
+
+                        hasFoundLambda = true;
                     }
 
                     if (HasSuppressionComment(x, suppressionComment))
                     {
                         return true;
                     }
-
-                    isRoot = false;
                 }
             }
 
