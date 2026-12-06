@@ -475,39 +475,27 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis
         {
             if (node != null)
             {
-                var hasFoundLambda = false;
+                var firstLambda = node.FirstAncestorOrSelf<LambdaExpressionSyntax>();
                 foreach (var x in node.AncestorsAndSelf(ascendOutOfTrivia: false))
                 {
-                    if (x is StatementSyntax)
-                    {
-                        if (HasSuppressionComment(x, suppressionComment))
-                        {
-                            return true;
-                        }
-
-                        break;
-                    }
-
                     if (x is MemberDeclarationSyntax)
                     {
-                        // Suppression comments do not apply across member boundaries.
                         break;
                     }
 
-                    if (x is LambdaExpressionSyntax)
+                    if (x is LambdaExpressionSyntax && x != firstLambda)
                     {
-                        if (hasFoundLambda)
-                        {
-                            // Check the reported lambda, but not an enclosing lambda.
-                            continue;
-                        }
-
-                        hasFoundLambda = true;
+                        continue;
                     }
 
                     if (HasSuppressionComment(x, suppressionComment))
                     {
                         return true;
+                    }
+
+                    if (x is StatementSyntax)
+                    {
+                        break;
                     }
                 }
             }
