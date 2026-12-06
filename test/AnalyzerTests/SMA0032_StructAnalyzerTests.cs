@@ -169,5 +169,26 @@ namespace Test
                 .WithArguments("MyStruct", "object");
             await VerifyCS.VerifyAnalyzerAsync(test, expected);
         }
+
+        [TestMethod]
+        public async Task SMA0032_Violation_ImplicitBoxing_ExpressionBodiedMember_MethodComment()
+        {
+            var test = @"
+namespace Test
+{
+    struct MyStruct {}
+
+    class Program
+    {
+        // Allow boxing
+        object Method() => {|#0:new MyStruct()|};
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(StructAnalyzer.RuleId_ImplicitBoxing)
+                .WithLocation(markupKey: 0)
+                .WithArguments("MyStruct", "object");
+            await VerifyCS.VerifyAnalyzerAsync(test, expected);
+        }
     }
 }

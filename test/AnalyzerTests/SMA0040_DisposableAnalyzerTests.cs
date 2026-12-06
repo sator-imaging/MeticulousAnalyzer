@@ -1184,6 +1184,29 @@ namespace Test
         }
 
         [TestMethod]
+        public async Task SMA0040_Violation_Discard_ExpressionBodiedMember_MethodComment()
+        {
+            var test = @"
+using System;
+
+namespace Test
+{
+    class MyDisposable : IDisposable { public void Dispose() {} }
+
+    class Program
+    {
+        // Don't dispose
+        void Method() => _ = {|#0:new MyDisposable()|};
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(DisposableAnalyzer.RuleId_MissingUsing)
+                .WithLocation(markupKey: 0)
+                .WithArguments("MyDisposable");
+            await VerifyCS.VerifyAnalyzerAsync(test, expected);
+        }
+
+        [TestMethod]
         public async Task SMA0040_Violation_MethodInvocationWithoutAssignment_WithComment()
         {
             var test = @"
