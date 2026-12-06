@@ -266,7 +266,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
         private static bool HasNonLocalExitSuppression(SyntaxNode node)
         {
             SyntaxNode targetNode = node is ThrowExpressionSyntax throwExpr
-                ? throwExpr.FirstAncestorOrSelf<StatementSyntax>() ?? node
+                ? throwExpr.FirstAncestorOrSelf<StatementSyntax>(ascendOutOfTrivia: false) ?? node
                 : node;
 
             var comment = Core.GetFirstSingleLineCommentTrivia(targetNode);

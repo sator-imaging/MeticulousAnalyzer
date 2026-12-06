@@ -368,7 +368,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
 
         private static bool IsAllowedInStatementHeader(IOperation operation, SyntaxNode syntax)
         {
-            var forSyntax = syntax.FirstAncestorOrSelf<ForStatementSyntax>();
+            var forSyntax = syntax.FirstAncestorOrSelf<ForStatementSyntax>(ascendOutOfTrivia: false);
             if (forSyntax != null)
             {
                 if (forSyntax.Declaration != null && forSyntax.Declaration.Span.Contains(syntax.Span))
@@ -400,7 +400,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
 
             if (operation.Kind == OperationKind.SimpleAssignment)
             {
-                var whileSyntax = syntax.FirstAncestorOrSelf<WhileStatementSyntax>();
+                var whileSyntax = syntax.FirstAncestorOrSelf<WhileStatementSyntax>(ascendOutOfTrivia: false);
                 if (whileSyntax != null && whileSyntax.Condition.Span.Contains(syntax.Span))
                 {
                     return true;
