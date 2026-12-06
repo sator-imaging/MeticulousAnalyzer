@@ -475,7 +475,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis
         {
             if (node != null)
             {
-                var firstLambda = node.FirstAncestorOrSelf<LambdaExpressionSyntax>();
+                var isFirstLambda = true;
                 foreach (var x in node.AncestorsAndSelf(ascendOutOfTrivia: false))
                 {
                     if (x is MemberDeclarationSyntax)
@@ -483,9 +483,16 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis
                         break;
                     }
 
-                    if (x is LambdaExpressionSyntax && x != firstLambda)
+                    if (x is LambdaExpressionSyntax)
                     {
-                        continue;
+                        if (isFirstLambda)
+                        {
+                            isFirstLambda = false;
+                        }
+                        else
+                        {
+                            continue;
+                        }
                     }
 
                     if (HasSuppressionComment(x, suppressionComment))

@@ -222,7 +222,7 @@ public class C
         }
 
         [TestMethod]
-        public async Task SMA7002_Violation_NestedLambda_NotSuppressedByOuterLambdaComment()
+        public async Task SMA7002_Violation_NestedLambda_OuterCommentDoesNotSuppressInnerLambda()
         {
             var test = @"
 using System;
