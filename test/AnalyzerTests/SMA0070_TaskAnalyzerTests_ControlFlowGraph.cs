@@ -169,6 +169,59 @@ namespace Test
         }
 
         [TestMethod]
+        public async Task SMA0072_Compliant_TaskDeclaredInsideLoop()
+        {
+            var test = @"
+using System.Threading.Tasks;
+
+namespace Test
+{
+    class Program
+    {
+        async Task Method(bool condition)
+        {
+            while (condition)
+            {
+                Task t = Task.Run(() => {});
+                await t;
+            }
+        }
+    }
+}
+";
+            await VerifyCS.VerifyAnalyzerAsync(test);
+        }
+
+        [TestMethod]
+        public async Task SMA0072_Violation_TaskReassignedInsideLoop()
+        {
+            var test = @"
+using System.Threading.Tasks;
+
+namespace Test
+{
+    class Program
+    {
+        async Task Method(bool condition)
+        {
+            while (condition)
+            {
+                Task t;
+                t = Task.Run(() => {});
+                {|#0:t|} = Task.Run(() => {});
+                await t;
+            }
+        }
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(TaskAnalyzer.RuleId_ReassignmentMayLoseTask)
+                .WithLocation(markupKey: 0)
+                .WithArguments("t");
+            await VerifyCS.VerifyAnalyzerAsync(test, expected);
+        }
+
+        [TestMethod]
         public async Task SMA0072_Violation_Task_ReassignedInLoopBeforeReturn()
         {
             var test = @"
