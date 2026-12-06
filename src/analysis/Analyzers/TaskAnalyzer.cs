@@ -190,6 +190,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
             int assignmentCount = 0;
             int singleAssignmentBlock = -1;
             Location? singleAssignmentLocation = null;
+            var taskAssignments = new List<AssignmentExpressionSyntax>();
             var allBlocks = cfg.Blocks;
 
             for (int i = 0; i < allBlocks.Length; i++)
@@ -228,6 +229,18 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                             && assignment.Target is ILocalReferenceOperation target
                             && SymbolEqualityComparer.Default.Equals(target.Local, localSymbol))
                         {
+                            var assignmentSyntax = assignment.Syntax as AssignmentExpressionSyntax;
+                            bool canOverwritePreviousTask = false;
+                            for (int j = 0; j < taskAssignments.Count; j++)
+                            {
+                                if (assignmentSyntax == null
+                                    || !AreMutuallyExclusiveAssignments(taskAssignments[j], assignmentSyntax))
+                                {
+                                    canOverwritePreviousTask = true;
+                                    break;
+                                }
+                            }
+
                             if (assignmentCount == 0)
                             {
                                 firstAssignmentBlock = i;
@@ -236,10 +249,15 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                             assignmentCount++;
                             singleAssignmentBlock = i;
                             singleAssignmentLocation = target.Syntax.GetLocation();
-                            if (assignmentCount > 1)
+                            if (canOverwritePreviousTask)
                             {
                                 repeatedAssignmentLocation = singleAssignmentLocation;
                                 return false;
+                            }
+
+                            if (assignmentSyntax != null)
+                            {
+                                taskAssignments.Add(assignmentSyntax);
                             }
                         }
                         else if (desc is IAwaitOperation awaitOp)
@@ -385,6 +403,24 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
 
                 var currentBlock = blocks[currentOrdinal];
                 PushSuccessors(currentBlock, stack, handledBlocks);
+            }
+
+            return false;
+        }
+
+        private static bool AreMutuallyExclusiveAssignments(AssignmentExpressionSyntax first, AssignmentExpressionSyntax second)
+        {
+            foreach (var ifStatement in first.Ancestors().OfType<IfStatementSyntax>())
+            {
+                bool firstInThen = ifStatement.Statement.Span.Contains(first.Span);
+                bool firstInElse = ifStatement.Else?.Statement.Span.Contains(first.Span) == true;
+                bool secondInThen = ifStatement.Statement.Span.Contains(second.Span);
+                bool secondInElse = ifStatement.Else?.Statement.Span.Contains(second.Span) == true;
+
+                if ((firstInThen && secondInElse) || (firstInElse && secondInThen))
+                {
+                    return true;
+                }
             }
 
             return false;

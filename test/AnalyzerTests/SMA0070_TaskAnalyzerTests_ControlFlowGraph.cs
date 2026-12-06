@@ -84,6 +84,36 @@ namespace Test
         }
 
         [TestMethod]
+        public async Task SMA0070_Compliant_Task_AssignedInMutuallyExclusiveBranches()
+        {
+            var test = @"
+using System.Threading.Tasks;
+
+namespace Test
+{
+    class Program
+    {
+        Task Method(bool condition)
+        {
+            Task t;
+            if (condition)
+            {
+                t = Task.Run(() => {});
+            }
+            else
+            {
+                t = Task.Run(() => {});
+            }
+
+            return t;
+        }
+    }
+}
+";
+            await VerifyCS.VerifyAnalyzerAsync(test);
+        }
+
+        [TestMethod]
         public async Task SMA0072_Violation_Task_ReassignedAfterAwait()
         {
             var test = @"
