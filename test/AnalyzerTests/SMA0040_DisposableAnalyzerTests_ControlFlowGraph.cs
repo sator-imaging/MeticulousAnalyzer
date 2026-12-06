@@ -102,6 +102,78 @@ namespace Test
         }
 
         [TestMethod]
+        public async Task SMA0040_Compliant_Disposable_DeclaredAndReturnedInsideLoop()
+        {
+            var test = @"
+using System;
+
+namespace Test
+{
+    class MyDisposable : IDisposable
+    {
+        public void Dispose() { }
+    }
+
+    class Program
+    {
+        MyDisposable Method(bool condition)
+        {
+            do
+            {
+                MyDisposable d;
+                d = new MyDisposable();
+                return d;
+            }
+            while (condition);
+        }
+    }
+}
+";
+            await VerifyCS.VerifyAnalyzerAsync(test);
+        }
+
+        [TestMethod]
+        public async Task SMA0040_Violation_Disposable_ReassignedInsideLoop()
+        {
+            var test = @"
+using System;
+
+namespace Test
+{
+    class MyDisposable : IDisposable
+    {
+        public void Dispose() { }
+    }
+
+    class Program
+    {
+        MyDisposable Method(bool condition)
+        {
+            do
+            {
+                MyDisposable d;
+                d = {|#1:new MyDisposable()|};
+                d = {|#0:new MyDisposable()|};
+                return d;
+            }
+            while (condition);
+        }
+    }
+}
+";
+            var expected = new[]
+            {
+                VerifyCS.Diagnostic(DisposableAnalyzer.RuleId_MissingUsing)
+                    .WithLocation(markupKey: 1)
+                    .WithArguments("MyDisposable"),
+                VerifyCS.Diagnostic(DisposableAnalyzer.RuleId_MissingUsing)
+                    .WithLocation(markupKey: 0)
+                    .WithArguments("MyDisposable")
+            };
+            await VerifyCS.VerifyAnalyzerAsync(test, expected);
+        }
+
+        [TestMethod]
         public async Task SMA0040_Compliant_Disposable_AssignedInMutuallyExclusiveBranches()
         {
             var test = @"
