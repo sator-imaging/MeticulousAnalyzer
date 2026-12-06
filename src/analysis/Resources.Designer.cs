@@ -781,6 +781,18 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis {
             }
         }
 
+        internal static string SMA0072_MessageFormat {
+            get {
+                return ResourceManager.GetString("SMA0072_MessageFormat", resourceCulture);
+            }
+        }
+
+        internal static string SMA0072_Title {
+            get {
+                return ResourceManager.GetString("SMA0072_Title", resourceCulture);
+            }
+        }
+
         internal static string SMA0080__MD_TITLE__ {
             get {
                 return ResourceManager.GetString("SMA0080__MD_TITLE__", resourceCulture);

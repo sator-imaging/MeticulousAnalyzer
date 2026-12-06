@@ -37,9 +37,20 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
             isEnabledByDefault: true,
             description: new LocalizableResourceString(nameof(Resources.SMA0071_MessageFormat), Resources.ResourceManager, typeof(Resources), "$type"));
 
+        public const string RuleId_ReassignmentMayLoseTask = "SMA0072";
+        private static readonly DiagnosticDescriptor Rule_ReassignmentMayLoseTask = new(
+            RuleId_ReassignmentMayLoseTask,
+            new LocalizableResourceString("SMA0072_Title", Resources.ResourceManager, typeof(Resources)),
+            new LocalizableResourceString("SMA0072_MessageFormat", Resources.ResourceManager, typeof(Resources)),
+            Core.CategoryPrefix + nameof(TaskAnalyzer),
+            DiagnosticSeverity.Warning,
+            isEnabledByDefault: true,
+            description: new LocalizableResourceString("SMA0072_MessageFormat", Resources.ResourceManager, typeof(Resources), "$type"));
+
         public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(
             Rule_MissingAwait,
-            Rule_NotAllCodePathsAwait
+            Rule_NotAllCodePathsAwait,
+            Rule_ReassignmentMayLoseTask
         );
 
         public override void Initialize(AnalysisContext context)
@@ -132,7 +143,8 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
 
             if (repeatedAssignmentLocation != null)
             {
-                context.ReportDiagnostic(Diagnostic.Create(Rule_MissingAwait, repeatedAssignmentLocation, local.ToDiagnosticMessageName()));
+                // Reassignment can lose the previous task, so report it separately from a missing await.
+                context.ReportDiagnostic(Diagnostic.Create(Rule_ReassignmentMayLoseTask, repeatedAssignmentLocation, local.ToDiagnosticMessageName()));
                 return;
             }
 
@@ -176,6 +188,9 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
             int declarationBlock = -1;
             int firstAssignmentBlock = -1;
             int assignmentCount = 0;
+            int singleAssignmentBlock = -1;
+            Location? singleAssignmentLocation = null;
+            List<AssignmentExpressionSyntax>? taskAssignments = null;
             var allBlocks = cfg.Blocks;
 
             for (int i = 0; i < allBlocks.Length; i++)
@@ -183,19 +198,18 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                 var block = allBlocks[i];
                 bool isHandled = false;
 
-                var operations = new List<IOperation>(block.Operations.Length + 1);
-                foreach (var op in block.Operations)
-                {
-                    operations.Add(op);
-                }
-
+                int blockOperationCount = block.Operations.Length;
+                int operationCount = blockOperationCount;
                 if (block.BranchValue != null)
                 {
-                    operations.Add(block.BranchValue);
+                    operationCount++;
                 }
 
-                foreach (var op in operations)
+                for (int operationIndex = 0; operationIndex < operationCount; operationIndex++)
                 {
+                    IOperation op = operationIndex < blockOperationCount
+                        ? block.Operations[operationIndex]
+                        : block.BranchValue!;
                     if (declarationBlock == -1 && op.Syntax.AncestorsAndSelf().Contains(variableDeclarator))
                     {
                         declarationBlock = i;
@@ -214,16 +228,35 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                             && assignment.Target is ILocalReferenceOperation target
                             && SymbolEqualityComparer.Default.Equals(target.Local, localSymbol))
                         {
+                            var assignmentSyntax = assignment.Syntax as AssignmentExpressionSyntax;
+                            bool canOverwritePreviousTask = false;
+                            for (int j = 0, count = taskAssignments?.Count ?? 0; j < count; j++)
+                            {
+                                if (assignmentSyntax == null
+                                    || !AreMutuallyExclusiveAssignments(taskAssignments[j], assignmentSyntax))
+                                {
+                                    canOverwritePreviousTask = true;
+                                    break;
+                                }
+                            }
+
                             if (assignmentCount == 0)
                             {
                                 firstAssignmentBlock = i;
                             }
 
                             assignmentCount++;
-                            if (assignmentCount > 1)
+                            singleAssignmentBlock = i;
+                            singleAssignmentLocation = target.Syntax.GetLocation();
+                            if (canOverwritePreviousTask)
                             {
-                                repeatedAssignmentLocation = target.Syntax.GetLocation();
+                                repeatedAssignmentLocation = singleAssignmentLocation;
                                 return false;
+                            }
+
+                            if (assignmentSyntax != null)
+                            {
+                                (taskAssignments ??= new()).Add(assignmentSyntax);
                             }
                         }
                         else if (desc is IAwaitOperation awaitOp)
@@ -248,7 +281,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                         }
                         else if (desc is ILocalReferenceOperation lr && SymbolEqualityComparer.Default.Equals(lr.Local, localSymbol))
                         {
-                            if (op == block.BranchValue && block.FallThroughSuccessor?.Destination.Kind == BasicBlockKind.Exit)
+                            if (op == block.BranchValue && block.FallThroughSuccessor?.Destination?.Kind == BasicBlockKind.Exit)
                             {
                                 isHandled = true;
                                 break;
@@ -263,6 +296,14 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                 }
             }
 
+            if (singleAssignmentBlock != -1
+                && handledBlocks?.Contains(singleAssignmentBlock) != true
+                && CanReachAssignmentBeforeHandling(singleAssignmentBlock, allBlocks, handledBlocks))
+            {
+                repeatedAssignmentLocation = singleAssignmentLocation;
+                return false;
+            }
+
             if (variableDeclarator.Initializer == null && assignmentCount == 0)
             {
                 inAllCodePaths = true;
@@ -275,26 +316,26 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
             }
 
             var visited = new HashSet<int>();
-            var stack = new Stack<int>();
+            Stack<int>? stack = null;
             if (declarationBlock != -1)
             {
-                stack.Push(declarationBlock);
+                (stack ??= new()).Push(declarationBlock);
             }
             else if (variableDeclarator.Initializer == null)
             {
                 for (int i = 0, count = allBlocks.Length; i < count; i++)
                 {
                     var block = allBlocks[i];
-                    if (block.FallThroughSuccessor?.Destination.Ordinal == firstAssignmentBlock
-                        || block.ConditionalSuccessor?.Destination.Ordinal == firstAssignmentBlock)
+                    if (block.FallThroughSuccessor?.Destination?.Ordinal == firstAssignmentBlock
+                        || block.ConditionalSuccessor?.Destination?.Ordinal == firstAssignmentBlock)
                     {
-                        stack.Push(i);
+                        (stack ??= new()).Push(i);
                     }
                 }
 
-                if (stack.Count == 0)
+                if (stack == null || stack.Count == 0)
                 {
-                    stack.Push(firstAssignmentBlock);
+                    (stack ??= new()).Push(firstAssignmentBlock);
                 }
             }
             else
@@ -302,7 +343,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                 return false;
             }
 
-            do
+            while (stack != null && stack.Count > 0)
             {
                 int currentOrdinal = stack.Pop();
                 if (visited.Contains(currentOrdinal))
@@ -324,20 +365,106 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                     return true;
                 }
 
-                if (currentBlock.FallThroughSuccessor != null)
+                if (currentBlock.FallThroughSuccessor?.Destination != null)
                 {
                     stack.Push(currentBlock.FallThroughSuccessor.Destination.Ordinal);
                 }
 
-                if (currentBlock.ConditionalSuccessor != null)
+                if (currentBlock.ConditionalSuccessor?.Destination != null)
                 {
                     stack.Push(currentBlock.ConditionalSuccessor.Destination.Ordinal);
                 }
             }
-            while (stack.Count > 0);
 
             inAllCodePaths = true;
             return true;
+        }
+
+        private static bool CanReachAssignmentBeforeHandling(int assignmentBlock, ImmutableArray<BasicBlock> blocks, HashSet<int>? handledBlocks)
+        {
+            var visited = new HashSet<int>();
+            Stack<int>? stack = null;
+            PushSuccessors(blocks[assignmentBlock], ref stack, handledBlocks);
+
+            while (stack != null && stack.Count > 0)
+            {
+                int currentOrdinal = stack.Pop();
+                if (currentOrdinal == assignmentBlock)
+                {
+                    return true;
+                }
+
+                if (handledBlocks?.Contains(currentOrdinal) == true || !visited.Add(currentOrdinal))
+                {
+                    continue;
+                }
+
+                var currentBlock = blocks[currentOrdinal];
+                PushSuccessors(currentBlock, ref stack, handledBlocks);
+            }
+
+            return false;
+        }
+
+        private static bool AreMutuallyExclusiveAssignments(AssignmentExpressionSyntax first, AssignmentExpressionSyntax second)
+        {
+            foreach (var ifStatement in first.Ancestors().OfType<IfStatementSyntax>())
+            {
+                bool firstInThen = ifStatement.Statement.Span.Contains(first.Span);
+                bool firstInElse = ifStatement.Else?.Statement.Span.Contains(first.Span) == true;
+                bool secondInThen = ifStatement.Statement.Span.Contains(second.Span);
+                bool secondInElse = ifStatement.Else?.Statement.Span.Contains(second.Span) == true;
+
+                if ((firstInThen && secondInElse) || (firstInElse && secondInThen))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private static void PushSuccessors(BasicBlock block, ref Stack<int>? stack, HashSet<int>? handledBlocks)
+        {
+            // Constant-condition loops such as do/while(false) are intentionally treated as repeatable.
+            PushBranch(block.FallThroughSuccessor, ref stack, handledBlocks);
+            PushBranch(block.ConditionalSuccessor, ref stack, handledBlocks);
+        }
+
+        private static void PushBranch(ControlFlowBranch? branch, ref Stack<int>? stack, HashSet<int>? handledBlocks)
+        {
+            if (branch == null)
+            {
+                return;
+            }
+
+            bool isHandledInFinally = false;
+            foreach (var finallyRegion in branch.FinallyRegions)
+            {
+                for (int i = finallyRegion.FirstBlockOrdinal; i <= finallyRegion.LastBlockOrdinal; i++)
+                {
+                    if (handledBlocks?.Contains(i) == true)
+                    {
+                        isHandledInFinally = true;
+                        break;
+                    }
+                }
+
+                if (isHandledInFinally)
+                {
+                    break;
+                }
+            }
+
+            if (!isHandledInFinally && branch.Destination != null)
+            {
+                (stack ??= new()).Push(branch.Destination.Ordinal);
+            }
+
+            for (int i = branch.FinallyRegions.Length - 1; i >= 0; i--)
+            {
+                (stack ??= new()).Push(branch.FinallyRegions[i].FirstBlockOrdinal);
+            }
         }
     }
 }
