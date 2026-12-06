@@ -37,9 +37,20 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
             isEnabledByDefault: true,
             description: new LocalizableResourceString(nameof(Resources.SMA0071_MessageFormat), Resources.ResourceManager, typeof(Resources), "$type"));
 
+        public const string RuleId_ReassignmentMayLoseTask = "SMA0072";
+        private static readonly DiagnosticDescriptor Rule_ReassignmentMayLoseTask = new(
+            RuleId_ReassignmentMayLoseTask,
+            new LocalizableResourceString("SMA0072_Title", Resources.ResourceManager, typeof(Resources)),
+            new LocalizableResourceString("SMA0072_MessageFormat", Resources.ResourceManager, typeof(Resources)),
+            Core.CategoryPrefix + nameof(TaskAnalyzer),
+            DiagnosticSeverity.Warning,
+            isEnabledByDefault: true,
+            description: new LocalizableResourceString("SMA0072_MessageFormat", Resources.ResourceManager, typeof(Resources), "$type"));
+
         public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(
             Rule_MissingAwait,
-            Rule_NotAllCodePathsAwait
+            Rule_NotAllCodePathsAwait,
+            Rule_ReassignmentMayLoseTask
         );
 
         public override void Initialize(AnalysisContext context)
@@ -132,7 +143,8 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
 
             if (repeatedAssignmentLocation != null)
             {
-                context.ReportDiagnostic(Diagnostic.Create(Rule_MissingAwait, repeatedAssignmentLocation, local.ToDiagnosticMessageName()));
+                // Reassignment can lose the previous task, so report it separately from a missing await.
+                context.ReportDiagnostic(Diagnostic.Create(Rule_ReassignmentMayLoseTask, repeatedAssignmentLocation, local.ToDiagnosticMessageName()));
                 return;
             }
 

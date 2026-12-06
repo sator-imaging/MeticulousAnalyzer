@@ -84,7 +84,7 @@ namespace Test
         }
 
         [TestMethod]
-        public async Task SMA0070_Violation_Task_ReassignedAfterAwait()
+        public async Task SMA0072_Violation_Task_ReassignedAfterAwait()
         {
             var test = @"
 using System.Threading.Tasks;
@@ -104,14 +104,14 @@ namespace Test
     }
 }
 ";
-            var expected = VerifyCS.Diagnostic(TaskAnalyzer.RuleId_MissingAwait)
+            var expected = VerifyCS.Diagnostic(TaskAnalyzer.RuleId_ReassignmentMayLoseTask)
                 .WithLocation(markupKey: 0)
                 .WithArguments("t");
             await VerifyCS.VerifyAnalyzerAsync(test, expected);
         }
 
         [TestMethod]
-        public async Task SMA0070_Violation_Task_ReassignedAfterAwait_SuppressionComment()
+        public async Task SMA0072_Violation_Task_ReassignedAfterAwait_SuppressionComment()
         {
             var test = @"
 using System.Threading.Tasks;
@@ -132,14 +132,14 @@ namespace Test
     }
 }
 ";
-            var expected = VerifyCS.Diagnostic(TaskAnalyzer.RuleId_MissingAwait)
+            var expected = VerifyCS.Diagnostic(TaskAnalyzer.RuleId_ReassignmentMayLoseTask)
                 .WithLocation(markupKey: 0)
                 .WithArguments("t");
             await VerifyCS.VerifyAnalyzerAsync(test, expected);
         }
 
         [TestMethod]
-        public async Task SMA0070_Violation_Task_ReassignedInLoopBeforeReturn()
+        public async Task SMA0072_Violation_Task_ReassignedInLoopBeforeReturn()
         {
             var test = @"
 using System.Threading.Tasks;
@@ -160,14 +160,14 @@ namespace Test
     }
 }
 ";
-            var expected = VerifyCS.Diagnostic(TaskAnalyzer.RuleId_MissingAwait)
+            var expected = VerifyCS.Diagnostic(TaskAnalyzer.RuleId_ReassignmentMayLoseTask)
                 .WithLocation(markupKey: 0)
                 .WithArguments("t");
             await VerifyCS.VerifyAnalyzerAsync(test, expected);
         }
 
         [TestMethod]
-        public async Task SMA0070_Violation_Task_ReassignedInConstantFalseLoop()
+        public async Task SMA0072_Violation_Task_ReassignedInConstantFalseLoop()
         {
             // Constant-false loops are intentionally treated as repeatable rather than specially analyzed.
             var test = @"
@@ -189,7 +189,7 @@ namespace Test
     }
 }
 ";
-            var expected = VerifyCS.Diagnostic(TaskAnalyzer.RuleId_MissingAwait)
+            var expected = VerifyCS.Diagnostic(TaskAnalyzer.RuleId_ReassignmentMayLoseTask)
                 .WithLocation(markupKey: 0)
                 .WithArguments("t");
             await VerifyCS.VerifyAnalyzerAsync(test, expected);
@@ -230,7 +230,7 @@ namespace Test
         }
 
         [TestMethod]
-        public async Task SMA0070_Violation_Task_ReassignedAfterFinallyWithoutAwait()
+        public async Task SMA0072_Violation_Task_ReassignedAfterFinallyWithoutAwait()
         {
             var test = @"
 using System;
@@ -260,7 +260,7 @@ namespace Test
     }
 }
 ";
-            var expected = VerifyCS.Diagnostic(TaskAnalyzer.RuleId_MissingAwait)
+            var expected = VerifyCS.Diagnostic(TaskAnalyzer.RuleId_ReassignmentMayLoseTask)
                 .WithLocation(markupKey: 0)
                 .WithArguments("t");
             await VerifyCS.VerifyAnalyzerAsync(test, expected);

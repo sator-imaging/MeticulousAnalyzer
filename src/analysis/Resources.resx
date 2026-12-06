@@ -357,6 +357,12 @@
   <data name="SMA0071_Title" xml:space="preserve">
     <value>Task Not Awaited on All Paths</value>
   </data>
+  <data name="SMA0072_MessageFormat" xml:space="preserve">
+    <value>Reassigning task '{0}' may lose the previous task if it has not been awaited or returned</value>
+  </data>
+  <data name="SMA0072_Title" xml:space="preserve">
+    <value>Task May Be Lost on Reassignment</value>
+  </data>
   <data name="SMA0080__MD_TITLE__" xml:space="preserve">
     <value>Project Structure Analysis</value>
   </data>
