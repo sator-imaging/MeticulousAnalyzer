@@ -901,22 +901,29 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                         }
                         else
                         {
-                            if (leftOp is ILocalReferenceOperation localReference
-                                && localReference.Local.DeclaringSyntaxReferences.Length > 0
-                                && localReference.Local.DeclaringSyntaxReferences[0].GetSyntax() is VariableDeclaratorSyntax variableDeclarator
-                                && variableDeclarator.Initializer == null
-                                && IsLocalVariableReturned(context, variableDeclarator, out var inAllCodePaths))
+                            if (leftOp is ILocalReferenceOperation localReference)
                             {
-                                if (!inAllCodePaths)
+                                var declarationReferences = localReference.Local.DeclaringSyntaxReferences;
+                                for (int i = 0, count = declarationReferences.Length; i < count; i++)
                                 {
-                                    var localName = context.Operation.SemanticModel
-                                        .GetDeclaredSymbol(variableDeclarator)?.ToDiagnosticMessageName()
-                                        ?? UnknownLocalName;
-                                    context.ReportDiagnostic(Diagnostic.Create(
-                                        Rule_NotAllCodePathsReturn, variableDeclarator.GetLocation(), localName));
-                                }
+                                    if (declarationReferences[i].GetSyntax() is not VariableDeclaratorSyntax variableDeclarator
+                                        || variableDeclarator.Initializer != null
+                                        || !IsLocalVariableReturned(context, variableDeclarator, out var inAllCodePaths))
+                                    {
+                                        continue;
+                                    }
 
-                                return true;
+                                    if (!inAllCodePaths)
+                                    {
+                                        var localName = context.Operation.SemanticModel
+                                            .GetDeclaredSymbol(variableDeclarator)?.ToDiagnosticMessageName()
+                                            ?? UnknownLocalName;
+                                        context.ReportDiagnostic(Diagnostic.Create(
+                                            Rule_NotAllCodePathsReturn, variableDeclarator.GetLocation(), localName));
+                                    }
+
+                                    return true;
+                                }
                             }
 
                             // Left hand is indexer?
@@ -1023,16 +1030,8 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                         DoStatementSyntax loop => loop.Statement,
                         _ => null
                     };
-                    var loopCondition = ancestor switch
-                    {
-                        ForStatementSyntax loop => loop.Condition,
-                        WhileStatementSyntax loop => loop.Condition,
-                        DoStatementSyntax loop => loop.Condition,
-                        _ => null
-                    };
 
-                    if (loopBody?.Span.Contains(currentAssignment.Span) == true
-                        && !(loopCondition != null && semanticModel.GetConstantValue(loopCondition).Value is false))
+                    if (loopBody?.Span.Contains(currentAssignment.Span) == true)
                     {
                         foreach (var returnNode in body.DescendantNodes())
                         {

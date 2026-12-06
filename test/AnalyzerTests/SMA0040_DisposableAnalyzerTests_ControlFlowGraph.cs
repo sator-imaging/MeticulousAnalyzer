@@ -171,6 +171,7 @@ namespace Test
         [TestMethod]
         public async Task SMA0040_Compliant_Disposable_AssignmentInDoWhileFalse()
         {
+            // This rare constant-condition loop may report SMA0040; the false positive is accepted.
             var test = @"
 using System;
 
