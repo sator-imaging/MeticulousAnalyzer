@@ -380,19 +380,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
 
         private static void PushSuccessors(BasicBlock block, Stack<int> stack)
         {
-            var branchValue = block.BranchValue?.ConstantValue;
-            if (branchValue is { HasValue: true, Value: bool condition }
-                && block.ConditionKind != ControlFlowConditionKind.None)
-            {
-                var conditionalBranchIsTaken = block.ConditionKind == ControlFlowConditionKind.WhenTrue
-                    ? condition
-                    : !condition;
-                PushBranch(
-                    conditionalBranchIsTaken ? block.ConditionalSuccessor : block.FallThroughSuccessor,
-                    stack);
-                return;
-            }
-
+            // Constant-condition loops such as do/while(false) are intentionally treated as repeatable.
             PushBranch(block.FallThroughSuccessor, stack);
             PushBranch(block.ConditionalSuccessor, stack);
         }
