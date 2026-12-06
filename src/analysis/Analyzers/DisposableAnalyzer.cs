@@ -901,6 +901,31 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                         }
                         else
                         {
+                            if (leftOp is ILocalReferenceOperation localReference)
+                            {
+                                var declarationReferences = localReference.Local.DeclaringSyntaxReferences;
+                                for (int i = 0, count = declarationReferences.Length; i < count; i++)
+                                {
+                                    if (declarationReferences[i].GetSyntax() is not VariableDeclaratorSyntax variableDeclarator
+                                        || variableDeclarator.Initializer != null
+                                        || !IsLocalVariableReturned(context, variableDeclarator, out var inAllCodePaths))
+                                    {
+                                        continue;
+                                    }
+
+                                    if (!inAllCodePaths)
+                                    {
+                                        var localName = context.Operation.SemanticModel
+                                            .GetDeclaredSymbol(variableDeclarator)?.ToDiagnosticMessageName()
+                                            ?? UnknownLocalName;
+                                        context.ReportDiagnostic(Diagnostic.Create(
+                                            Rule_NotAllCodePathsReturn, variableDeclarator.GetLocation(), localName));
+                                    }
+
+                                    return true;
+                                }
+                            }
+
                             // Left hand is indexer?
                             if (leftOp is IArrayElementReferenceOperation elementOp)
                             {
@@ -950,6 +975,119 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
             return;
         }
 
+        private static bool HasUninitializedLocalAssignmentInterference(
+            OperationAnalysisContext context,
+            SemanticModel semanticModel,
+            VariableDeclaratorSyntax variableDeclarator,
+            SyntaxNode body,
+            ISymbol declaredSymbol)
+        {
+            if (variableDeclarator.Initializer != null
+                || context.Operation.Syntax.FirstAncestorOrSelf<AssignmentExpressionSyntax>() is not { } currentAssignment
+                || !currentAssignment.IsKind(SyntaxKind.SimpleAssignmentExpression)
+                || !SymbolEqualityComparer.Default.Equals(
+                    semanticModel.GetSymbolInfo(currentAssignment.Left).Symbol,
+                    declaredSymbol))
+            {
+                return false;
+            }
+
+            foreach (var ancestor in currentAssignment.Ancestors())
+            {
+                var loopBody = ancestor switch
+                {
+                    ForStatementSyntax loop => loop.Statement,
+                    ForEachStatementSyntax loop => loop.Statement,
+                    ForEachVariableStatementSyntax loop => loop.Statement,
+                    WhileStatementSyntax loop => loop.Statement,
+                    DoStatementSyntax loop => loop.Statement,
+                    _ => null
+                };
+
+                if (loopBody?.Span.Contains(currentAssignment.Span) == true)
+                {
+                    foreach (var returnNode in body.DescendantNodes())
+                    {
+                        if (returnNode is ReturnStatementSyntax returnStatement
+                            && returnStatement.SpanStart > ancestor.Span.End
+                            && returnStatement.Expression is IdentifierNameSyntax identifier
+                            && SymbolEqualityComparer.Default.Equals(
+                                semanticModel.GetSymbolInfo(identifier).Symbol,
+                                declaredSymbol))
+                        {
+                            return true;
+                        }
+                    }
+                }
+            }
+
+            foreach (var node in body.DescendantNodes())
+            {
+                if (node is not AssignmentExpressionSyntax assignment
+                    || !assignment.IsKind(SyntaxKind.SimpleAssignmentExpression)
+                    || !SymbolEqualityComparer.Default.Equals(
+                        semanticModel.GetSymbolInfo(assignment.Left).Symbol,
+                        declaredSymbol))
+                {
+                    continue;
+                }
+
+                if (AreMutuallyExclusiveAssignments(assignment, currentAssignment))
+                {
+                    continue;
+                }
+
+                if (assignment.SpanStart < currentAssignment.SpanStart
+                    && IsDisposable(context, semanticModel.GetTypeInfo(assignment.Right).Type))
+                {
+                    return true;
+                }
+
+                if (assignment.SpanStart > currentAssignment.SpanStart)
+                {
+                    foreach (var returnNode in body.DescendantNodes())
+                    {
+                        if (returnNode is ReturnStatementSyntax returnStatement
+                            && returnStatement.SpanStart > assignment.SpanStart
+                            && returnStatement.Expression is IdentifierNameSyntax identifier
+                            && SymbolEqualityComparer.Default.Equals(
+                                semanticModel.GetSymbolInfo(identifier).Symbol,
+                                declaredSymbol))
+                        {
+                            return true;
+                        }
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        private static bool AreMutuallyExclusiveAssignments(
+            AssignmentExpressionSyntax firstAssignment,
+            AssignmentExpressionSyntax secondAssignment)
+        {
+            foreach (var node in firstAssignment.Ancestors())
+            {
+                if (node is not IfStatementSyntax ifStatement)
+                {
+                    continue;
+                }
+
+                bool firstInIf = ifStatement.Statement.Span.Contains(firstAssignment.Span);
+                bool firstInElse = ifStatement.Else?.Statement.Span.Contains(firstAssignment.Span) == true;
+                bool secondInIf = ifStatement.Statement.Span.Contains(secondAssignment.Span);
+                bool secondInElse = ifStatement.Else?.Statement.Span.Contains(secondAssignment.Span) == true;
+
+                if ((firstInIf && secondInElse) || (firstInElse && secondInIf))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         private static bool IsLocalVariableReturned(OperationAnalysisContext context, VariableDeclaratorSyntax variableDeclarator, out bool inAllCodePaths)
         {
             inAllCodePaths = false;
@@ -984,6 +1122,13 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
             {
                 body = accessor.Body;
                 expressionBody = accessor.ExpressionBody;
+            }
+
+            if (body != null
+                && HasUninitializedLocalAssignmentInterference(
+                    context, semanticModel, variableDeclarator, body, declaredSymbol))
+            {
+                return false;
             }
 
             if (expressionBody != null)
