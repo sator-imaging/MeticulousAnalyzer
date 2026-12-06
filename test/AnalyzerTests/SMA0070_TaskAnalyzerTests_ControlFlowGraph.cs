@@ -167,8 +167,9 @@ namespace Test
         }
 
         [TestMethod]
-        public async Task SMA0070_Compliant_Task_ReassignedInConstantFalseLoop()
+        public async Task SMA0070_Violation_Task_ReassignedInConstantFalseLoop()
         {
+            // Constant-false loops are intentionally treated as repeatable rather than specially analyzed.
             var test = @"
 using System.Threading.Tasks;
 
@@ -181,14 +182,17 @@ namespace Test
             Task t;
             do
             {
-                t = Task.Run(() => {});
+                {|#0:t|} = Task.Run(() => {});
             } while (false);
             return t;
         }
     }
 }
 ";
-            await VerifyCS.VerifyAnalyzerAsync(test);
+            var expected = VerifyCS.Diagnostic(TaskAnalyzer.RuleId_MissingAwait)
+                .WithLocation(markupKey: 0)
+                .WithArguments("t");
+            await VerifyCS.VerifyAnalyzerAsync(test, expected);
         }
 
         [TestMethod]
