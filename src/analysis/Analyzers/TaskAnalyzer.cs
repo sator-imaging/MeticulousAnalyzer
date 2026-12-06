@@ -190,7 +190,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
             int assignmentCount = 0;
             int singleAssignmentBlock = -1;
             Location? singleAssignmentLocation = null;
-            var taskAssignments = new List<AssignmentExpressionSyntax>();
+            List<AssignmentExpressionSyntax>? taskAssignments = null;
             var allBlocks = cfg.Blocks;
 
             for (int i = 0; i < allBlocks.Length; i++)
@@ -198,19 +198,18 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                 var block = allBlocks[i];
                 bool isHandled = false;
 
-                var operations = new List<IOperation>(block.Operations.Length + 1);
-                foreach (var op in block.Operations)
-                {
-                    operations.Add(op);
-                }
-
+                int blockOperationCount = block.Operations.Length;
+                int operationCount = blockOperationCount;
                 if (block.BranchValue != null)
                 {
-                    operations.Add(block.BranchValue);
+                    operationCount++;
                 }
 
-                foreach (var op in operations)
+                for (int operationIndex = 0; operationIndex < operationCount; operationIndex++)
                 {
+                    IOperation op = operationIndex < blockOperationCount
+                        ? block.Operations[operationIndex]
+                        : block.BranchValue!;
                     if (declarationBlock == -1 && op.Syntax.AncestorsAndSelf().Contains(variableDeclarator))
                     {
                         declarationBlock = i;
@@ -231,7 +230,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                         {
                             var assignmentSyntax = assignment.Syntax as AssignmentExpressionSyntax;
                             bool canOverwritePreviousTask = false;
-                            for (int j = 0; j < taskAssignments.Count; j++)
+                            for (int j = 0, count = taskAssignments?.Count ?? 0; j < count; j++)
                             {
                                 if (assignmentSyntax == null
                                     || !AreMutuallyExclusiveAssignments(taskAssignments[j], assignmentSyntax))
@@ -257,7 +256,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
 
                             if (assignmentSyntax != null)
                             {
-                                taskAssignments.Add(assignmentSyntax);
+                                (taskAssignments ??= new()).Add(assignmentSyntax);
                             }
                         }
                         else if (desc is IAwaitOperation awaitOp)
@@ -317,10 +316,10 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
             }
 
             var visited = new HashSet<int>();
-            var stack = new Stack<int>();
+            Stack<int>? stack = null;
             if (declarationBlock != -1)
             {
-                stack.Push(declarationBlock);
+                (stack ??= new()).Push(declarationBlock);
             }
             else if (variableDeclarator.Initializer == null)
             {
@@ -330,13 +329,13 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                     if (block.FallThroughSuccessor?.Destination?.Ordinal == firstAssignmentBlock
                         || block.ConditionalSuccessor?.Destination?.Ordinal == firstAssignmentBlock)
                     {
-                        stack.Push(i);
+                        (stack ??= new()).Push(i);
                     }
                 }
 
-                if (stack.Count == 0)
+                if (stack == null || stack.Count == 0)
                 {
-                    stack.Push(firstAssignmentBlock);
+                    (stack ??= new()).Push(firstAssignmentBlock);
                 }
             }
             else
@@ -344,7 +343,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                 return false;
             }
 
-            do
+            while (stack != null && stack.Count > 0)
             {
                 int currentOrdinal = stack.Pop();
                 if (visited.Contains(currentOrdinal))
@@ -376,7 +375,6 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                     stack.Push(currentBlock.ConditionalSuccessor.Destination.Ordinal);
                 }
             }
-            while (stack.Count > 0);
 
             inAllCodePaths = true;
             return true;
@@ -385,10 +383,10 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
         private static bool CanReachAssignmentBeforeHandling(int assignmentBlock, ImmutableArray<BasicBlock> blocks, HashSet<int>? handledBlocks)
         {
             var visited = new HashSet<int>();
-            var stack = new Stack<int>();
-            PushSuccessors(blocks[assignmentBlock], stack, handledBlocks);
+            Stack<int>? stack = null;
+            PushSuccessors(blocks[assignmentBlock], ref stack, handledBlocks);
 
-            while (stack.Count > 0)
+            while (stack != null && stack.Count > 0)
             {
                 int currentOrdinal = stack.Pop();
                 if (currentOrdinal == assignmentBlock)
@@ -402,7 +400,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                 }
 
                 var currentBlock = blocks[currentOrdinal];
-                PushSuccessors(currentBlock, stack, handledBlocks);
+                PushSuccessors(currentBlock, ref stack, handledBlocks);
             }
 
             return false;
@@ -426,14 +424,14 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
             return false;
         }
 
-        private static void PushSuccessors(BasicBlock block, Stack<int> stack, HashSet<int>? handledBlocks)
+        private static void PushSuccessors(BasicBlock block, ref Stack<int>? stack, HashSet<int>? handledBlocks)
         {
             // Constant-condition loops such as do/while(false) are intentionally treated as repeatable.
-            PushBranch(block.FallThroughSuccessor, stack, handledBlocks);
-            PushBranch(block.ConditionalSuccessor, stack, handledBlocks);
+            PushBranch(block.FallThroughSuccessor, ref stack, handledBlocks);
+            PushBranch(block.ConditionalSuccessor, ref stack, handledBlocks);
         }
 
-        private static void PushBranch(ControlFlowBranch? branch, Stack<int> stack, HashSet<int>? handledBlocks)
+        private static void PushBranch(ControlFlowBranch? branch, ref Stack<int>? stack, HashSet<int>? handledBlocks)
         {
             if (branch == null)
             {
@@ -460,12 +458,12 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
 
             if (!isHandledInFinally && branch.Destination != null)
             {
-                stack.Push(branch.Destination.Ordinal);
+                (stack ??= new()).Push(branch.Destination.Ordinal);
             }
 
             for (int i = branch.FinallyRegions.Length - 1; i >= 0; i--)
             {
-                stack.Push(branch.FinallyRegions[i].FirstBlockOrdinal);
+                (stack ??= new()).Push(branch.FinallyRegions[i].FirstBlockOrdinal);
             }
         }
     }
