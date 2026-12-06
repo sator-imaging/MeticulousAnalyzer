@@ -356,7 +356,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
         {
             var visited = new HashSet<int>();
             var stack = new Stack<int>();
-            PushSuccessors(blocks[assignmentBlock], stack);
+            PushSuccessors(blocks[assignmentBlock], stack, handledBlocks);
 
             while (stack.Count > 0)
             {
@@ -372,27 +372,45 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                 }
 
                 var currentBlock = blocks[currentOrdinal];
-                PushSuccessors(currentBlock, stack);
+                PushSuccessors(currentBlock, stack, handledBlocks);
             }
 
             return false;
         }
 
-        private static void PushSuccessors(BasicBlock block, Stack<int> stack)
+        private static void PushSuccessors(BasicBlock block, Stack<int> stack, HashSet<int>? handledBlocks)
         {
             // Constant-condition loops such as do/while(false) are intentionally treated as repeatable.
-            PushBranch(block.FallThroughSuccessor, stack);
-            PushBranch(block.ConditionalSuccessor, stack);
+            PushBranch(block.FallThroughSuccessor, stack, handledBlocks);
+            PushBranch(block.ConditionalSuccessor, stack, handledBlocks);
         }
 
-        private static void PushBranch(ControlFlowBranch? branch, Stack<int> stack)
+        private static void PushBranch(ControlFlowBranch? branch, Stack<int> stack, HashSet<int>? handledBlocks)
         {
             if (branch == null)
             {
                 return;
             }
 
-            if (branch.FinallyRegions.IsEmpty && branch.Destination != null)
+            bool isHandledInFinally = false;
+            foreach (var finallyRegion in branch.FinallyRegions)
+            {
+                for (int i = finallyRegion.FirstBlockOrdinal; i <= finallyRegion.LastBlockOrdinal; i++)
+                {
+                    if (handledBlocks?.Contains(i) == true)
+                    {
+                        isHandledInFinally = true;
+                        break;
+                    }
+                }
+
+                if (isHandledInFinally)
+                {
+                    break;
+                }
+            }
+
+            if (!isHandledInFinally && branch.Destination != null)
             {
                 stack.Push(branch.Destination.Ordinal);
             }

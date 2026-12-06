@@ -230,6 +230,43 @@ namespace Test
         }
 
         [TestMethod]
+        public async Task SMA0070_Violation_Task_ReassignedAfterFinallyWithoutAwait()
+        {
+            var test = @"
+using System;
+using System.Threading.Tasks;
+
+namespace Test
+{
+    class Program
+    {
+        Task Method(bool condition)
+        {
+            Task t;
+            do
+            {
+                {|#0:t|} = Task.Run(() => {});
+                try
+                {
+                    Console.WriteLine();
+                }
+                finally
+                {
+                    Console.WriteLine();
+                }
+            } while (condition);
+            return t;
+        }
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(TaskAnalyzer.RuleId_MissingAwait)
+                .WithLocation(markupKey: 0)
+                .WithArguments("t");
+            await VerifyCS.VerifyAnalyzerAsync(test, expected);
+        }
+
+        [TestMethod]
         public async Task SMA0070_Violation_Task_AssignmentBeforeThrow()
         {
             var test = @"
