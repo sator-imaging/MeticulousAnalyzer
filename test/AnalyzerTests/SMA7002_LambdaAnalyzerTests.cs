@@ -295,5 +295,23 @@ public class C
             var expected = VerifyCS.Diagnostic(LambdaAnalyzer.RuleId_LambdaAllocation).WithLocation(markupKey: 0);
             await VerifyCS.VerifyAnalyzerAsync(test, expected);
         }
+
+        [TestMethod]
+        public async Task SMA7002_Violation_LambdaInExpressionBodiedMember_MemberComment()
+        {
+            var test = @"
+using System;
+
+public class C
+{
+    int value;
+
+    // Allow allocation
+    public Func<int> P => {|#0:() =>|} value;
+}
+";
+            var expected = VerifyCS.Diagnostic(LambdaAnalyzer.RuleId_LambdaAllocation).WithLocation(markupKey: 0);
+            await VerifyCS.VerifyAnalyzerAsync(test, expected);
+        }
     }
 }
