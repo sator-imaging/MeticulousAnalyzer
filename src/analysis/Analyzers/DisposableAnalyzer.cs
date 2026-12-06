@@ -1032,6 +1032,11 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                     continue;
                 }
 
+                if (AreMutuallyExclusiveAssignments(assignment, currentAssignment))
+                {
+                    continue;
+                }
+
                 if (assignment.SpanStart < currentAssignment.SpanStart
                     && IsDisposable(context, semanticModel.GetTypeInfo(assignment.Right).Type))
                 {
@@ -1052,6 +1057,31 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                             return true;
                         }
                     }
+                }
+            }
+
+            return false;
+        }
+
+        private static bool AreMutuallyExclusiveAssignments(
+            AssignmentExpressionSyntax firstAssignment,
+            AssignmentExpressionSyntax secondAssignment)
+        {
+            foreach (var node in firstAssignment.Ancestors())
+            {
+                if (node is not IfStatementSyntax ifStatement)
+                {
+                    continue;
+                }
+
+                bool firstInIf = ifStatement.Statement.Span.Contains(firstAssignment.Span);
+                bool firstInElse = ifStatement.Else?.Statement.Span.Contains(firstAssignment.Span) == true;
+                bool secondInIf = ifStatement.Statement.Span.Contains(secondAssignment.Span);
+                bool secondInElse = ifStatement.Else?.Statement.Span.Contains(secondAssignment.Span) == true;
+
+                if ((firstInIf && secondInElse) || (firstInElse && secondInIf))
+                {
+                    return true;
                 }
             }
 

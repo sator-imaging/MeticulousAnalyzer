@@ -102,6 +102,41 @@ namespace Test
         }
 
         [TestMethod]
+        public async Task SMA0040_Compliant_Disposable_AssignedInMutuallyExclusiveBranches()
+        {
+            var test = @"
+using System;
+
+namespace Test
+{
+    class MyDisposable : IDisposable
+    {
+        public void Dispose() { }
+    }
+
+    class Program
+    {
+        IDisposable Method(bool condition)
+        {
+            IDisposable d;
+            if (condition)
+            {
+                d = new MyDisposable();
+            }
+            else
+            {
+                d = new MyDisposable();
+            }
+
+            return d;
+        }
+    }
+}
+";
+            await VerifyCS.VerifyAnalyzerAsync(test);
+        }
+
+        [TestMethod]
         public async Task SMA0040_Violation_Disposable_OverwrittenBeforeReturn()
         {
             var test = @"
