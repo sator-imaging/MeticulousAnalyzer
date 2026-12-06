@@ -148,5 +148,26 @@ namespace Test
 ";
             await VerifyCS.VerifyAnalyzerAsync(test);
         }
+
+        [TestMethod]
+        public async Task SMA0032_Violation_ImplicitBoxing_ExpressionBodiedMember_ClassComment()
+        {
+            var test = @"
+namespace Test
+{
+    struct MyStruct {}
+
+    // Allow boxing
+    class Program
+    {
+        object Method() => {|#0:new MyStruct()|};
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(StructAnalyzer.RuleId_ImplicitBoxing)
+                .WithLocation(markupKey: 0)
+                .WithArguments("MyStruct", "object");
+            await VerifyCS.VerifyAnalyzerAsync(test, expected);
+        }
     }
 }

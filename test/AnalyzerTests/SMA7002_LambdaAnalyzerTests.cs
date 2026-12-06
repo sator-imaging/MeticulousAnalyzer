@@ -220,5 +220,63 @@ public class C
 ";
             await VerifyCS.VerifyAnalyzerAsync(test);
         }
+
+        [TestMethod]
+        public async Task SMA7002_Violation_NestedLambda_NotSuppressedByOuterLambdaComment()
+        {
+            var test = @"
+using System;
+
+public class C
+{
+    void M()
+    {
+        int x = 0;
+        Func<Func<int>> f =
+            // Allow allocation
+            () => {|#0:() =>|} x;
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(LambdaAnalyzer.RuleId_LambdaAllocation).WithLocation(markupKey: 0);
+            await VerifyCS.VerifyAnalyzerAsync(test, expected);
+        }
+
+        [TestMethod]
+        public async Task SMA7002_Compliant_NestedLambda_SuppressedByStatementComment()
+        {
+            var test = @"
+using System;
+
+public class C
+{
+    void Foo(Func<Func<int>> f) { }
+    void M()
+    {
+        int x = 0;
+        // Allow allocation
+        Foo(() => () => x);
+    }
+}
+";
+            await VerifyCS.VerifyAnalyzerAsync(test);
+        }
+
+        [TestMethod]
+        public async Task SMA7002_Violation_LambdaInExpressionBodiedMember_ClassComment()
+        {
+            var test = @"
+using System;
+
+// Allow allocation
+public class C
+{
+    int value;
+    public Func<int> P => {|#0:() =>|} value;
+}
+";
+            var expected = VerifyCS.Diagnostic(LambdaAnalyzer.RuleId_LambdaAllocation).WithLocation(markupKey: 0);
+            await VerifyCS.VerifyAnalyzerAsync(test, expected);
+        }
     }
 }

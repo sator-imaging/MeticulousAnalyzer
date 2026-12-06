@@ -475,18 +475,38 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis
         {
             if (node != null)
             {
+                var isRoot = true;
                 foreach (var x in node.AncestorsAndSelf(ascendOutOfTrivia: false))
                 {
+                    if (x is StatementSyntax)
+                    {
+                        if (HasSuppressionComment(x, suppressionComment))
+                        {
+                            return true;
+                        }
+
+                        break;
+                    }
+
+                    if (!isRoot && x is MemberDeclarationSyntax)
+                    {
+                        // Suppression comments do not apply across member boundaries.
+                        break;
+                    }
+
+                    if (node is LambdaExpressionSyntax && !isRoot && x is LambdaExpressionSyntax)
+                    {
+                        // An outer lambda's comment does not suppress a nested lambda, but its statement can.
+                        isRoot = false;
+                        continue;
+                    }
+
                     if (HasSuppressionComment(x, suppressionComment))
                     {
                         return true;
                     }
 
-                    // Limit traversal to enclosing statement
-                    if (x is StatementSyntax)
-                    {
-                        break;
-                    }
+                    isRoot = false;
                 }
             }
 
