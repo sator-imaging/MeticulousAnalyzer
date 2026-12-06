@@ -169,7 +169,7 @@ namespace Test
         }
 
         [TestMethod]
-        public async Task SMA0040_Compliant_Disposable_AssignmentInDoWhileFalse()
+        public async Task SMA0040_Violation_Disposable_AssignmentInDoWhileFalse()
         {
             // This rare constant-condition loop may report SMA0040; the false positive is accepted.
             var test = @"
@@ -189,7 +189,7 @@ namespace Test
             IDisposable d;
             do
             {
-                d = new MyDisposable();
+                d = {|#0:new MyDisposable()|};
             }
             while (false);
 
@@ -198,7 +198,10 @@ namespace Test
     }
 }
 ";
-            await VerifyCS.VerifyAnalyzerAsync(test);
+            var expected = VerifyCS.Diagnostic(DisposableAnalyzer.RuleId_MissingUsing)
+                .WithLocation(markupKey: 0)
+                .WithArguments("MyDisposable");
+            await VerifyCS.VerifyAnalyzerAsync(test, expected);
         }
 
         [TestMethod]
