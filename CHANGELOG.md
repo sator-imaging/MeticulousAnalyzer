@@ -1,5 +1,16 @@
 # Changelog
 
+## [5.3.0-rc.27](https://github.com/sator-imaging/MeticulousAnalyzer/releases/tag/v5.3.0-rc.27) (2026-12-09)
+
+### ✨ Bug Fixes
+* fix: disable persisted credentials in checkout by [@sator-imaging](https://github.com/sator-imaging) in [#814](https://github.com/sator-imaging/MeticulousAnalyzer/pull/814)
+### 📚 Other Changes
+* optimize: node traversal by [@sator-imaging](https://github.com/sator-imaging) in [#830](https://github.com/sator-imaging/MeticulousAnalyzer/pull/830)
+
+
+**Full Changelog**: https://github.com/sator-imaging/MeticulousAnalyzer/compare/v5.3.0-rc.26...v5.3.0-rc.27
+
+
 ## [5.3.0-rc.26](https://github.com/sator-imaging/MeticulousAnalyzer/releases/tag/v5.3.0-rc.26) (2026-12-06)
 
 ### 🚀 Features
