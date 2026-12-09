@@ -36,6 +36,13 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis
             return compilation.AssemblyName?.IndexOf("Test", StringComparison.Ordinal) >= 0;
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        internal static bool IsDebugMethod(string? methodName)
+        {
+            // Treat assertion-prefixed names consistently across analyzers.
+            return methodName?.StartsWith("Assert", StringComparison.Ordinal) == true;
+        }
+
         public static bool GetGlobalConfigurationBoolean(CompilationStartAnalysisContext context, string key)
         {
             // GlobalOptions is NOT .editorconfig. Just check falsy.
