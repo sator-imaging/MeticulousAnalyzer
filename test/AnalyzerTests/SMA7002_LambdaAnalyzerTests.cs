@@ -243,7 +243,7 @@ public class C
                 // Allow allocation
                 () => x;
 
-        Func<Func<int>> g =
+        Func<Func<int>> h =
             // Allow allocation
             () =>
                 // Allow allocation
