@@ -160,7 +160,6 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
             IOperation operand,
             IOperation? leftOperand = null)
         {
-            // Calls to these debug-only methods are omitted from non-debug builds.
             if (IsInDebugMethod(context) || IsInDebugAssert(context.Operation))
                 return;
 
@@ -244,7 +243,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
 
         private static bool IsInDebugMethod(OperationAnalysisContext context)
         {
-            return context.ContainingSymbol is IMethodSymbol method && Core.IsDebugMethod(method);
+            return context.ContainingSymbol is IMethodSymbol method && Core.IsDebugMethod(method.Name);
         }
 
         private static bool IsInDebugAssert(IOperation operation)
@@ -258,7 +257,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
 
             return operation.Parent is IArgumentOperation argument &&
                    argument.Parent is IInvocationOperation invocation &&
-                   Core.IsDebugMethod(invocation.TargetMethod);
+                   Core.IsDebugMethod(invocation.TargetMethod.Name);
         }
 
         private static bool IsInLoopCondition(SyntaxNode? node)
