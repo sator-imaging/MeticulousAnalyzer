@@ -1,8 +1,10 @@
 // Licensed under the MIT License
 // https://github.com/sator-imaging/MeticulousAnalyzer
 
+using Microsoft.CodeAnalysis.Testing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using SatorImaging.MeticulousAnalyzer.Analysis.Analyzers;
+using System.Threading;
 using System.Threading.Tasks;
 using VerifyCS = SatorImaging.MeticulousAnalyzer.Tests.CSharpAnalyzerVerifier<
     SatorImaging.MeticulousAnalyzer.Analysis.Analyzers.LiteralBranchAnalyzer>;
@@ -47,7 +49,46 @@ namespace Test
     }
 }
 ";
-            await VerifyCS.VerifyAnalyzerAsync(test);
+            var analyzerTest = new VerifyCS.Test
+            {
+                TestCode = test,
+            };
+            CSharpVerifierHelper.SetAssemblyName(analyzerTest, "MyProject.Tests");
+            await analyzerTest.RunAsync(CancellationToken.None);
+        }
+
+        [TestMethod]
+        public async Task SMA8020_Violation_AssertExemptionsOutsideTestAssembly()
+        {
+            var source = @"
+using System.Diagnostics;
+
+public class C
+{
+    public void M(int value)
+    {
+        Debug.Assert(value == {|#0:5|});
+    }
+
+    private void AssertMethod(int value)
+    {
+        if (value == {|#1:15|})
+        {
+        }
+    }
+}
+";
+            var test = new VerifyCS.Test
+            {
+                TestCode = source,
+            };
+            CSharpVerifierHelper.SetAssemblyName(test, "Application");
+            test.ExpectedDiagnostics.AddRange(new[]
+            {
+                VerifyCS.Diagnostic(LiteralBranchAnalyzer.RuleId_LiteralBranch).WithLocation(0).WithArguments("5"),
+                VerifyCS.Diagnostic(LiteralBranchAnalyzer.RuleId_LiteralBranch).WithLocation(1).WithArguments("15")
+            });
+            await test.RunAsync(CancellationToken.None);
         }
 
         [TestMethod]

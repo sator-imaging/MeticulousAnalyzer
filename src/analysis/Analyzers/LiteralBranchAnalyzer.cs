@@ -160,7 +160,8 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
             IOperation operand,
             IOperation? leftOperand = null)
         {
-            if (IsInDebugMethod(context) || IsInDebugAssert(context.Operation))
+            if (Core.IsTestProject(context.Compilation) &&
+                (IsInDebugMethod(context) || IsInDebugAssert(context.Operation)))
                 return;
 
             // Unwrap interleaved conversions and unary +/- to reach the literal
