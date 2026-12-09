@@ -25,6 +25,7 @@ jobs:
       - name: Checkout ACTION_BRANCH (PR or event target branch)
         uses: actions/checkout@v6
         with:
+          persist-credentials: false
           fetch-depth: 0  # Required for worktree
           path: ACTION_BRANCH
           ref: ${{ github.event.pull_request.head.sha || github.ref }}
