@@ -232,11 +232,20 @@ public class C
     void M()
     {
         int x = 0;
+
         Func<Func<int>> f =
             // Allow allocation
-            () => {|#0:() =>|} x;
+            () =>
+                {|#0:() =>|} x;
+
         Func<Func<int>> g =
             {|#1:() =>|}
+                // Allow allocation
+                () => x;
+
+        Func<Func<int>> g =
+            // Allow allocation
+            () =>
                 // Allow allocation
                 () => x;
     }
