@@ -601,7 +601,7 @@ Performing state modifications (such as reassignments or field updates) or calli
 Once the main flow has started, exiting inside an incomplete branch (an `if` statement that does not exit in all code paths) is prohibited (**SMA8030**).
 
 > [!NOTE]
-> An `if` statement (with or without an `else` clause) that is the last statement at the method root level, loop root level, or inside a `try`, `catch`, or `finally` block whose containing `try` statement is the last statement of a method-like block, is exempted from this exit completeness check. The last `if` statement at the method root level or loop root level is also exempted from the early exit restrictions (SMA8031).
+> An `if` statement without an `else` clause that is the last statement at the method root level, loop root level, or inside a `try`, `catch`, or `finally` block whose containing `try` statement is the last statement of a method-like block, is exempted from this exit completeness check. The last `if` statement at the method root level or loop root level is also exempted from the early exit restrictions (SMA8031).
 
 ```cs
 // Methods starting with "Throw" can be called before the first if statement.
