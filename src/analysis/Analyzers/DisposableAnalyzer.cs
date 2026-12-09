@@ -633,8 +633,11 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
             // Report untracked cast operation here.
             if (untrackedCastOperandType is not null)
             {
+                // NOTE: DO NOT unconditionally check suppression comment in syntax hierarchy.
+                //       (don't use IsSuppressedByCommentIncludingStatement)
+                //       disposable analyzer won't allow suppressing diagnostic easily.
                 if (!Core.IsSuppressedByComment(focusedOp, SuppressionComment)
-                    && (focusedOp.Syntax.FirstAncestorOrSelf<StatementSyntax>() is not { } statement
+                    && (focusedOp.Syntax.FirstAncestorOrSelf<StatementSyntax>(ascendOutOfTrivia: false) is not { } statement
                         || !Core.IsSuppressedByComment(statement, SuppressionComment)))
                 {
                     if (IsDisposable(context, operation.Type))
@@ -959,8 +962,10 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
             }
 
 
-            // !! REPORT !!
-            if (syntax.FirstAncestorOrSelf<StatementSyntax>() is not { } reportStatement
+            // NOTE: DO NOT unconditionally check suppression comment in syntax hierarchy.
+            //       (don't use IsSuppressedByCommentIncludingStatement)
+            //       disposable analyzer won't allow suppressing diagnostic easily.
+            if (syntax.FirstAncestorOrSelf<StatementSyntax>(ascendOutOfTrivia: false) is not { } reportStatement
                 || !Core.IsSuppressedByComment(reportStatement, SuppressionComment))
             {
                 context.ReportDiagnostic(Diagnostic.Create(
@@ -983,7 +988,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
             ISymbol declaredSymbol)
         {
             if (variableDeclarator.Initializer != null
-                || context.Operation.Syntax.FirstAncestorOrSelf<AssignmentExpressionSyntax>() is not { } currentAssignment
+                || context.Operation.Syntax.FirstAncestorOrSelf<AssignmentExpressionSyntax>(ascendOutOfTrivia: false) is not { } currentAssignment
                 || !currentAssignment.IsKind(SyntaxKind.SimpleAssignmentExpression)
                 || !SymbolEqualityComparer.Default.Equals(
                     semanticModel.GetSymbolInfo(currentAssignment.Left).Symbol,
@@ -992,7 +997,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                 return false;
             }
 
-            foreach (var ancestor in currentAssignment.Ancestors())
+            foreach (var ancestor in currentAssignment.Ancestors(ascendOutOfTrivia: false))
             {
                 var loopBody = ancestor switch
                 {
@@ -1067,7 +1072,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
             AssignmentExpressionSyntax firstAssignment,
             AssignmentExpressionSyntax secondAssignment)
         {
-            foreach (var node in firstAssignment.Ancestors())
+            foreach (var node in firstAssignment.Ancestors(ascendOutOfTrivia: false))
             {
                 if (node is not IfStatementSyntax ifStatement)
                 {
@@ -1092,7 +1097,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
         {
             inAllCodePaths = false;
 
-            var enclosingMember = variableDeclarator.Ancestors().FirstOrDefault(static x => x is BaseMethodDeclarationSyntax or AccessorDeclarationSyntax);
+            var enclosingMember = variableDeclarator.Ancestors(ascendOutOfTrivia: false).FirstOrDefault(static x => x is BaseMethodDeclarationSyntax or AccessorDeclarationSyntax);
             if (enclosingMember == null)
             {
                 return false;

@@ -156,7 +156,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
             inAllCodePaths = false;
             repeatedAssignmentLocation = null;
 
-            var enclosingMember = variableDeclarator.Ancestors().FirstOrDefault(static x => x is BaseMethodDeclarationSyntax or AccessorDeclarationSyntax or AnonymousFunctionExpressionSyntax);
+            var enclosingMember = variableDeclarator.Ancestors(ascendOutOfTrivia: false).FirstOrDefault(static x => x is BaseMethodDeclarationSyntax or AccessorDeclarationSyntax or AnonymousFunctionExpressionSyntax);
             if (enclosingMember == null)
             {
                 return false;
@@ -408,7 +408,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
 
         private static bool AreMutuallyExclusiveAssignments(AssignmentExpressionSyntax first, AssignmentExpressionSyntax second)
         {
-            foreach (var ifStatement in first.Ancestors().OfType<IfStatementSyntax>())
+            foreach (var ifStatement in first.Ancestors(ascendOutOfTrivia: false).OfType<IfStatementSyntax>())
             {
                 bool firstInThen = ifStatement.Statement.Span.Contains(first.Span);
                 bool firstInElse = ifStatement.Else?.Statement.Span.Contains(first.Span) == true;

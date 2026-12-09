@@ -450,5 +450,53 @@ namespace Test
             await VerifyCS.VerifyAnalyzerAsync(test);
         }
 
+        [TestMethod]
+        public async Task SMA0024_Violation_InterpolatedString_ExpressionBodiedMember_ClassComment()
+        {
+            var test = @"
+using System.Reflection;
+
+namespace Test
+{
+    [Obfuscation(Exclude = true, ApplyToMembers = true)]
+    public enum ETest { Value }
+
+    // Allow enum conversion
+    public class CTest
+    {
+        public string Value => $""{|#0:{ETest.Value}|}"";
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(EnumAnalyzer.RuleId_EnumToString)
+                .WithLocation(markupKey: 0)
+                .WithArguments("ETest");
+            await VerifyCS.VerifyAnalyzerAsync(test, expected);
+        }
+
+        [TestMethod]
+        public async Task SMA0024_Violation_InterpolatedString_ExpressionBodiedMember_PropertyComment()
+        {
+            var test = @"
+using System.Reflection;
+
+namespace Test
+{
+    [Obfuscation(Exclude = true, ApplyToMembers = true)]
+    public enum ETest { Value }
+
+    public class CTest
+    {
+        // Allow enum conversion
+        public string Value => $""{|#0:{ETest.Value}|}"";
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(EnumAnalyzer.RuleId_EnumToString)
+                .WithLocation(markupKey: 0)
+                .WithArguments("ETest");
+            await VerifyCS.VerifyAnalyzerAsync(test, expected);
+        }
+
     }
 }

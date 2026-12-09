@@ -91,12 +91,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                 //               // Allow allocation
                 //               (x) => x * x
                 //           );
-                if (Core.IsSuppressedByComment(op.Syntax, SuppressionComment) ||
-                    // Also check variable declaration.
-                    (
-                        op.Syntax.FirstAncestorOrSelf<StatementSyntax>() is { } statement
-                        && Core.IsSuppressedByComment(statement, SuppressionComment))
-                    )
+                if (Core.IsSuppressedByCommentIncludingStatement(op.Syntax, SuppressionComment))
                 {
                     return;
                 }

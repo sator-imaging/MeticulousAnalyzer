@@ -477,12 +477,22 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis
             {
                 foreach (var x in node.AncestorsAndSelf(ascendOutOfTrivia: false))
                 {
+                    if (x is MemberDeclarationSyntax)
+                    {
+                        break;
+                    }
+
+                    if (x is LambdaExpressionSyntax)
+                    {
+                        if (x != node)
+                            continue;
+                    }
+
                     if (HasSuppressionComment(x, suppressionComment))
                     {
                         return true;
                     }
 
-                    // Limit traversal to enclosing statement
                     if (x is StatementSyntax)
                     {
                         break;

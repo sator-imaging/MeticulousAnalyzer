@@ -472,6 +472,48 @@ namespace Test
         }
 
         [TestMethod]
+        public async Task SMA0070_Violation_Task_Discarded_ExpressionBodiedMember_ClassComment()
+        {
+            var test = @"
+using System.Threading.Tasks;
+
+namespace Test
+{
+    // Don't await
+    class Program
+    {
+        void Method() => _ = {|#0:Task.Run(() => {})|};
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(TaskAnalyzer.RuleId_MissingAwait)
+                .WithLocation(markupKey: 0)
+                .WithArguments("_");
+            await VerifyCS.VerifyAnalyzerAsync(test, expected);
+        }
+
+        [TestMethod]
+        public async Task SMA0070_Violation_Task_Discarded_ExpressionBodiedMember_MethodComment()
+        {
+            var test = @"
+using System.Threading.Tasks;
+
+namespace Test
+{
+    class Program
+    {
+        // Don't await
+        void Method() => _ = {|#0:Task.Run(() => {})|};
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(TaskAnalyzer.RuleId_MissingAwait)
+                .WithLocation(markupKey: 0)
+                .WithArguments("_");
+            await VerifyCS.VerifyAnalyzerAsync(test, expected);
+        }
+
+        [TestMethod]
         public async Task SMA0070_Violation_Task_Variable_Discarded()
         {
             var test = @"
