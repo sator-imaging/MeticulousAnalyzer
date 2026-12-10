@@ -37,7 +37,12 @@ public class C
 {
 }
 ";
-            await VerifyCS.VerifyAnalyzerAsync(test);
+            var analyzerTest = new VerifyCS.Test
+            {
+                TestCode = test,
+            };
+            CSharpVerifierHelper.SetAssemblyName(analyzerTest, "Application.Test");
+            await analyzerTest.RunAsync(CancellationToken.None);
         }
 
         [TestMethod]
