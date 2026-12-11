@@ -341,16 +341,17 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                 {
                     if (exprStmt.Expression is AssignmentExpressionSyntax assign)
                     {
+                        if (IsMethodCall(assign.Right))
+                        {
+                            methodCallCount++;
+                            if (methodCallCount > 1)
+                            {
+                                hasDisallowedStatement = true;
+                            }
+                        }
+
                         if (context.SemanticModel.GetOperation(assign) is ISimpleAssignmentOperation { Target: IDiscardOperation })
                         {
-                            if (IsMethodCall(assign.Right))
-                            {
-                                methodCallCount++;
-                                if (methodCallCount > 1)
-                                {
-                                    hasDisallowedStatement = true;
-                                }
-                            }
                             continue;
                         }
 

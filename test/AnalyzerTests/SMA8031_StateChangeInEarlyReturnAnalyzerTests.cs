@@ -225,6 +225,32 @@ class C
         }
 
         [TestMethod]
+        public async Task SMA8031_Violation_OutParameterAssignmentAndMethodCallBeforeReturn()
+        {
+            var test = @"
+class C
+{
+    int Some() => 1;
+    void DoWork() { }
+
+    bool M(bool cond, out int result)
+    {
+        if (cond)
+        {
+            result = Some();
+            DoWork();
+            {|#0:return|} false;
+        }
+
+        result = 0;
+        return true;
+    }
+}";
+            var expected = VerifyCS.Diagnostic(MidFlowBranchAnalyzer.RuleId_StateChangeInEarlyReturn).WithLocation(0);
+            await VerifyCS.VerifyAnalyzerAsync(test, expected);
+        }
+
+        [TestMethod]
         public async Task SMA8031_Compliant_DiscardAssignmentBeforeReturn()
         {
             var test = @"
