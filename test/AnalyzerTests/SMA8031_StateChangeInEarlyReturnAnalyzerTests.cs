@@ -225,6 +225,75 @@ class C
         }
 
         [TestMethod]
+        public async Task SMA8031_Compliant_DiscardAssignmentBeforeReturn()
+        {
+            var test = @"
+class C
+{
+    int Some() => 1;
+
+    void M(bool cond)
+    {
+        if (cond)
+        {
+            _ = Some();
+            return;
+        }
+    }
+}";
+            await VerifyCS.VerifyAnalyzerAsync(test);
+        }
+
+        [TestMethod]
+        public async Task SMA8031_Violation_DiscardAssignmentAndMethodCallBeforeReturn()
+        {
+            var test = @"
+class C
+{
+    int Some() => 1;
+    void DoWork() { }
+
+    void M(bool cond)
+    {
+        if (cond)
+        {
+            _ = Some();
+            DoWork();
+            {|#0:return|};
+        }
+
+        int result = 0;
+    }
+}";
+            var expected = VerifyCS.Diagnostic(MidFlowBranchAnalyzer.RuleId_StateChangeInEarlyReturn).WithLocation(0);
+            await VerifyCS.VerifyAnalyzerAsync(test, expected);
+        }
+
+        [TestMethod]
+        public async Task SMA8031_Violation_AssignmentToVariableNamedUnderscoreBeforeReturn()
+        {
+            var test = @"
+class C
+{
+    int Some() => 1;
+
+    void M(bool cond)
+    {
+        int _ = 0;
+        if (cond)
+        {
+            _ = Some();
+            {|#0:return|};
+        }
+
+        int result = 0;
+    }
+}";
+            var expected = VerifyCS.Diagnostic(MidFlowBranchAnalyzer.RuleId_StateChangeInEarlyReturn).WithLocation(0);
+            await VerifyCS.VerifyAnalyzerAsync(test, expected);
+        }
+
+        [TestMethod]
         public async Task SMA8031_Compliant_ConditionalAccessMethodCallBeforeReturn()
         {
             var test = @"#nullable enable
