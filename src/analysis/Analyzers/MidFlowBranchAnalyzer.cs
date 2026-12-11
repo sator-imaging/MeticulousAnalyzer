@@ -5,6 +5,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
+using Microsoft.CodeAnalysis.Operations;
 using System;
 using System.Collections.Immutable;
 
@@ -328,6 +329,11 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                     break;
                 }
 
+                if (hasDisallowedStatement)
+                {
+                    continue;
+                }
+
                 if (statement is EmptyStatementSyntax)
                 {
                     continue;
@@ -338,10 +344,31 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                 }
                 else if (statement is ExpressionStatementSyntax exprStmt)
                 {
-                    if (exprStmt.Expression is AssignmentExpressionSyntax assign &&
-                        (IsTupleDeclaration(assign) || IsOutParameterAssignment(context, assign)))
+                    if (exprStmt.Expression is AssignmentExpressionSyntax assign)
                     {
-                        continue;
+                        if (IsMethodCall(assign.Right))
+                        {
+                            methodCallCount++;
+                            if (methodCallCount > 1)
+                            {
+                                hasDisallowedStatement = true;
+                            }
+                        }
+
+                        if (hasDisallowedStatement)
+                        {
+                            continue;
+                        }
+
+                        if (context.SemanticModel.GetOperation(assign) is ISimpleAssignmentOperation { Target: IDiscardOperation })
+                        {
+                            continue;
+                        }
+
+                        if (IsTupleDeclaration(assign) || IsOutParameterAssignment(context, assign))
+                        {
+                            continue;
+                        }
                     }
 
                     if (IsMethodCall(exprStmt.Expression))
