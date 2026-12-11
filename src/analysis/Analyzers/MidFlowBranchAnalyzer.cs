@@ -329,6 +329,11 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                     break;
                 }
 
+                if (hasDisallowedStatement)
+                {
+                    continue;
+                }
+
                 if (statement is EmptyStatementSyntax)
                 {
                     continue;
@@ -348,6 +353,11 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                             {
                                 hasDisallowedStatement = true;
                             }
+                        }
+
+                        if (hasDisallowedStatement)
+                        {
+                            continue;
                         }
 
                         if (context.SemanticModel.GetOperation(assign) is ISimpleAssignmentOperation { Target: IDiscardOperation })
