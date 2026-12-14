@@ -37,7 +37,7 @@ public class C
 {
 }
 ";
-            await VerifyCS.VerifyAnalyzerAsync(test);
+            await VerifyAnalyzerInTestProjectAsync(test);
         }
 
         [TestMethod]
@@ -151,6 +151,16 @@ namespace Test
             };
             CSharpVerifierHelper.SetAssemblyName(test, "Application"); // The analyzer skips projects whose assembly name contains "Test".
             test.ExpectedDiagnostics.AddRange(expected);
+            await test.RunAsync(CancellationToken.None);
+        }
+
+        private static async Task VerifyAnalyzerInTestProjectAsync(string source)
+        {
+            var test = new VerifyCS.Test
+            {
+                TestCode = source,
+            };
+            CSharpVerifierHelper.SetAssemblyName(test, "TestProject");
             await test.RunAsync(CancellationToken.None);
         }
     }

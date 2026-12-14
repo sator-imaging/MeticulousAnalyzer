@@ -160,22 +160,28 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
 
             //https://github.com/dotnet/roslyn/blob/main/docs/analyzers/Analyzer%20Actions%20Semantics.md
 
-            context.RegisterOperationAction(AnalyzeInvocation, OperationKind.Invocation);
-            context.RegisterOperationAction(AnalyzeCast, OperationKind.Conversion);
-            context.RegisterOperationAction(AnalyzeInterpolatedString, OperationKind.Interpolation);
+            context.RegisterCompilationStartAction(compilationContext =>
+            {
+                if (Core.IsTestProject(compilationContext.Compilation))
+                    return;
 
-            context.RegisterOperationAction(AnalyzeObjectCreation, ImmutableArray.Create(
-                OperationKind.ObjectCreation,
-                OperationKind.AnonymousObjectCreation,
-                OperationKind.DefaultValue,
-                OperationKind.TypeParameterObjectCreation
-                ));
+                compilationContext.RegisterOperationAction(AnalyzeInvocation, OperationKind.Invocation);
+                compilationContext.RegisterOperationAction(AnalyzeCast, OperationKind.Conversion);
+                compilationContext.RegisterOperationAction(AnalyzeInterpolatedString, OperationKind.Interpolation);
+
+                compilationContext.RegisterOperationAction(AnalyzeObjectCreation, ImmutableArray.Create(
+                    OperationKind.ObjectCreation,
+                    OperationKind.AnonymousObjectCreation,
+                    OperationKind.DefaultValue,
+                    OperationKind.TypeParameterObjectCreation
+                    ));
 
 #if STMG_ENABLE_KOTLIN_ENUM
-            context.RegisterSyntaxNodeAction(AnalyzeEnumLikePattern, SyntaxKind.ClassDeclaration);
+                compilationContext.RegisterSyntaxNodeAction(AnalyzeEnumLikePattern, SyntaxKind.ClassDeclaration);
 #endif
 
-            context.RegisterSymbolAction(AnalyzeEnumDeclaration, SymbolKind.NamedType);
+                compilationContext.RegisterSymbolAction(AnalyzeEnumDeclaration, SymbolKind.NamedType);
+            });
         }
 
 

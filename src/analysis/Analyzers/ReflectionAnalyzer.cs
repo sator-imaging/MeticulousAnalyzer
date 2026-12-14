@@ -43,11 +43,17 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
             context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
             context.EnableConcurrentExecution();
 
-            context.RegisterOperationAction(AnalyzeInvocation, OperationKind.Invocation);
-            context.RegisterOperationAction(AnalyzePropertyReference, OperationKind.PropertyReference);
-            context.RegisterOperationAction(AnalyzeFieldReference, OperationKind.FieldReference);
-            context.RegisterOperationAction(AnalyzeMethodReference, OperationKind.MethodReference);
-            context.RegisterOperationAction(AnalyzeVariableDeclarator, OperationKind.VariableDeclarator);
+            context.RegisterCompilationStartAction(compilationContext =>
+            {
+                if (Core.IsTestProject(compilationContext.Compilation))
+                    return;
+
+                compilationContext.RegisterOperationAction(AnalyzeInvocation, OperationKind.Invocation);
+                compilationContext.RegisterOperationAction(AnalyzePropertyReference, OperationKind.PropertyReference);
+                compilationContext.RegisterOperationAction(AnalyzeFieldReference, OperationKind.FieldReference);
+                compilationContext.RegisterOperationAction(AnalyzeMethodReference, OperationKind.MethodReference);
+                compilationContext.RegisterOperationAction(AnalyzeVariableDeclarator, OperationKind.VariableDeclarator);
+            });
         }
 
         private static void AnalyzeInvocation(OperationAnalysisContext context)

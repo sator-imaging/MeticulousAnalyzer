@@ -67,10 +67,16 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
             context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
             context.EnableConcurrentExecution();
 
-            context.RegisterOperationAction(AnalyzeBinary, OperationKind.Binary);
-            context.RegisterOperationAction(AnalyzeConstantPattern, OperationKind.ConstantPattern);
-            context.RegisterOperationAction(AnalyzeRelationalPattern, OperationKind.RelationalPattern);
-            context.RegisterOperationAction(AnalyzeSwitchCase, OperationKind.SwitchCase);
+            context.RegisterCompilationStartAction(compilationContext =>
+            {
+                if (Core.IsTestProject(compilationContext.Compilation))
+                    return;
+
+                compilationContext.RegisterOperationAction(AnalyzeBinary, OperationKind.Binary);
+                compilationContext.RegisterOperationAction(AnalyzeConstantPattern, OperationKind.ConstantPattern);
+                compilationContext.RegisterOperationAction(AnalyzeRelationalPattern, OperationKind.RelationalPattern);
+                compilationContext.RegisterOperationAction(AnalyzeSwitchCase, OperationKind.SwitchCase);
+            });
         }
 
         private static void AnalyzeBinary(OperationAnalysisContext context)

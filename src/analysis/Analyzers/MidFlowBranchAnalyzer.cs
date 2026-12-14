@@ -54,13 +54,19 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
             context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
             context.EnableConcurrentExecution();
 
-            context.RegisterSyntaxNodeAction(AnalyzeBlock, SyntaxKind.Block);
+            context.RegisterCompilationStartAction(compilationContext =>
+            {
+                if (Core.IsTestProject(compilationContext.Compilation))
+                    return;
 
-            // Yield statements are exempted. Yielding in the loop is natural.
-            context.RegisterSyntaxNodeAction(AnalyzeNonLocalExitInLoop,
-                SyntaxKind.ReturnStatement,
-                SyntaxKind.ThrowStatement,
-                SyntaxKind.ThrowExpression);
+                compilationContext.RegisterSyntaxNodeAction(AnalyzeBlock, SyntaxKind.Block);
+
+                // Yield statements are exempted. Yielding in the loop is natural.
+                compilationContext.RegisterSyntaxNodeAction(AnalyzeNonLocalExitInLoop,
+                    SyntaxKind.ReturnStatement,
+                    SyntaxKind.ThrowStatement,
+                    SyntaxKind.ThrowExpression);
+            });
         }
 
         private static void AnalyzeBlock(SyntaxNodeAnalysisContext context)

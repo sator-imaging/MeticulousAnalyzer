@@ -57,8 +57,14 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
             context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
             context.EnableConcurrentExecution();
 
-            context.RegisterOperationAction(AnalyzeAnonymousFunction, OperationKind.AnonymousFunction);
-            context.RegisterOperationAction(AnalyzeImplicitConversion, OperationKind.Conversion, OperationKind.DelegateCreation);
+            context.RegisterCompilationStartAction(compilationContext =>
+            {
+                if (Core.IsTestProject(compilationContext.Compilation))
+                    return;
+
+                compilationContext.RegisterOperationAction(AnalyzeAnonymousFunction, OperationKind.AnonymousFunction);
+                compilationContext.RegisterOperationAction(AnalyzeImplicitConversion, OperationKind.Conversion, OperationKind.DelegateCreation);
+            });
         }
 
         private static void AnalyzeAnonymousFunction(OperationAnalysisContext context)
