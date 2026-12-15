@@ -225,19 +225,19 @@ class C
         }
 
         [TestMethod]
-        public async Task SMA8031_Violation_OutParameterAssignmentAndMethodCallBeforeReturn()
+        public async Task SMA8031_Violation_OutParameterAssignmentAndMultipleMethodCallsBeforeReturn()
         {
             var test = @"
 class C
 {
-    int Some() => 1;
     void DoWork() { }
 
     bool M(bool cond, out int result)
     {
         if (cond)
         {
-            result = Some();
+            result = 1;
+            DoWork();
             DoWork();
             {|#0:return|} false;
         }

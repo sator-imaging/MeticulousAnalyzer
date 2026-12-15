@@ -351,15 +351,6 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                             continue;
                         }
 
-                        if (IsMethodCall(assign.Right))
-                        {
-                            methodCallCount++;
-                            if (methodCallCount > 1)
-                            {
-                                hasDisallowedStatement = true;
-                            }
-                        }
-
                         if (hasDisallowedStatement)
                         {
                             continue;
