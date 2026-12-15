@@ -5,6 +5,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
+using Microsoft.CodeAnalysis.Operations;
 using System;
 using System.Collections.Immutable;
 
@@ -338,10 +339,17 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                 }
                 else if (statement is ExpressionStatementSyntax exprStmt)
                 {
-                    if (exprStmt.Expression is AssignmentExpressionSyntax assign &&
-                        (IsTupleDeclaration(assign) || IsOutParameterAssignment(context, assign)))
+                    if (exprStmt.Expression is AssignmentExpressionSyntax assign)
                     {
-                        continue;
+                        if (context.SemanticModel.GetOperation(assign) is ISimpleAssignmentOperation { Target: IDiscardOperation })
+                        {
+                            continue;
+                        }
+
+                        if (IsTupleDeclaration(assign) || IsOutParameterAssignment(context, assign))
+                        {
+                            continue;
+                        }
                     }
 
                     if (IsMethodCall(exprStmt.Expression))
@@ -361,6 +369,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
 
         private static bool IsMethodCall(ExpressionSyntax expression)
         {
+            // Only simple invocation, conditional-access, and await forms are supported intentionally.
             if (expression is InvocationExpressionSyntax)
             {
                 return true;
