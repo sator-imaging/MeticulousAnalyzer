@@ -341,14 +341,12 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                 {
                     if (exprStmt.Expression is AssignmentExpressionSyntax assign)
                     {
-                        if (!hasDisallowedStatement &&
-                            context.SemanticModel.GetOperation(assign) is ISimpleAssignmentOperation { Target: IDiscardOperation })
+                        if (context.SemanticModel.GetOperation(assign) is ISimpleAssignmentOperation { Target: IDiscardOperation })
                         {
                             continue;
                         }
 
-                        if (!hasDisallowedStatement &&
-                            (IsTupleDeclaration(assign) || IsOutParameterAssignment(context, assign)))
+                        if (IsTupleDeclaration(assign) || IsOutParameterAssignment(context, assign))
                         {
                             continue;
                         }
