@@ -67,12 +67,12 @@ public class C
         {|#2:Enumerable.ToHashSet(source)|};
         {|#3:Enumerable.ToList(source)|};
 
+        {|#4:CollectionConversions.ToArraySegment(source)|};
+
         {|#5:source.ToArray()|};
         {|#6:source.ToDictionary(value => value)|};
         {|#7:source.ToHashSet()|};
         {|#8:source.ToList()|};
-
-        {|#4:CollectionConversions.ToArraySegment(source)|};
     }
 }
 ";
