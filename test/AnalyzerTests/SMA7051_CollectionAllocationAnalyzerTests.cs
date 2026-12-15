@@ -16,6 +16,39 @@ namespace SatorImaging.MeticulousAnalyzer.Tests.AnalyzerTests
         public async Task SMA7051_Violation_CollectionMethodNamePrefixes()
         {
             var source = @"
+public class C
+{
+    public static void ToArray() { }
+    public static void ToDictionary() { }
+    public static void ToHashSet() { }
+    public static void ToList() { }
+    public static void ToArraySegment() { }
+
+    public void M()
+    {
+        {|#0:ToArray()|};
+        {|#1:ToDictionary()|};
+        {|#2:ToHashSet()|};
+        {|#3:ToList()|};
+        {|#4:ToArraySegment()|};
+    }
+}
+";
+            var expected = new[]
+            {
+                VerifyCS.Diagnostic(CollectionAllocationAnalyzer.RuleId_CollectionAllocation).WithLocation(0).WithArguments("ToArray"),
+                VerifyCS.Diagnostic(CollectionAllocationAnalyzer.RuleId_CollectionAllocation).WithLocation(1).WithArguments("ToDictionary"),
+                VerifyCS.Diagnostic(CollectionAllocationAnalyzer.RuleId_CollectionAllocation).WithLocation(2).WithArguments("ToHashSet"),
+                VerifyCS.Diagnostic(CollectionAllocationAnalyzer.RuleId_CollectionAllocation).WithLocation(3).WithArguments("ToList"),
+                VerifyCS.Diagnostic(CollectionAllocationAnalyzer.RuleId_CollectionAllocation).WithLocation(4).WithArguments("ToArraySegment"),
+            };
+            await VerifyCS.VerifyAnalyzerAsync(source, expected);
+        }
+
+        [TestMethod]
+        public async Task SMA7051_Violation_StaticCollectionMethodCalls()
+        {
+            var source = @"
 using System.Linq;
 
 public static class CollectionConversions
@@ -51,15 +84,14 @@ public class C
         public async Task SMA7051_Compliant_SuppressionComment()
         {
             var source = @"
-using System.Linq;
-
 public class C
 {
+    public static void ToList() { }
+
     public void M()
     {
-        var source = new[] { 1 };
         // Allow allocation
-        Enumerable.ToList(source);
+        ToList();
     }
 }
 ";
@@ -70,14 +102,13 @@ public class C
         public async Task SMA7051_Compliant_NonmatchingMethodName()
         {
             var source = @"
-using System.Linq;
-
 public class C
 {
+    public static void List() { }
+
     public void M()
     {
-        var source = new[] { 1 };
-        Enumerable.Select(source, value => value);
+        List();
     }
 }
 ";
