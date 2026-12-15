@@ -16,21 +16,23 @@ namespace SatorImaging.MeticulousAnalyzer.Tests.AnalyzerTests
         public async Task SMA7051_Violation_CollectionMethodNamePrefixes()
         {
             var source = @"
+using System.Linq;
+
+public static class CollectionConversions
+{
+    public static void ToArraySegment<T>(T[] source) { }
+}
+
 public class C
 {
-    public static void ToArray() { }
-    public static void ToDictionary() { }
-    public static void ToHashSet() { }
-    public static void ToList() { }
-    public static void ToArraySegment() { }
-
     public void M()
     {
-        {|#0:ToArray()|};
-        {|#1:ToDictionary()|};
-        {|#2:ToHashSet()|};
-        {|#3:ToList()|};
-        {|#4:ToArraySegment()|};
+        var source = new[] { 1 };
+        {|#0:Enumerable.ToArray(source)|};
+        {|#1:Enumerable.ToDictionary(source, value => value)|};
+        {|#2:Enumerable.ToHashSet(source)|};
+        {|#3:Enumerable.ToList(source)|};
+        {|#4:CollectionConversions.ToArraySegment(source)|};
     }
 }
 ";
@@ -49,14 +51,15 @@ public class C
         public async Task SMA7051_Compliant_SuppressionComment()
         {
             var source = @"
+using System.Linq;
+
 public class C
 {
-    public static void ToList() { }
-
     public void M()
     {
+        var source = new[] { 1 };
         // Allow allocation
-        ToList();
+        Enumerable.ToList(source);
     }
 }
 ";
@@ -67,13 +70,14 @@ public class C
         public async Task SMA7051_Compliant_NonmatchingMethodName()
         {
             var source = @"
+using System.Linq;
+
 public class C
 {
-    public static void List() { }
-
     public void M()
     {
-        List();
+        var source = new[] { 1 };
+        Enumerable.Select(source, value => value);
     }
 }
 ";
