@@ -1,5 +1,17 @@
 # Changelog
 
+## [5.3.0-rc.28](https://github.com/sator-imaging/MeticulousAnalyzer/releases/tag/v5.3.0-rc.28) (2026-12-15)
+
+### 🚀 Features
+* feat: allow SMA7020 for small methods by [@sator-imaging](https://github.com/sator-imaging) in [#840](https://github.com/sator-imaging/MeticulousAnalyzer/pull/840)
+* feat: allow discard assignments in early-exit blocks by [@sator-imaging](https://github.com/sator-imaging) in [#836](https://github.com/sator-imaging/MeticulousAnalyzer/pull/836)
+### 📚 Other Changes
+* chore: require .Test in test assembly names by [@sator-imaging](https://github.com/sator-imaging) in [#833](https://github.com/sator-imaging/MeticulousAnalyzer/pull/833)
+
+
+**Full Changelog**: https://github.com/sator-imaging/MeticulousAnalyzer/compare/v5.3.0-rc.27...v5.3.0-rc.28
+
+
 ## [5.3.0-rc.27](https://github.com/sator-imaging/MeticulousAnalyzer/releases/tag/v5.3.0-rc.27) (2026-12-09)
 
 ### ✨ Bug Fixes
