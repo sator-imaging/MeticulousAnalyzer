@@ -263,6 +263,7 @@ class C
         if (cond)
         {
             _ = Some();
+            _ = Some();
             return;
         }
 
