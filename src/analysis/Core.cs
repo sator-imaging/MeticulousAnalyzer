@@ -33,7 +33,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool IsTestProject(Compilation compilation)
         {
-            return compilation.AssemblyName?.IndexOf("Test", StringComparison.Ordinal) >= 0;
+            return compilation.AssemblyName?.IndexOf(".Test", StringComparison.Ordinal) >= 0;
         }
 
         public static bool GetGlobalConfigurationBoolean(CompilationStartAnalysisContext context, string key)
