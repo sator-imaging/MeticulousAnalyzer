@@ -41,11 +41,6 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                 return;
             }
 
-            if (!invocation.TargetMethod.IsStatic)
-            {
-                return;
-            }
-
             var methodName = invocation.TargetMethod.Name;
             if (!methodName.StartsWith("ToArray", StringComparison.Ordinal)
                 && !methodName.StartsWith("ToDictionary", StringComparison.Ordinal)

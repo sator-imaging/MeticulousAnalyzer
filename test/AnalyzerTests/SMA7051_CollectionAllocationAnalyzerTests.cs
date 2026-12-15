@@ -116,7 +116,25 @@ public class C
         }
 
         [TestMethod]
-        public async Task SMA7051_Compliant_InstanceMethodCall()
+        public async Task SMA7051_Compliant_InstanceMethodCallWithNonmatchingName()
+        {
+            var source = @"
+public class C
+{
+    public void List() { }
+
+    public void M()
+    {
+        var some = new C();
+        some.List();
+    }
+}
+";
+            await VerifyCS.VerifyAnalyzerAsync(source);
+        }
+
+        [TestMethod]
+        public async Task SMA7051_Violation_InstanceMethodCall()
         {
             var source = @"
 public class C
@@ -126,11 +144,14 @@ public class C
     public void M()
     {
         var some = new C();
-        some.ToList();
+        {|#0:some.ToList()|};
     }
 }
 ";
-            await VerifyCS.VerifyAnalyzerAsync(source);
+            var expected = VerifyCS.Diagnostic(CollectionAllocationAnalyzer.RuleId_CollectionAllocation)
+                .WithLocation(0)
+                .WithArguments("ToList");
+            await VerifyCS.VerifyAnalyzerAsync(source, expected);
         }
     }
 }
