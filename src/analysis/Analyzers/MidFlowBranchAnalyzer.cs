@@ -346,6 +346,11 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                 {
                     if (exprStmt.Expression is AssignmentExpressionSyntax assign)
                     {
+                        if (context.SemanticModel.GetOperation(assign) is ISimpleAssignmentOperation { Target: IDiscardOperation })
+                        {
+                            continue;
+                        }
+
                         if (IsMethodCall(assign.Right))
                         {
                             methodCallCount++;
@@ -356,11 +361,6 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                         }
 
                         if (hasDisallowedStatement)
-                        {
-                            continue;
-                        }
-
-                        if (context.SemanticModel.GetOperation(assign) is ISimpleAssignmentOperation { Target: IDiscardOperation })
                         {
                             continue;
                         }

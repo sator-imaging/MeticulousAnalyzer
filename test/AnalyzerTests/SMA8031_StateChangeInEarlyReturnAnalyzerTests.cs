@@ -273,7 +273,7 @@ class C
         }
 
         [TestMethod]
-        public async Task SMA8031_Violation_DiscardAssignmentAndMethodCallBeforeReturn()
+        public async Task SMA8031_Compliant_DiscardAssignmentDoesNotCountTowardMethodCallLimit()
         {
             var test = @"
 class C
@@ -293,8 +293,7 @@ class C
         int result = 0;
     }
 }";
-            var expected = VerifyCS.Diagnostic(MidFlowBranchAnalyzer.RuleId_StateChangeInEarlyReturn).WithLocation(0);
-            await VerifyCS.VerifyAnalyzerAsync(test, expected);
+            await VerifyCS.VerifyAnalyzerAsync(test);
         }
 
         [TestMethod]
