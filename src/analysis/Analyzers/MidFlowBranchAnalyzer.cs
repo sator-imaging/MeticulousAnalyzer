@@ -329,11 +329,6 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                     break;
                 }
 
-                if (hasDisallowedStatement)
-                {
-                    continue;
-                }
-
                 if (statement is EmptyStatementSyntax)
                 {
                     continue;
@@ -346,17 +341,14 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                 {
                     if (exprStmt.Expression is AssignmentExpressionSyntax assign)
                     {
-                        if (context.SemanticModel.GetOperation(assign) is ISimpleAssignmentOperation { Target: IDiscardOperation })
+                        if (!hasDisallowedStatement &&
+                            context.SemanticModel.GetOperation(assign) is ISimpleAssignmentOperation { Target: IDiscardOperation })
                         {
                             continue;
                         }
 
-                        if (hasDisallowedStatement)
-                        {
-                            continue;
-                        }
-
-                        if (IsTupleDeclaration(assign) || IsOutParameterAssignment(context, assign))
+                        if (!hasDisallowedStatement &&
+                            (IsTupleDeclaration(assign) || IsOutParameterAssignment(context, assign)))
                         {
                             continue;
                         }
