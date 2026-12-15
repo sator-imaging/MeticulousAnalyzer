@@ -150,7 +150,7 @@ public class C
             var source = @"
 public class C
 {
-    public void ToList() { }
+    public object[] ToList() { }
 
     public void M()
     {
