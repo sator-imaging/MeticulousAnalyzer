@@ -66,6 +66,10 @@ public class C
         {|#2:Enumerable.ToHashSet(source)|};
         {|#3:Enumerable.ToList(source)|};
         {|#4:CollectionConversions.ToArraySegment(source)|};
+        {|#5:source.ToArray()|};
+        {|#6:source.ToDictionary(value => value)|};
+        {|#7:source.ToHashSet()|};
+        {|#8:source.ToList()|};
     }
 }
 ";
@@ -76,6 +80,10 @@ public class C
                 VerifyCS.Diagnostic(CollectionAllocationAnalyzer.RuleId_CollectionAllocation).WithLocation(2).WithArguments("ToHashSet"),
                 VerifyCS.Diagnostic(CollectionAllocationAnalyzer.RuleId_CollectionAllocation).WithLocation(3).WithArguments("ToList"),
                 VerifyCS.Diagnostic(CollectionAllocationAnalyzer.RuleId_CollectionAllocation).WithLocation(4).WithArguments("ToArraySegment"),
+                VerifyCS.Diagnostic(CollectionAllocationAnalyzer.RuleId_CollectionAllocation).WithLocation(5).WithArguments("ToArray"),
+                VerifyCS.Diagnostic(CollectionAllocationAnalyzer.RuleId_CollectionAllocation).WithLocation(6).WithArguments("ToDictionary"),
+                VerifyCS.Diagnostic(CollectionAllocationAnalyzer.RuleId_CollectionAllocation).WithLocation(7).WithArguments("ToHashSet"),
+                VerifyCS.Diagnostic(CollectionAllocationAnalyzer.RuleId_CollectionAllocation).WithLocation(8).WithArguments("ToList"),
             };
             await VerifyCS.VerifyAnalyzerAsync(source, expected);
         }
