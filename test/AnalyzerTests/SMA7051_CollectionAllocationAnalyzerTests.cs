@@ -61,15 +61,18 @@ public class C
     public void M()
     {
         var source = new[] { 1 };
+
         {|#0:Enumerable.ToArray(source)|};
         {|#1:Enumerable.ToDictionary(source, value => value)|};
         {|#2:Enumerable.ToHashSet(source)|};
         {|#3:Enumerable.ToList(source)|};
-        {|#4:CollectionConversions.ToArraySegment(source)|};
+
         {|#5:source.ToArray()|};
         {|#6:source.ToDictionary(value => value)|};
         {|#7:source.ToHashSet()|};
         {|#8:source.ToList()|};
+
+        {|#4:CollectionConversions.ToArraySegment(source)|};
     }
 }
 ";
@@ -153,6 +156,12 @@ public class C
     {
         var some = new C();
         {|#0:some.ToList()|};
+
+        // Allow allocation
+        some.ToList();
+
+        // Allow allocation
+        _ = some.ToList();
     }
 }
 ";
