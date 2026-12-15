@@ -17,12 +17,12 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
         public const string RuleId_CollectionAllocation = "SMA7051";
         private static readonly DiagnosticDescriptor Rule_CollectionAllocation = new(
             RuleId_CollectionAllocation,
-            new LocalizableResourceString("SMA7051_Title", Resources.ResourceManager, typeof(Resources)),
-            new LocalizableResourceString("SMA7051_MessageFormat", Resources.ResourceManager, typeof(Resources)),
+            new LocalizableResourceString(nameof(Resources.SMA7051_Title), Resources.ResourceManager, typeof(Resources)),
+            new LocalizableResourceString(nameof(Resources.SMA7051_MessageFormat), Resources.ResourceManager, typeof(Resources)),
             Core.CategoryPrefix + nameof(CollectionAllocationAnalyzer),
             DiagnosticSeverity.Warning,
             isEnabledByDefault: true,
-            description: new LocalizableResourceString("SMA7051_MessageFormat", Resources.ResourceManager, typeof(Resources)));
+            description: new LocalizableResourceString(nameof(Resources.SMA7051_MessageFormat), Resources.ResourceManager, typeof(Resources)));
 
         public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(Rule_CollectionAllocation);
 
