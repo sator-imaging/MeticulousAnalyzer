@@ -114,5 +114,23 @@ public class C
 ";
             await VerifyCS.VerifyAnalyzerAsync(source);
         }
+
+        [TestMethod]
+        public async Task SMA7051_Compliant_InstanceMethodCall()
+        {
+            var source = @"
+public class C
+{
+    public void ToList() { }
+
+    public void M()
+    {
+        var some = new C();
+        some.ToList();
+    }
+}
+";
+            await VerifyCS.VerifyAnalyzerAsync(source);
+        }
     }
 }
