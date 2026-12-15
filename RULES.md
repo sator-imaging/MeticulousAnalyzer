@@ -83,6 +83,7 @@ Resource suffix: `_Title` `_MessageFormat` `__MD_TITLE__`
 |---------|------------------------------------------------------------------|-------------
 | SMA0070 | Task Not Awaited                                                 | Task type '{0}' is not awaited. Add `await` or `return`. Can suppress with comment `// Don't await [Reason]`
 | SMA0071 | Task Not Awaited on All Paths                                    | Task type '{0}' is not awaited on all code paths. Can suppress with comment `// Don't await [Reason]`
+| SMA0072 | Task May Be Lost on Reassignment                                 | Reassigning task '{0}' may lose the previous task if it has not been awaited or returned
 
 ## Project Structure Analysis
 
