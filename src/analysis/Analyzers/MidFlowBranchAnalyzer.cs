@@ -388,6 +388,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
 
         private static bool IsMethodCall(ExpressionSyntax expression)
         {
+            // Only simple invocation, conditional-access, and await forms are supported intentionally.
             if (expression is InvocationExpressionSyntax)
             {
                 return true;
