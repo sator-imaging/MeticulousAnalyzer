@@ -265,6 +265,8 @@ class C
             _ = Some();
             return;
         }
+
+        int result = 0;
     }
 }";
             await VerifyCS.VerifyAnalyzerAsync(test);
