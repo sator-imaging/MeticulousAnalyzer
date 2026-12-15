@@ -103,6 +103,9 @@ public class C
     {
         // Allow allocation
         ToList();
+
+        // Allow allocation
+        _ = ToList();
     }
 }
 ";
@@ -115,7 +118,7 @@ public class C
             var source = @"
 public class C
 {
-    public static void List() { }
+    public static object[] List() { }
 
     public void M()
     {
