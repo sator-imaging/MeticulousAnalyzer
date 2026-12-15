@@ -481,7 +481,7 @@
     <value>Avoid LINQ Operation for Performance</value>
   </data>
   <data name="SMA7051_MessageFormat" xml:space="preserve">
-    <value>Calling '{0}' allocates a new collection.</value>
+    <value>Calling '{0}' allocates a new collection. Can suppress with comment `// Allow allocation`.</value>
   </data>
   <data name="SMA7051_Title" xml:space="preserve">
     <value>Avoid Collection Allocation</value>
