@@ -180,7 +180,7 @@ public class TestClass
         get
         {
             var result = _val;
-            _ = result;
+            _ = result; // Why: Keep the accessor above the aggressive-inlining statement limit.
             return result;
         }
         [{|#1:MethodImpl(MethodImplOptions.AggressiveInlining)|}]
@@ -254,7 +254,7 @@ public class TestClass
         get
         {
             var result = index;
-            _ = result;
+            _ = result; // Why: Keep the accessor above the aggressive-inlining statement limit.
             return result;
         }
         [{|#1:MethodImpl(MethodImplOptions.AggressiveInlining)|}]
@@ -534,7 +534,7 @@ public class TestClass
         protected get
         {
             var result = 42;
-            _ = result;
+            _ = result; // Why: Keep the accessor above the aggressive-inlining statement limit.
             return result;
         }
         set { }
