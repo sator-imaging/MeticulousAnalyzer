@@ -77,8 +77,11 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
             return false;
         }
 
-        private static bool HasAtMostStatements(SyntaxNode body, int maximum)
+        private static bool HasAtMostStatements(BlockSyntax body, int maximum)
         {
+            if (body.Statements.Count > maximum)
+                return false;
+
             var statementCount = 0;
             foreach (var node in body.DescendantNodes())
             {
