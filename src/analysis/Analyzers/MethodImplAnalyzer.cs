@@ -85,7 +85,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
             var statementCount = 0;
             foreach (var node in body.DescendantNodes())
             {
-                if (node is StatementSyntax && ++statementCount > maximum)
+                if (node is StatementSyntax and not BlockSyntax && ++statementCount > maximum)
                     return false;
             }
 
