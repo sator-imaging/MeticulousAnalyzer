@@ -60,16 +60,15 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                 var syntax = syntaxRef.GetSyntax();
                 if (syntax switch
                 {
-                    BaseMethodDeclarationSyntax declaration => declaration.ExpressionBody != null || (declaration.Body != null
-                        && declaration.Body.Statements.Count > 0
-                        && HasAtMostStatements(declaration.Body, method.ReturnsVoid ? 1 : 2)),
-                    AccessorDeclarationSyntax accessor => accessor.ExpressionBody != null || (accessor.Body != null
-                        && accessor.Body.Statements.Count > 0
-                        && HasAtMostStatements(accessor.Body, method.ReturnsVoid ? 1 : 2)),
+                    BaseMethodDeclarationSyntax declaration => declaration.ExpressionBody != null
+                        ? HasAtMostExpressionBodyLines(declaration.ExpressionBody, method.ReturnsVoid ? 1 : 2)
+                        : declaration.Body != null && HasAtMostBlockBodyLines(declaration.Body, method.ReturnsVoid ? 1 : 2),
+                    AccessorDeclarationSyntax accessor => accessor.ExpressionBody != null
+                        ? HasAtMostExpressionBodyLines(accessor.ExpressionBody, method.ReturnsVoid ? 1 : 2)
+                        : accessor.Body != null && HasAtMostBlockBodyLines(accessor.Body, method.ReturnsVoid ? 1 : 2),
                     _ => false
                 })
                 {
-                    // Expression bodies and single-statement blocks are small enough to inline.
                     return true;
                 }
             }
@@ -77,19 +76,30 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
             return false;
         }
 
-        private static bool HasAtMostStatements(BlockSyntax body, int maximum)
+        private static bool HasAtMostBlockBodyLines(BlockSyntax body, int maximum)
         {
-            if (body.Statements.Count > maximum)
-                return false;
-
-            var statementCount = 0;
-            foreach (var node in body.DescendantNodes())
+            var firstLine = body.OpenBraceToken.GetLocation().GetLineSpan().StartLinePosition.Line;
+            var lastLine = body.CloseBraceToken.GetLocation().GetLineSpan().StartLinePosition.Line;
+            var sourceLines = body.SyntaxTree.GetText().Lines;
+            var lineCount = 0;
+            for (var line = firstLine + 1; line < lastLine; line++)
             {
-                if (node is StatementSyntax and not BlockSyntax && ++statementCount > maximum)
+                var lineText = sourceLines[line].ToString().Trim();
+                if (lineText is "{" or "}")
+                    continue;
+
+                if (++lineCount > maximum)
                     return false;
             }
 
             return true;
+        }
+
+        private static bool HasAtMostExpressionBodyLines(ArrowExpressionClauseSyntax body, int maximum)
+        {
+            var firstLine = body.ArrowToken.GetLocation().GetLineSpan().StartLinePosition.Line;
+            var lastLine = body.Expression.GetLocation().GetLineSpan().EndLinePosition.Line;
+            return lastLine - firstLine <= maximum - 1;
         }
 
         private static AttributeData? GetMethodImplAttributeWithAggressiveInlining(IMethodSymbol method)

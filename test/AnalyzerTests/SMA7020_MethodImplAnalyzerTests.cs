@@ -23,7 +23,11 @@ public class TestClass
     [{|#0:MethodImpl(MethodImplOptions.AggressiveInlining)|}]
     public void MyMethod()
     {
+        Some();
+        Some();
     }
+
+    private void Some() { }
 }
 ";
             var expected = VerifyCS.Diagnostic(MethodImplAnalyzer.RuleId_AggressiveInliningOnPublicMember)
@@ -44,10 +48,19 @@ public class TestClass
     public int ExpressionMethod() => 42;
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public int MultilineExpressionMethod() =>
+        42;
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public int SingleStatementMethod()
     {
         return 42;
     }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public void InlineBlockMethod() { Some(); }
+
+    private void Some() { }
 }
 ";
             await VerifyCS.VerifyAnalyzerAsync(test);
@@ -147,6 +160,27 @@ public class TestClass
         }
 
         [TestMethod]
+        public async Task SMA7020_Violation_VoidExpressionBodyWithLineBreak()
+        {
+            var test = @"
+using System.Runtime.CompilerServices;
+
+public class TestClass
+{
+    [{|#0:MethodImpl(MethodImplOptions.AggressiveInlining)|}]
+    public void MyMethod() =>
+        Some();
+
+    private void Some() { }
+}
+";
+            var expected = VerifyCS.Diagnostic(MethodImplAnalyzer.RuleId_AggressiveInliningOnPublicMember)
+                .WithLocation(markupKey: 0)
+                .WithArguments("MyMethod");
+            await VerifyCS.VerifyAnalyzerAsync(test, expected);
+        }
+
+        [TestMethod]
         public async Task SMA7020_Compliant_Method_WithNestedIfReturnStatement()
         {
             var test = @"
@@ -208,7 +242,11 @@ public class TestClass
     [{|#0:MethodImpl(MethodImplOptions.AggressiveInlining)|}]
     public TestClass()
     {
+        Some();
+        Some();
     }
+
+    private void Some() { }
 }
 ";
             var expected = VerifyCS.Diagnostic(MethodImplAnalyzer.RuleId_AggressiveInliningOnPublicMember)
@@ -333,8 +371,14 @@ public class TestClass
             return result;
         }
         [{|#1:MethodImpl(MethodImplOptions.AggressiveInlining)|}]
-        set { }
+        set
+        {
+            Some();
+            Some();
+        }
     }
+
+    private void Some() { }
 }
 ";
             var expectedGet = VerifyCS.Diagnostic(MethodImplAnalyzer.RuleId_AggressiveInliningOnPublicMember)
@@ -457,7 +501,11 @@ public class TestClass
     [{|#0:MethodImpl(MethodImplOptions.AggressiveInlining)|}]
     protected void MyMethod()
     {
+        Some();
+        Some();
     }
+
+    private void Some() { }
 }
 ";
             var expected = VerifyCS.Diagnostic(MethodImplAnalyzer.RuleId_AggressiveInliningOnPublicMember)
@@ -477,7 +525,11 @@ public class TestClass
     [{|#0:MethodImpl(MethodImplOptions.AggressiveInlining)|}]
     protected internal void MyMethod()
     {
+        Some();
+        Some();
     }
+
+    private void Some() { }
 }
 ";
             var expected = VerifyCS.Diagnostic(MethodImplAnalyzer.RuleId_AggressiveInliningOnPublicMember)
@@ -497,7 +549,11 @@ public class TestClass
     [{|#0:MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.NoOptimization)|}]
     public void MyMethod()
     {
+        Some();
+        Some();
     }
+
+    private void Some() { }
 }
 ";
             var expected = VerifyCS.Diagnostic(MethodImplAnalyzer.RuleId_AggressiveInliningOnPublicMember)
