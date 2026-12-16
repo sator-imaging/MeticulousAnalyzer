@@ -97,6 +97,32 @@ public class TestClass
         }
 
         [TestMethod]
+        public async Task SMA7020_Violation_Method_WithNestedIfStatement()
+        {
+            var test = @"
+using System.Runtime.CompilerServices;
+
+public class TestClass
+{
+    [{|#0:MethodImpl(MethodImplOptions.AggressiveInlining)|}]
+    public void MyMethod(bool condition)
+    {
+        if (condition)
+        {
+            Some();
+        }
+    }
+
+    private void Some() { }
+}
+";
+            var expected = VerifyCS.Diagnostic(MethodImplAnalyzer.RuleId_AggressiveInliningOnPublicMember)
+                .WithLocation(markupKey: 0)
+                .WithArguments("MyMethod");
+            await VerifyCS.VerifyAnalyzerAsync(test, expected);
+        }
+
+        [TestMethod]
         public async Task SMA7020_Violation_Method_WithMoreThanTwoNestedStatements()
         {
             var test = @"
