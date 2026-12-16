@@ -80,25 +80,9 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
         private static bool HasAtMostStatements(SyntaxNode body, int maximum)
         {
             var statementCount = 0;
-            return CountStatements(body, body, maximum, ref statementCount);
-        }
-
-        private static bool CountStatements(SyntaxNode node, SyntaxNode body, int maximum, ref int statementCount)
-        {
-            if (node != body && node is StatementSyntax and not BlockSyntax)
+            foreach (var node in body.DescendantNodes())
             {
-                statementCount++;
-                if (statementCount > maximum)
-                    return false;
-            }
-
-            // Nested callable bodies are not part of this method's statement count.
-            if (node is AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax)
-                return true;
-
-            foreach (var child in node.ChildNodes())
-            {
-                if (!CountStatements(child, body, maximum, ref statementCount))
+                if (node is StatementSyntax && ++statementCount > maximum)
                     return false;
             }
 
