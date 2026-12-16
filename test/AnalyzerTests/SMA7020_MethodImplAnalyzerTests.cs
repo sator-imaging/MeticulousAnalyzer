@@ -147,6 +147,31 @@ public class TestClass
         }
 
         [TestMethod]
+        public async Task SMA7020_Compliant_Method_WithNestedIfReturnStatement()
+        {
+            var test = @"
+using System.Runtime.CompilerServices;
+
+public class TestClass
+{
+    private const bool condition = true;
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public int MyMethod()
+    {
+        if (condition)
+        {
+            return Some();
+        }
+    }
+
+    private int Some() => 42;
+}
+";
+            await VerifyCS.VerifyAnalyzerAsync(test);
+        }
+
+        [TestMethod]
         public async Task SMA7020_Violation_Method_WithMoreThanTwoNestedStatements()
         {
             var test = @"
