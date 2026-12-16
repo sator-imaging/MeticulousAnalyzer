@@ -48,7 +48,19 @@ public class TestClass
     {
         return 42;
     }
+}
+";
+            await VerifyCS.VerifyAnalyzerAsync(test);
+        }
 
+        [TestMethod]
+        public async Task SMA7020_Compliant_Method_WithTwoStatementsAndReturnValue()
+        {
+            var test = @"
+using System.Runtime.CompilerServices;
+
+public class TestClass
+{
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public int TwoStatementMethod()
     {
