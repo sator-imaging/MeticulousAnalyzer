@@ -57,18 +57,15 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
             context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
             context.EnableConcurrentExecution();
 
-            context.RegisterCompilationStartAction(compilationContext =>
-            {
-                if (Core.IsTestProject(compilationContext.Compilation))
-                    return;
-
-                compilationContext.RegisterOperationAction(AnalyzeAnonymousFunction, OperationKind.AnonymousFunction);
-                compilationContext.RegisterOperationAction(AnalyzeImplicitConversion, OperationKind.Conversion, OperationKind.DelegateCreation);
-            });
+            context.RegisterOperationAction(AnalyzeAnonymousFunction, OperationKind.AnonymousFunction);
+            context.RegisterOperationAction(AnalyzeImplicitConversion, OperationKind.Conversion, OperationKind.DelegateCreation);
         }
 
         private static void AnalyzeAnonymousFunction(OperationAnalysisContext context)
         {
+            if (Core.IsTestProject(context.Compilation))
+                return;
+
             if (context.Operation is not IAnonymousFunctionOperation anonFunc ||
                 anonFunc.Syntax is not LambdaExpressionSyntax lambda ||
                 lambda.Modifiers.Any(SyntaxKind.StaticKeyword))
@@ -119,6 +116,9 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
 
         private static void AnalyzeImplicitConversion(OperationAnalysisContext context)
         {
+            if (Core.IsTestProject(context.Compilation))
+                return;
+
             var op = context.Operation;
             bool isImplicit = (op as IConversionOperation)?.IsImplicit ?? (op as IDelegateCreationOperation)?.IsImplicit ?? false;
             if (!isImplicit)

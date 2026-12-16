@@ -160,28 +160,22 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
 
             //https://github.com/dotnet/roslyn/blob/main/docs/analyzers/Analyzer%20Actions%20Semantics.md
 
-            context.RegisterCompilationStartAction(compilationContext =>
-            {
-                if (Core.IsTestProject(compilationContext.Compilation))
-                    return;
+            context.RegisterOperationAction(AnalyzeInvocation, OperationKind.Invocation);
+            context.RegisterOperationAction(AnalyzeCast, OperationKind.Conversion);
+            context.RegisterOperationAction(AnalyzeInterpolatedString, OperationKind.Interpolation);
 
-                compilationContext.RegisterOperationAction(AnalyzeInvocation, OperationKind.Invocation);
-                compilationContext.RegisterOperationAction(AnalyzeCast, OperationKind.Conversion);
-                compilationContext.RegisterOperationAction(AnalyzeInterpolatedString, OperationKind.Interpolation);
-
-                compilationContext.RegisterOperationAction(AnalyzeObjectCreation, ImmutableArray.Create(
-                    OperationKind.ObjectCreation,
-                    OperationKind.AnonymousObjectCreation,
-                    OperationKind.DefaultValue,
-                    OperationKind.TypeParameterObjectCreation
-                    ));
+            context.RegisterOperationAction(AnalyzeObjectCreation, ImmutableArray.Create(
+                OperationKind.ObjectCreation,
+                OperationKind.AnonymousObjectCreation,
+                OperationKind.DefaultValue,
+                OperationKind.TypeParameterObjectCreation
+                ));
 
 #if STMG_ENABLE_KOTLIN_ENUM
-                compilationContext.RegisterSyntaxNodeAction(AnalyzeEnumLikePattern, SyntaxKind.ClassDeclaration);
+            context.RegisterSyntaxNodeAction(AnalyzeEnumLikePattern, SyntaxKind.ClassDeclaration);
 #endif
 
-                compilationContext.RegisterSymbolAction(AnalyzeEnumDeclaration, SymbolKind.NamedType);
-            });
+            context.RegisterSymbolAction(AnalyzeEnumDeclaration, SymbolKind.NamedType);
         }
 
 
@@ -189,6 +183,9 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
 
         private static void AnalyzeInvocation(OperationAnalysisContext context)
         {
+            if (Core.IsTestProject(context.Compilation))
+                return;
+
             if (context.Operation is not IInvocationOperation op)
             {
                 return;
@@ -224,6 +221,9 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
 
         private static void AnalyzeObjectCreation(OperationAnalysisContext context)
         {
+            if (Core.IsTestProject(context.Compilation))
+                return;
+
             var op = context.Operation;
 
             var (enumType, _) = GetEnumInfo(op.Type);
@@ -256,6 +256,9 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
 
         private static void AnalyzeInterpolatedString(OperationAnalysisContext context)
         {
+            if (Core.IsTestProject(context.Compilation))
+                return;
+
             // NOTE: no conversion operation is reported by roslyn but cast happens internally
             //       --> $"value: {enumValue}"
 
@@ -286,6 +289,9 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
 
         private static void AnalyzeCast(OperationAnalysisContext context)
         {
+            if (Core.IsTestProject(context.Compilation))
+                return;
+
             if (context.Operation is not IConversionOperation op)
             {
                 return;
@@ -401,6 +407,9 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
 
         private static void AnalyzeEnumLikePattern(SyntaxNodeAnalysisContext context)
         {
+            if (Core.IsTestProject(context.Compilation))
+                return;
+
             if (context.Node is not ClassDeclarationSyntax clsDeclStx)
             {
                 return;
@@ -720,6 +729,9 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
 
         private static void AnalyzeEnumDeclaration(SymbolAnalysisContext context)
         {
+            if (Core.IsTestProject(context.Compilation))
+                return;
+
             if (context.Symbol is not INamedTypeSymbol { TypeKind: TypeKind.Enum } namedSymbol)
             {
                 return;

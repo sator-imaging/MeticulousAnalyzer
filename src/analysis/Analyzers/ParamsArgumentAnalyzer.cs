@@ -32,18 +32,15 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
             context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
             context.EnableConcurrentExecution();
 
-            context.RegisterCompilationStartAction(compilationContext =>
-            {
-                if (Core.IsTestProject(compilationContext.Compilation))
-                    return;
-
-                compilationContext.RegisterOperationAction(AnalyzeInvocationForParams, OperationKind.Invocation);
-                compilationContext.RegisterOperationAction(AnalyzeObjectCreationForParams, OperationKind.ObjectCreation);
-            });
+            context.RegisterOperationAction(AnalyzeInvocationForParams, OperationKind.Invocation);
+            context.RegisterOperationAction(AnalyzeObjectCreationForParams, OperationKind.ObjectCreation);
         }
 
         private static void AnalyzeInvocationForParams(OperationAnalysisContext context)
         {
+            if (Core.IsTestProject(context.Compilation))
+                return;
+
             if (context.Operation is not IInvocationOperation invocation)
                 return;
 
@@ -60,6 +57,9 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
 
         private static void AnalyzeObjectCreationForParams(OperationAnalysisContext context)
         {
+            if (Core.IsTestProject(context.Compilation))
+                return;
+
             if (context.Operation is not IObjectCreationOperation creation)
                 return;
 

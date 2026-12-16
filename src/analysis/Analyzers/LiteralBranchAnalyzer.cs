@@ -67,20 +67,17 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
             context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
             context.EnableConcurrentExecution();
 
-            context.RegisterCompilationStartAction(compilationContext =>
-            {
-                if (Core.IsTestProject(compilationContext.Compilation))
-                    return;
-
-                compilationContext.RegisterOperationAction(AnalyzeBinary, OperationKind.Binary);
-                compilationContext.RegisterOperationAction(AnalyzeConstantPattern, OperationKind.ConstantPattern);
-                compilationContext.RegisterOperationAction(AnalyzeRelationalPattern, OperationKind.RelationalPattern);
-                compilationContext.RegisterOperationAction(AnalyzeSwitchCase, OperationKind.SwitchCase);
-            });
+            context.RegisterOperationAction(AnalyzeBinary, OperationKind.Binary);
+            context.RegisterOperationAction(AnalyzeConstantPattern, OperationKind.ConstantPattern);
+            context.RegisterOperationAction(AnalyzeRelationalPattern, OperationKind.RelationalPattern);
+            context.RegisterOperationAction(AnalyzeSwitchCase, OperationKind.SwitchCase);
         }
 
         private static void AnalyzeBinary(OperationAnalysisContext context)
         {
+            if (Core.IsTestProject(context.Compilation))
+                return;
+
             if (context.Operation is not IBinaryOperation binary)
                 return;
 
@@ -101,6 +98,9 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
 
         private static void AnalyzeConstantPattern(OperationAnalysisContext context)
         {
+            if (Core.IsTestProject(context.Compilation))
+                return;
+
             if (context.Operation is not IConstantPatternOperation pattern)
                 return;
 
@@ -110,6 +110,9 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
 
         private static void AnalyzeRelationalPattern(OperationAnalysisContext context)
         {
+            if (Core.IsTestProject(context.Compilation))
+                return;
+
             if (context.Operation is not IRelationalPatternOperation pattern)
                 return;
 
@@ -119,6 +122,9 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
 
         private static void AnalyzeSwitchCase(OperationAnalysisContext context)
         {
+            if (Core.IsTestProject(context.Compilation))
+                return;
+
             if (context.Operation is not ISwitchCaseOperation switchCase)
                 return;
 

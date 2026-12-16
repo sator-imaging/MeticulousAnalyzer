@@ -43,21 +43,18 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
             context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
             context.EnableConcurrentExecution();
 
-            context.RegisterCompilationStartAction(compilationContext =>
-            {
-                if (Core.IsTestProject(compilationContext.Compilation))
-                    return;
-
-                compilationContext.RegisterOperationAction(AnalyzeInvocation, OperationKind.Invocation);
-                compilationContext.RegisterOperationAction(AnalyzePropertyReference, OperationKind.PropertyReference);
-                compilationContext.RegisterOperationAction(AnalyzeFieldReference, OperationKind.FieldReference);
-                compilationContext.RegisterOperationAction(AnalyzeMethodReference, OperationKind.MethodReference);
-                compilationContext.RegisterOperationAction(AnalyzeVariableDeclarator, OperationKind.VariableDeclarator);
-            });
+            context.RegisterOperationAction(AnalyzeInvocation, OperationKind.Invocation);
+            context.RegisterOperationAction(AnalyzePropertyReference, OperationKind.PropertyReference);
+            context.RegisterOperationAction(AnalyzeFieldReference, OperationKind.FieldReference);
+            context.RegisterOperationAction(AnalyzeMethodReference, OperationKind.MethodReference);
+            context.RegisterOperationAction(AnalyzeVariableDeclarator, OperationKind.VariableDeclarator);
         }
 
         private static void AnalyzeInvocation(OperationAnalysisContext context)
         {
+            if (Core.IsTestProject(context.Compilation))
+                return;
+
             if (context.Operation is not IInvocationOperation invocation)
             {
                 return;
@@ -76,6 +73,9 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
 
         private static void AnalyzePropertyReference(OperationAnalysisContext context)
         {
+            if (Core.IsTestProject(context.Compilation))
+                return;
+
             if (context.Operation is not IPropertyReferenceOperation propertyReference)
             {
                 return;
@@ -89,6 +89,9 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
 
         private static void AnalyzeFieldReference(OperationAnalysisContext context)
         {
+            if (Core.IsTestProject(context.Compilation))
+                return;
+
             if (context.Operation is not IFieldReferenceOperation fieldReference)
             {
                 return;
@@ -102,6 +105,9 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
 
         private static void AnalyzeMethodReference(OperationAnalysisContext context)
         {
+            if (Core.IsTestProject(context.Compilation))
+                return;
+
             if (context.Operation is not IMethodReferenceOperation methodReference)
             {
                 return;
@@ -120,6 +126,9 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
 
         private static void AnalyzeVariableDeclarator(OperationAnalysisContext context)
         {
+            if (Core.IsTestProject(context.Compilation))
+                return;
+
             if (context.Operation is not IVariableDeclaratorOperation declarator)
             {
                 return;
