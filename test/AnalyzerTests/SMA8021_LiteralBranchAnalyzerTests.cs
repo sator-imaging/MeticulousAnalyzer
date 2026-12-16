@@ -747,6 +747,28 @@ namespace Test
         }
 
         [TestMethod]
+        public async Task SMA8021_Compliant_MemberAccess_IdSuffix()
+        {
+            var test = @"
+namespace Test
+{
+    public class C
+    {
+        public int SomeId { get; set; }
+
+        public void M()
+        {
+            if (SomeId == 0)
+            {
+            }
+        }
+    }
+}
+";
+            await VerifyCS.VerifyAnalyzerAsync(test);
+        }
+
+        [TestMethod]
         public async Task SMA8021_Compliant_PatternMatch_AddRemoveSearch()
         {
             var test = @"
