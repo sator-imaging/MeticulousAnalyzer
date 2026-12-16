@@ -164,6 +164,9 @@ public class C
 
         // Allow allocation
         some.ToList();
+
+        // Allow allocation
+        _ = some.ToList();
     }
 }
 ";
