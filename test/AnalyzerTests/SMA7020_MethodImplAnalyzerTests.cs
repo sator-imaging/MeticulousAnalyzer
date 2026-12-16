@@ -123,6 +123,30 @@ public class TestClass
         }
 
         [TestMethod]
+        public async Task SMA7020_Compliant_Method_WithNestedIfStatementAndNonVoidReturnType()
+        {
+            var test = @"
+using System.Runtime.CompilerServices;
+using System.Threading.Tasks;
+
+public class TestClass
+{
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public async Task MyMethod(bool condition)
+    {
+        if (condition)
+        {
+            Some();
+        }
+    }
+
+    private void Some() { }
+}
+";
+            await VerifyCS.VerifyAnalyzerAsync(test);
+        }
+
+        [TestMethod]
         public async Task SMA7020_Violation_Method_WithMoreThanTwoNestedStatements()
         {
             var test = @"
