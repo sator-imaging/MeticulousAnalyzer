@@ -109,7 +109,7 @@ public class TestClass
     {
         if (condition)
         {
-            Some();
+            Some(); // void method budget is 1
         }
     }
 
@@ -136,7 +136,7 @@ public class TestClass
     {
         if (condition)
         {
-            Some();
+            Some(); // non-void method budget is 2
         }
     }
 
@@ -161,7 +161,7 @@ public class TestClass
     {
         if (condition)
         {
-            return Some();
+            return Some(); // non-void method budget is 2
         }
     }
 
@@ -255,7 +255,7 @@ public class TestClass
         get
         {
             var result = _val;
-            _ = result; // Why: Keep the accessor above the aggressive-inlining statement limit.
+            _ = result; // Keep the accessor above the aggressive-inlining statement limit.
             return result;
         }
         [{|#1:MethodImpl(MethodImplOptions.AggressiveInlining)|}]
@@ -329,7 +329,7 @@ public class TestClass
         get
         {
             var result = index;
-            _ = result; // Why: Keep the accessor above the aggressive-inlining statement limit.
+            _ = result; // Keep the accessor above the aggressive-inlining statement limit.
             return result;
         }
         [{|#1:MethodImpl(MethodImplOptions.AggressiveInlining)|}]
@@ -609,7 +609,7 @@ public class TestClass
         protected get
         {
             var result = 42;
-            _ = result; // Why: Keep the accessor above the aggressive-inlining statement limit.
+            _ = result; // Keep the accessor above the aggressive-inlining statement limit.
             return result;
         }
         set { }
