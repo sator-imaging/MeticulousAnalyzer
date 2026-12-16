@@ -80,14 +80,9 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
         {
             var firstLine = body.OpenBraceToken.GetLocation().GetLineSpan().StartLinePosition.Line;
             var lastLine = body.CloseBraceToken.GetLocation().GetLineSpan().StartLinePosition.Line;
-            var sourceLines = body.SyntaxTree.GetText().Lines;
             var lineCount = 0;
             for (var line = firstLine + 1; line < lastLine; line++)
             {
-                var lineText = sourceLines[line].ToString().Trim();
-                if (lineText is "{" or "}")
-                    continue;
-
                 if (++lineCount > maximum)
                     return false;
             }

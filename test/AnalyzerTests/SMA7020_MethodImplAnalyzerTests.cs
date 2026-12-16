@@ -136,7 +136,7 @@ public class TestClass
         }
 
         [TestMethod]
-        public async Task SMA7020_Compliant_Method_WithNestedIfStatementAndNonVoidReturnType()
+        public async Task SMA7020_Violation_Method_WithNestedIfStatementAndNonVoidReturnType()
         {
             var test = @"
 using System.Runtime.CompilerServices;
@@ -144,7 +144,7 @@ using System.Threading.Tasks;
 
 public class TestClass
 {
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    [{|#0:MethodImpl(MethodImplOptions.AggressiveInlining)|}]
     public async Task MyMethod(bool condition)
     {
         if (condition)
@@ -156,7 +156,10 @@ public class TestClass
     private void Some() { }
 }
 ";
-            await VerifyCS.VerifyAnalyzerAsync(test);
+            var expected = VerifyCS.Diagnostic(MethodImplAnalyzer.RuleId_AggressiveInliningOnPublicMember)
+                .WithLocation(markupKey: 0)
+                .WithArguments("MyMethod");
+            await VerifyCS.VerifyAnalyzerAsync(test, expected);
         }
 
         [TestMethod]
@@ -181,7 +184,7 @@ public class TestClass
         }
 
         [TestMethod]
-        public async Task SMA7020_Compliant_Method_WithNestedIfReturnStatement()
+        public async Task SMA7020_Violation_Method_WithNestedIfReturnStatement()
         {
             var test = @"
 using System.Runtime.CompilerServices;
@@ -190,7 +193,7 @@ public class TestClass
 {
     private const bool condition = true;
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    [{|#0:MethodImpl(MethodImplOptions.AggressiveInlining)|}]
     public int MyMethod()
     {
         if (condition)
@@ -202,7 +205,10 @@ public class TestClass
     private int Some() => 42;
 }
 ";
-            await VerifyCS.VerifyAnalyzerAsync(test);
+            var expected = VerifyCS.Diagnostic(MethodImplAnalyzer.RuleId_AggressiveInliningOnPublicMember)
+                .WithLocation(markupKey: 0)
+                .WithArguments("MyMethod");
+            await VerifyCS.VerifyAnalyzerAsync(test, expected);
         }
 
         [TestMethod]
