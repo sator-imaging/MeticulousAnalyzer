@@ -103,9 +103,6 @@ public class C
     {
         // Allow allocation
         ToList();
-
-        // Allow allocation
-        _ = ToList();
     }
 }
 ";
@@ -123,6 +120,7 @@ public class C
     public void M()
     {
         List();
+        _ = List();
     }
 }
 ";
@@ -162,9 +160,6 @@ public class C
 
         // Allow allocation
         some.ToList();
-
-        // Allow allocation
-        _ = some.ToList();
     }
 }
 ";
