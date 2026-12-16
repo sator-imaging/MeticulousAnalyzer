@@ -60,8 +60,8 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                 var syntax = syntaxRef.GetSyntax();
                 if (syntax switch
                 {
-                    BaseMethodDeclarationSyntax declaration => declaration.ExpressionBody != null || declaration.Body?.Statements.Count == 1,
-                    AccessorDeclarationSyntax accessor => accessor.ExpressionBody != null || accessor.Body?.Statements.Count == 1,
+                    BaseMethodDeclarationSyntax declaration => declaration.ExpressionBody != null || (method.ReturnsVoid ? declaration.Body?.Statements.Count == 1 : declaration.Body?.Statements.Count <= 2),
+                    AccessorDeclarationSyntax accessor => accessor.ExpressionBody != null || (method.ReturnsVoid ? accessor.Body?.Statements.Count == 1 : accessor.Body?.Statements.Count <= 2),
                     _ => false
                 })
                 {
