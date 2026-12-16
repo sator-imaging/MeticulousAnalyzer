@@ -97,12 +97,15 @@ public class C
             var source = @"
 public class C
 {
-    public static void ToList() { }
+    public static object[] ToList() => new object[0];
 
     public void M()
     {
         // Allow allocation
         ToList();
+
+        // Allow allocation
+        _ = ToList();
     }
 }
 ";
@@ -115,7 +118,7 @@ public class C
             var source = @"
 public class C
 {
-    public static object[] List() { }
+    public static object[] List() => new object[0];
 
     public void M()
     {
@@ -133,12 +136,13 @@ public class C
             var source = @"
 public class C
 {
-    public void List() { }
+    public object[] List() => new object[0];
 
     public void M()
     {
         var some = new C();
         some.List();
+        _ = some.List();
     }
 }
 ";
@@ -151,7 +155,7 @@ public class C
             var source = @"
 public class C
 {
-    public object[] ToList() { }
+    public object[] ToList() => new object[0];
 
     public void M()
     {
@@ -160,6 +164,9 @@ public class C
 
         // Allow allocation
         some.ToList();
+
+        // Allow allocation
+        _ = some.ToList();
     }
 }
 ";
