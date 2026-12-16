@@ -60,8 +60,12 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                 var syntax = syntaxRef.GetSyntax();
                 if (syntax switch
                 {
-                    BaseMethodDeclarationSyntax declaration => declaration.ExpressionBody != null || (method.ReturnsVoid ? declaration.Body?.Statements.Count == 1 : declaration.Body?.Statements.Count <= 2),
-                    AccessorDeclarationSyntax accessor => accessor.ExpressionBody != null || (method.ReturnsVoid ? accessor.Body?.Statements.Count == 1 : accessor.Body?.Statements.Count <= 2),
+                    BaseMethodDeclarationSyntax declaration => declaration.ExpressionBody != null || (declaration.Body != null
+                        && declaration.Body.Statements.Count > 0
+                        && HasAtMostStatements(declaration.Body, method.ReturnsVoid ? 1 : 2)),
+                    AccessorDeclarationSyntax accessor => accessor.ExpressionBody != null || (accessor.Body != null
+                        && accessor.Body.Statements.Count > 0
+                        && HasAtMostStatements(accessor.Body, method.ReturnsVoid ? 1 : 2)),
                     _ => false
                 })
                 {
@@ -71,6 +75,34 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
             }
 
             return false;
+        }
+
+        private static bool HasAtMostStatements(SyntaxNode body, int maximum)
+        {
+            var statementCount = 0;
+            return CountStatements(body, body, maximum, ref statementCount);
+        }
+
+        private static bool CountStatements(SyntaxNode node, SyntaxNode body, int maximum, ref int statementCount)
+        {
+            if (node != body && node is StatementSyntax and not BlockSyntax)
+            {
+                statementCount++;
+                if (statementCount > maximum)
+                    return false;
+            }
+
+            // Nested callable bodies are not part of this method's statement count.
+            if (node is AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax)
+                return true;
+
+            foreach (var child in node.ChildNodes())
+            {
+                if (!CountStatements(child, body, maximum, ref statementCount))
+                    return false;
+            }
+
+            return true;
         }
 
         private static AttributeData? GetMethodImplAttributeWithAggressiveInlining(IMethodSymbol method)

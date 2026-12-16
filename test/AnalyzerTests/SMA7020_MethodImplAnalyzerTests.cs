@@ -85,6 +85,32 @@ public class TestClass
         }
 
         [TestMethod]
+        public async Task SMA7020_Violation_Method_WithMoreThanTwoNestedStatements()
+        {
+            var test = @"
+using System.Runtime.CompilerServices;
+
+public class TestClass
+{
+    [{|#0:MethodImpl(MethodImplOptions.AggressiveInlining)|}]
+    public int MyMethod(bool condition)
+    {
+        if (condition)
+        {
+            return 42;
+        }
+
+        return 0;
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(MethodImplAnalyzer.RuleId_AggressiveInliningOnPublicMember)
+                .WithLocation(markupKey: 0)
+                .WithArguments("MyMethod");
+            await VerifyCS.VerifyAnalyzerAsync(test, expected);
+        }
+
+        [TestMethod]
         public async Task SMA7020_Violation_Constructor_WithAggressiveInlining()
         {
             var test = @"
@@ -138,13 +164,14 @@ public class TestClass
     private int _val;
     public int MyProp
     {
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [{|#0:MethodImpl(MethodImplOptions.AggressiveInlining)|}]
         get
         {
             var result = _val;
+            _ = result;
             return result;
         }
-        [{|#0:MethodImpl(MethodImplOptions.AggressiveInlining)|}]
+        [{|#1:MethodImpl(MethodImplOptions.AggressiveInlining)|}]
         set
         {
             var newValue = value;
@@ -153,10 +180,13 @@ public class TestClass
     }
 }
 ";
-            var expectedSet = VerifyCS.Diagnostic(MethodImplAnalyzer.RuleId_AggressiveInliningOnPublicMember)
+            var expectedGet = VerifyCS.Diagnostic(MethodImplAnalyzer.RuleId_AggressiveInliningOnPublicMember)
                 .WithLocation(markupKey: 0)
+                .WithArguments("MyProp.get");
+            var expectedSet = VerifyCS.Diagnostic(MethodImplAnalyzer.RuleId_AggressiveInliningOnPublicMember)
+                .WithLocation(markupKey: 1)
                 .WithArguments("MyProp.set");
-            await VerifyCS.VerifyAnalyzerAsync(test, expectedSet);
+            await VerifyCS.VerifyAnalyzerAsync(test, expectedGet, expectedSet);
         }
 
         [TestMethod]
@@ -183,6 +213,16 @@ public class TestClass
             return _value;
         }
     }
+
+    public int TwoStatementProperty
+    {
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        get
+        {
+            var result = _value;
+            return result;
+        }
+    }
 }
 ";
             await VerifyCS.VerifyAnalyzerAsync(test);
@@ -198,21 +238,25 @@ public class TestClass
 {
     public int this[int index]
     {
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [{|#0:MethodImpl(MethodImplOptions.AggressiveInlining)|}]
         get
         {
             var result = index;
+            _ = result;
             return result;
         }
-        [{|#0:MethodImpl(MethodImplOptions.AggressiveInlining)|}]
+        [{|#1:MethodImpl(MethodImplOptions.AggressiveInlining)|}]
         set { }
     }
 }
 ";
-            var expectedSet = VerifyCS.Diagnostic(MethodImplAnalyzer.RuleId_AggressiveInliningOnPublicMember)
+            var expectedGet = VerifyCS.Diagnostic(MethodImplAnalyzer.RuleId_AggressiveInliningOnPublicMember)
                 .WithLocation(markupKey: 0)
+                .WithArguments("this.get");
+            var expectedSet = VerifyCS.Diagnostic(MethodImplAnalyzer.RuleId_AggressiveInliningOnPublicMember)
+                .WithLocation(markupKey: 1)
                 .WithArguments("this.set");
-            await VerifyCS.VerifyAnalyzerAsync(test, expectedSet);
+            await VerifyCS.VerifyAnalyzerAsync(test, expectedGet, expectedSet);
         }
 
         [TestMethod]
@@ -478,7 +522,7 @@ public class TestClass
         protected get
         {
             var result = 42;
-            result++;
+            _ = result;
             return result;
         }
         set { }
