@@ -121,6 +121,7 @@ Resource suffix: `_Title` `_MessageFormat` `__MD_TITLE__`
 | SMA7040 | Avoid Anonymous Object Creation                                  | Prefer tuple instead of anonymous object
 | | | |
 | SMA7050 | Avoid LINQ Operation for Performance                             | Avoid using LINQ operations in performance-critical scenarios. Can suppress with comment `// Allow linq operation [Reason]`. Alternatively, use FQN such as `System.Linq.Enumerable.Where(...)` to explicitly limit the scope in which inefficient operations are permitted.
+| SMA7051 | Avoid Collection Allocation                                      | Calling `ToArray`, `ToDictionary`, `ToHashSet`, or `ToList` allocates a new collection. Can suppress with comment `// Allow allocation`.
 
 ## Reliability and Maintainability Analysis
 
