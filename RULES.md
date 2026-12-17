@@ -122,6 +122,7 @@ Resource suffix: `_Title` `_MessageFormat` `__MD_TITLE__`
 | | | |
 | SMA7050 | Avoid LINQ Operation for Performance                             | Avoid using LINQ operations in performance-critical scenarios. Can suppress with comment `// Allow linq operation [Reason]`. Alternatively, use FQN such as `System.Linq.Enumerable.Where(...)` to explicitly limit the scope in which inefficient operations are permitted.
 | SMA7051 | Avoid Collection Allocation                                      | Calling `ToArray`, `ToDictionary`, `ToHashSet`, or `ToList` allocates a new collection. Can suppress with comment `// Allow allocation`.
+| SMA7052 | Avoid Exposing Mutable Collection                                 | Public members should not expose mutable collections through return types. Can suppress with comment `// Allow exposing mutable collection`.
 
 ## Reliability and Maintainability Analysis
 
