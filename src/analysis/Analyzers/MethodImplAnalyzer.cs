@@ -61,11 +61,11 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                 if (syntax switch
                 {
                     BaseMethodDeclarationSyntax declaration => declaration.ExpressionBody != null
-                        ? HasAtMostExpressionBodyLines(declaration.ExpressionBody, method.ReturnsVoid ? 1 : 2)
-                        : declaration.Body != null && HasAtMostBlockBodyLines(declaration.Body, method.ReturnsVoid ? 1 : 2),
+                        ? HasAtMostExpressionBodyLines(declaration.ExpressionBody, method)
+                        : declaration.Body != null && HasAtMostBlockBodyLines(declaration.Body, method),
                     AccessorDeclarationSyntax accessor => accessor.ExpressionBody != null
-                        ? HasAtMostExpressionBodyLines(accessor.ExpressionBody, method.ReturnsVoid ? 1 : 2)
-                        : accessor.Body != null && HasAtMostBlockBodyLines(accessor.Body, method.ReturnsVoid ? 1 : 2),
+                        ? HasAtMostExpressionBodyLines(accessor.ExpressionBody, method)
+                        : accessor.Body != null && HasAtMostBlockBodyLines(accessor.Body, method),
                     _ => false
                 })
                 {
@@ -76,17 +76,19 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
             return false;
         }
 
-        private static bool HasAtMostBlockBodyLines(BlockSyntax body, int maximum)
+        private static bool HasAtMostBlockBodyLines(BlockSyntax body, IMethodSymbol method)
         {
             var firstLine = body.OpenBraceToken.GetLocation().GetLineSpan().StartLinePosition.Line;
             var lastLine = body.CloseBraceToken.GetLocation().GetLineSpan().StartLinePosition.Line;
+            var maximum = method.ReturnsVoid ? 1 : 2;
             return lastLine - firstLine - 1 <= maximum;
         }
 
-        private static bool HasAtMostExpressionBodyLines(ArrowExpressionClauseSyntax body, int maximum)
+        private static bool HasAtMostExpressionBodyLines(ArrowExpressionClauseSyntax body, IMethodSymbol method)
         {
             var firstLine = body.ArrowToken.GetLocation().GetLineSpan().StartLinePosition.Line;
             var lastLine = body.Expression.GetLocation().GetLineSpan().EndLinePosition.Line;
+            var maximum = method.ReturnsVoid ? 1 : 2;
             return lastLine - firstLine <= maximum - 1;
         }
 
