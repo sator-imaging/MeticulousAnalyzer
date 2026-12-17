@@ -564,7 +564,7 @@ if (status == 200 /* Why: HTTP OK standard status code */) // Allowed: Trailing 
 ```
 
 > [!TIP]
-> Comparisons with zero (`0`) are allowed when used within `for` / `while` / `do-while` loop condition headers, or when the left-hand side expression includes an identifier (or property access, method invocation, local variable, parameter, or property subpattern) starting with `len` or `num`, or containing `Length`, `Count`, `Index`, `Remove`, `Search`, `Add`, `Exchange`, `Decrement`, `Increment`, `Width`, `Height`, `Depth`, `Size`, `Capacity`, `Threshold`, `Code`, `Start`, or `End` (case-insensitive).
+> Comparisons with zero (`0`) are allowed when used within `for` / `while` / `do-while` loop condition headers, or when the left-hand side expression includes an identifier (or property access, method invocation, local variable, parameter, or property subpattern) starting with `len` or `num`, ending with `id`, or containing `Length`, `Count`, `Index`, `Remove`, `Search`, `Add`, `Exchange`, `Decrement`, `Increment`, `Width`, `Height`, `Depth`, `Size`, `Capacity`, `Threshold`, `Code`, `Start`, or `End` (case-insensitive).
 
 ```cs
 int pos = foo.IndexOf('a');
@@ -593,6 +593,7 @@ Do not introduce a new control flow branch in the middle of the main flow. Early
 In an early exit block before the main flow starts, only the following statements are permitted before the exit statement:
 - Local variable declarations (including tuple declarations, `using var...`, and `await using var...`)
 - Assignments to `out` parameters
+- Assignments to discards (e.g., `_ = Some()`), which are ignored by the early-exit block restrictions
 - Up to 1 method call (e.g., logging or side-effect-free call)
 
 Performing state modifications (such as reassignments or field updates) or calling multiple methods before exiting will trigger an error (**SMA8031**).

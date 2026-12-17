@@ -33,6 +33,27 @@ public class TestClass
         }
 
         [TestMethod]
+        public async Task SMA7020_Compliant_Methods_WithSmallBodies()
+        {
+            var test = @"
+using System.Runtime.CompilerServices;
+
+public class TestClass
+{
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public int ExpressionMethod() => 42;
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public int SingleStatementMethod()
+    {
+        return 42;
+    }
+}
+";
+            await VerifyCS.VerifyAnalyzerAsync(test);
+        }
+
+        [TestMethod]
         public async Task SMA7020_Violation_Constructor_WithAggressiveInlining()
         {
             var test = @"
@@ -53,6 +74,29 @@ public class TestClass
         }
 
         [TestMethod]
+        public async Task SMA7020_Compliant_Constructors_WithSmallBodies()
+        {
+            var test = @"
+using System.Runtime.CompilerServices;
+
+public class TestClass
+{
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public TestClass() => Initialize();
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public TestClass(int value)
+    {
+        Initialize();
+    }
+
+    private void Initialize() { }
+}
+";
+            await VerifyCS.VerifyAnalyzerAsync(test);
+        }
+
+        [TestMethod]
         public async Task SMA7020_Violation_PropertyAccessors_WithAggressiveInlining()
         {
             var test = @"
@@ -64,9 +108,17 @@ public class TestClass
     public int MyProp
     {
         [{|#0:MethodImpl(MethodImplOptions.AggressiveInlining)|}]
-        get => _val;
+        get
+        {
+            var result = _val;
+            return result;
+        }
         [{|#1:MethodImpl(MethodImplOptions.AggressiveInlining)|}]
-        set => _val = value;
+        set
+        {
+            var newValue = value;
+            _val = newValue;
+        }
     }
 }
 ";
@@ -80,6 +132,35 @@ public class TestClass
         }
 
         [TestMethod]
+        public async Task SMA7020_Compliant_Properties_WithSmallBodies()
+        {
+            var test = @"
+using System.Runtime.CompilerServices;
+
+public class TestClass
+{
+    private int _value;
+
+    public int ExpressionProperty
+    {
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        get => _value;
+    }
+
+    public int SingleStatementProperty
+    {
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        get
+        {
+            return _value;
+        }
+    }
+}
+";
+            await VerifyCS.VerifyAnalyzerAsync(test);
+        }
+
+        [TestMethod]
         public async Task SMA7020_Violation_IndexerAccessors_WithAggressiveInlining()
         {
             var test = @"
@@ -90,7 +171,11 @@ public class TestClass
     public int this[int index]
     {
         [{|#0:MethodImpl(MethodImplOptions.AggressiveInlining)|}]
-        get => index;
+        get
+        {
+            var result = index;
+            return result;
+        }
         [{|#1:MethodImpl(MethodImplOptions.AggressiveInlining)|}]
         set { }
     }
@@ -106,6 +191,33 @@ public class TestClass
         }
 
         [TestMethod]
+        public async Task SMA7020_Compliant_Indexers_WithSmallBodies()
+        {
+            var test = @"
+using System.Runtime.CompilerServices;
+
+public class TestClass
+{
+    public int this[int index]
+    {
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        get => index;
+    }
+
+    public int this[string index]
+    {
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        get
+        {
+            return index.Length;
+        }
+    }
+}
+";
+            await VerifyCS.VerifyAnalyzerAsync(test);
+        }
+
+        [TestMethod]
         public async Task SMA7020_Violation_EventAccessors_WithAggressiveInlining()
         {
             var test = @"
@@ -118,9 +230,19 @@ public class TestClass
     public event EventHandler MyEvent
     {
         [{|#0:MethodImpl(MethodImplOptions.AggressiveInlining)|}]
-        add => _myEvent += value;
+        add
+        {
+            var handler = _myEvent;
+            handler += value;
+            _myEvent = handler;
+        }
         [{|#1:MethodImpl(MethodImplOptions.AggressiveInlining)|}]
-        remove => _myEvent -= value;
+        remove
+        {
+            var handler = _myEvent;
+            handler -= value;
+            _myEvent = handler;
+        }
     }
 }
 ";
@@ -131,6 +253,41 @@ public class TestClass
                 .WithLocation(markupKey: 1)
                 .WithArguments("MyEvent.remove");
             await VerifyCS.VerifyAnalyzerAsync(test, expectedAdd, expectedRemove);
+        }
+
+        [TestMethod]
+        public async Task SMA7020_Compliant_Events_WithSmallBodies()
+        {
+            var test = @"
+using System;
+using System.Runtime.CompilerServices;
+
+public class TestClass
+{
+    private EventHandler _handler;
+
+    public event EventHandler ExpressionEvent
+    {
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        add => _handler += value;
+        remove => _handler -= value;
+    }
+
+    public event EventHandler SingleStatementEvent
+    {
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        add
+        {
+            _handler += value;
+        }
+        remove
+        {
+            _handler -= value;
+        }
+    }
+}
+";
+            await VerifyCS.VerifyAnalyzerAsync(test);
         }
 
         [TestMethod]
@@ -293,7 +450,11 @@ public class TestClass
     public int MyProp
     {
         [{|#0:MethodImpl(MethodImplOptions.AggressiveInlining)|}]
-        protected get => 42;
+        protected get
+        {
+            var result = 42;
+            return result;
+        }
         set { }
     }
 }

@@ -153,6 +153,8 @@ namespace SatorImaging.MeticulousAnalyzer.Tests
                 Resources.SMA7040_Title,
                 Resources.SMA7050_MessageFormat,
                 Resources.SMA7050_Title,
+                Resources.SMA7051_MessageFormat,
+                Resources.SMA7051_Title,
                 Resources.SMA8000__MD_TITLE__,
                 Resources.SMA8000_MessageFormat,
                 Resources.SMA8000_Title,

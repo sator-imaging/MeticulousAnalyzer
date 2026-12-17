@@ -462,6 +462,21 @@ public class C
                 VerifyCS.Diagnostic(DebugAssertAnalyzer.RuleId_DebugAssertInPublicApi).WithLocation(0));
         }
 
+        [TestMethod]
+        public async Task SMA8003_Violation_AssemblyNameContainsTester()
+        {
+            var test = @"using System.Diagnostics;
+public class C
+{
+    public void M()
+    {
+        {|#0:Debug.Assert(true)|};
+    }
+}";
+            await VerifyCS.VerifyAnalyzerAsync(test, "MyProject.SomeTester",
+                VerifyCS.Diagnostic(DebugAssertAnalyzer.RuleId_DebugAssertInPublicApi).WithLocation(0));
+        }
+
         // Unlikely scenario in practice; added to cover the zero-argument assertion call for test coverage metrics.
         [TestMethod]
         public async Task SMA8003_Violation_NoArguments()

@@ -47,7 +47,30 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
             if (methodImplAttr == null)
                 return;
 
+            if (IsSmallMethod(method))
+                return;
+
             ReportWithFallback(context, method, methodImplAttr);
+        }
+
+        private static bool IsSmallMethod(IMethodSymbol method)
+        {
+            foreach (var syntaxRef in method.DeclaringSyntaxReferences)
+            {
+                var syntax = syntaxRef.GetSyntax();
+                if (syntax switch
+                {
+                    BaseMethodDeclarationSyntax declaration => declaration.ExpressionBody != null || declaration.Body?.Statements.Count == 1,
+                    AccessorDeclarationSyntax accessor => accessor.ExpressionBody != null || accessor.Body?.Statements.Count == 1,
+                    _ => false
+                })
+                {
+                    // Expression bodies and single-statement blocks are small enough to inline.
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private static AttributeData? GetMethodImplAttributeWithAggressiveInlining(IMethodSymbol method)

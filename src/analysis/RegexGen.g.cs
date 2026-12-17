@@ -2,7 +2,7 @@
 //     Source generated files collected:
 //     - RegexGenerator.g.cs
 //     Patterns:
-//     - IsExcemptionNameForZeroComparison: @"^len|^num|Length|Count|Index|Remove|Search|Add|Exchange|Decrement|Increment|Width|Height|Depth|Size|Capacity|Threshold|Code|Start|End|Time|Pos|Translat(?:e|ion)|Rotat(?:e|ion)|Scal(?:e|ing)|Hash|Cursor", RegexOptions.IgnoreCase
+//     - IsExcemptionNameForZeroComparison: @"^len|^num|Length|Count|Index|Remove|Search|Add|Exchange|Decrement|Increment|Width|Height|Depth|Size|Capacity|Threshold|Code|Start|End|Time|Pos|Translat(?:e|ion)|Rotat(?:e|ion)|Scal(?:e|ing)|Hash|Cursor|id$", RegexOptions.IgnoreCase
 // </auto-generated>
 
 namespace SatorImaging.MeticulousAnalyzer.Analysis
@@ -26,7 +26,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis
         /// <remarks>
         /// Pattern explanation:<br/>
         /// <code>
-        /// ○ Match with 27 alternative expressions, atomically.<br/>
+        /// ○ Match with 28 alternative expressions, atomically.<br/>
         ///     ○ Match a sequence of expressions.<br/>
         ///         ○ Match if at the beginning of the string.<br/>
         ///         ○ Match a character in the set [Ll].<br/>
@@ -219,6 +219,10 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis
         ///         ○ Match a character in the set [Ss].<br/>
         ///         ○ Match a character in the set [Oo].<br/>
         ///         ○ Match a character in the set [Rr].<br/>
+        ///     ○ Match a sequence of expressions.<br/>
+        ///         ○ Match a character in the set [Ii].<br/>
+        ///         ○ Match a character in the set [Dd].<br/>
+        ///         ○ Match if at the end of the string or if before an ending newline.<br/>
         /// </code>
         /// </remarks>
         [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Text.RegularExpressions.Generator", "7.0.10.26716")]
@@ -247,7 +251,7 @@ namespace System.Text.RegularExpressions.Generated
         /// <summary>Initializes the instance.</summary>
         private IsExcemptionNameForZeroComparison_0()
         {
-            base.pattern = "^len|^num|Length|Count|Index|Remove|Search|Add|Exchange|Decrement|Increment|Width|Height|Depth|Size|Capacity|Threshold|Code|Start|End|Time|Pos|Translat(?:e|ion)|Rotat(?:e|ion)|Scal(?:e|ing)|Hash|Cursor";
+            base.pattern = "^len|^num|Length|Count|Index|Remove|Search|Add|Exchange|Decrement|Increment|Width|Height|Depth|Size|Capacity|Threshold|Code|Start|End|Time|Pos|Translat(?:e|ion)|Rotat(?:e|ion)|Scal(?:e|ing)|Hash|Cursor|id$";
             base.roptions = RegexOptions.IgnoreCase;
             ValidateMatchTimeout(Utilities.s_defaultTimeout);
             base.internalMatchTimeout = Utilities.s_defaultTimeout;
@@ -315,17 +319,16 @@ unchecked
                     int pos = base.runtextpos;
                     ulong charMinusLow;
                     
-                    // Any possible match is at least 3 characters.
-                    if (pos <= inputSpan.Length - 3)
+                    // Any possible match is at least 2 characters.
+                    if (pos <= inputSpan.Length - 2)
                     {
                         // The pattern begins with a character in the set [AC-EHILNPR-TWac-ehilnpr-tw].
                         // Find the next occurrence. If it can't be found, there's no match.
                         ReadOnlySpan<char> span = inputSpan.Slice(pos);
-                        for (int i = 0; i < span.Length - 2; i++)
+                        for (int i = 0; i < span.Length - 1; i++)
                         {
                             if (((long)((0xB9957200B9957200UL << (int)(charMinusLow = (uint)span[i] - 'A')) & (charMinusLow - 64)) < 0) &&
-                                ((long)((0xB9865900B9865900UL << (int)(charMinusLow = (uint)span[i + 1] - 'A')) & (charMinusLow - 64)) < 0) &&
-                                ((long)((0xB08D7840B08D7840UL << (int)(charMinusLow = (uint)span[i + 2] - 'A')) & (charMinusLow - 64)) < 0))
+                                ((long)((0xB9865900B9865900UL << (int)(charMinusLow = (uint)span[i + 1] - 'A')) & (charMinusLow - 64)) < 0))
                             {
                                 base.runtextpos = pos + i;
                                 return true;
@@ -350,7 +353,7 @@ unchecked
                     int matchStart = pos;
                     ReadOnlySpan<char> slice = inputSpan.Slice(pos);
                     
-                    // Match with 27 alternative expressions, atomically.
+                    // Match with 28 alternative expressions, atomically.
                     {
                         int alternation_starting_pos = pos;
                         
@@ -897,10 +900,33 @@ unchecked
                             if ((uint)slice.Length < 6 ||
                                 !slice.StartsWith("cursor".AsSpan(), StringComparison.OrdinalIgnoreCase)) // Match the string "cursor" (ordinal case-insensitive)
                             {
-                                return false; // The input didn't match.
+                                goto AlternationBranch26;
                             }
                             
                             pos += 6;
+                            slice = inputSpan.Slice(pos);
+                            goto AlternationMatch;
+                            
+                            AlternationBranch26:
+                            pos = alternation_starting_pos;
+                            slice = inputSpan.Slice(pos);
+                        }
+                        
+                        // Branch 27
+                        {
+                            if ((uint)slice.Length < 2 ||
+                                !slice.StartsWith("id".AsSpan(), StringComparison.OrdinalIgnoreCase)) // Match the string "id" (ordinal case-insensitive)
+                            {
+                                return false; // The input didn't match.
+                            }
+                            
+                            // Match if at the end of the string or if before an ending newline.
+                            if (3 < slice.Length || (2 < slice.Length && slice[2] != '\n'))
+                            {
+                                return false; // The input didn't match.
+                            }
+                            
+                            pos += 2;
                             slice = inputSpan.Slice(pos);
                         }
                         
