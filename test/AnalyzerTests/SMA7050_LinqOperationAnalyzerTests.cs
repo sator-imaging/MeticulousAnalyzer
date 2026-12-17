@@ -160,7 +160,7 @@ namespace Test
             {
                 TestCode = source,
             };
-            CSharpVerifierHelper.SetAssemblyName(test, "TestProject");
+            CSharpVerifierHelper.SetAssemblyName(test, "Application.Test");
             await test.RunAsync(CancellationToken.None);
         }
     }
