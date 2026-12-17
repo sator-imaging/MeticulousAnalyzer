@@ -80,14 +80,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
         {
             var firstLine = body.OpenBraceToken.GetLocation().GetLineSpan().StartLinePosition.Line;
             var lastLine = body.CloseBraceToken.GetLocation().GetLineSpan().StartLinePosition.Line;
-            var lineCount = 0;
-            for (var line = firstLine + 1; line < lastLine; line++)
-            {
-                if (++lineCount > maximum)
-                    return false;
-            }
-
-            return true;
+            return lastLine - firstLine - 1 <= maximum;
         }
 
         private static bool HasAtMostExpressionBodyLines(ArrowExpressionClauseSyntax body, int maximum)
