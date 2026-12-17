@@ -52,7 +52,7 @@ jobs:
 
       - name: Mutato Mutation Test
         run: |
-          dnx -y dotnet-mutato \
+          dnx -y mutato \
             --plain \
             --html .mutato/reports/mutation-report.html
 
