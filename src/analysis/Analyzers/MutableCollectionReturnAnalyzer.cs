@@ -13,7 +13,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
     public sealed class MutableCollectionReturnAnalyzer : DiagnosticAnalyzer
     {
         private const string SuppressionComment = "// Allow exposing mutable collection";
-        private const string ICollectionMetadataName = "System.Collections.Generic.ICollection`1";
+        private const string NonGenericICollectionMetadataName = "System.Collections.ICollection";
 
         public const string RuleId_AvoidExposingMutableCollection = "SMA7052";
 
@@ -130,23 +130,26 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
 
         private static bool IsMutableCollectionType(Compilation compilation, ITypeSymbol type)
         {
-            var collectionInterface = compilation.GetTypeByMetadataName(ICollectionMetadataName);
-            if (type is INamedTypeSymbol namedType
-                && collectionInterface != null
-                && SymbolEqualityComparer.Default.Equals(namedType.OriginalDefinition, collectionInterface))
+            if (type is not INamedTypeSymbol namedType)
+            {
+                return false;
+            }
+
+            var nonGenericCollectionInterface = compilation.GetTypeByMetadataName(NonGenericICollectionMetadataName);
+            if (namedType.SpecialType == SpecialType.System_Collections_Generic_ICollection_T
+                || (nonGenericCollectionInterface != null
+                    && SymbolEqualityComparer.Default.Equals(namedType.OriginalDefinition, nonGenericCollectionInterface)))
             {
                 return true;
             }
 
-            if (type is INamedTypeSymbol named)
+            foreach (var implementedInterface in namedType.AllInterfaces)
             {
-                foreach (var implementedInterface in named.AllInterfaces)
+                if (implementedInterface.SpecialType == SpecialType.System_Collections_Generic_ICollection_T
+                    || (nonGenericCollectionInterface != null
+                        && SymbolEqualityComparer.Default.Equals(implementedInterface.OriginalDefinition, nonGenericCollectionInterface)))
                 {
-                    if (collectionInterface != null
-                        && SymbolEqualityComparer.Default.Equals(implementedInterface.OriginalDefinition, collectionInterface))
-                    {
-                        return true;
-                    }
+                    return true;
                 }
             }
 

@@ -57,6 +57,26 @@ public class C
         }
 
         [TestMethod]
+        public async Task SMA7052_Violation_NonGenericCollection()
+        {
+            var source = @"
+using System.Collections;
+
+public class C
+{
+    public {|#0:ICollection|} Method() => null;
+    public {|#1:ArrayList|} Property => null;
+}
+";
+            var expected = new[]
+            {
+                VerifyCS.Diagnostic(MutableCollectionReturnAnalyzer.RuleId_AvoidExposingMutableCollection).WithLocation(0),
+                VerifyCS.Diagnostic(MutableCollectionReturnAnalyzer.RuleId_AvoidExposingMutableCollection).WithLocation(1),
+            };
+            await VerifyCS.VerifyAnalyzerAsync(source, expected);
+        }
+
+        [TestMethod]
         public async Task SMA7052_Compliant_SuppressionCommentAndReadOnlyReturnType()
         {
             var source = @"
