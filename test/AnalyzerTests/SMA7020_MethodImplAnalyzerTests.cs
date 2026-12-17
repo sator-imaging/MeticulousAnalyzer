@@ -136,6 +136,46 @@ public class TestClass
         }
 
         [TestMethod]
+        public async Task SMA7020_Compliant_Method_WithOneStatementOnSeparateLine()
+        {
+            var test = @"
+using System.Runtime.CompilerServices;
+
+public class TestClass
+{
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public void MyMethod()
+    {
+        Some();
+    }
+
+    private void Some() { }
+}
+";
+            await VerifyCS.VerifyAnalyzerAsync(test);
+        }
+
+        [TestMethod]
+        public async Task SMA7020_Compliant_Method_WithSingleLineIfStatement()
+        {
+            var test = @"
+using System.Runtime.CompilerServices;
+
+public class TestClass
+{
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public void MyMethod(bool condition)
+    {
+        if (condition) Some();
+    }
+
+    private void Some() { }
+}
+";
+            await VerifyCS.VerifyAnalyzerAsync(test);
+        }
+
+        [TestMethod]
         public async Task SMA7020_Violation_Method_WithNestedIfStatementAndNonVoidReturnType()
         {
             var test = @"
