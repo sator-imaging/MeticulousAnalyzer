@@ -405,7 +405,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis
         /*  Suppression  ================================================================ */
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static bool HasSuppressionComment(SyntaxNode node, string suppressionComment)
+        internal static bool HasSuppressionComment(SyntaxNode node, string suppressionComment)
         {
             var comment = GetFirstSingleLineCommentTrivia(node);
 
