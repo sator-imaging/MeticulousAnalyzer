@@ -53,6 +53,9 @@ jobs:
       - name: Mutato Mutation Test
         run: |
           dnx -y mutato \
+            --project src/analysis/SatorImaging.MeticulousAnalyzer.Analysis.csproj \
+            --project src/codefix/SatorImaging.MeticulousAnalyzer.CodeFixes.csproj \
+            --test-project test/SatorImaging.MeticulousAnalyzer.Tests.csproj \
             --plain \
             --html .mutato/reports/mutation-report.html
 
