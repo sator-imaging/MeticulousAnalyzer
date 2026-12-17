@@ -454,8 +454,6 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis
             if (node is LocalDeclarationStatementSyntax
                      // Allow suppression comment "Don't dispose" on field declaration
                      or BaseFieldDeclarationSyntax
-                     // Allow suppression comment "Allow allocation" on lambda declaration
-                     or LambdaExpressionSyntax
                      // Allow suppression comment on catch clause
                      or CatchClauseSyntax
                      // Allow suppression comment on using directive
