@@ -23,7 +23,11 @@ public class TestClass
     [{|#0:MethodImpl(MethodImplOptions.AggressiveInlining)|}]
     public void MyMethod()
     {
+        Some();
+        Some();
     }
+
+    private void Some() { }
 }
 ";
             var expected = VerifyCS.Diagnostic(MethodImplAnalyzer.RuleId_AggressiveInliningOnPublicMember)
@@ -44,13 +48,233 @@ public class TestClass
     public int ExpressionMethod() => 42;
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public int MultilineExpressionMethod() =>
+        42;
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public int SingleStatementMethod()
     {
         return 42;
     }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public void InlineBlockMethod() { Some(); }
+
+    private void Some() { }
 }
 ";
             await VerifyCS.VerifyAnalyzerAsync(test);
+        }
+
+        [TestMethod]
+        public async Task SMA7020_Compliant_Method_WithTwoStatementsAndReturnValue()
+        {
+            var test = @"
+using System.Runtime.CompilerServices;
+
+public class TestClass
+{
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public int TwoStatementMethod()
+    {
+        var result = 42;
+        return result;
+    }
+}
+";
+            await VerifyCS.VerifyAnalyzerAsync(test);
+        }
+
+        [TestMethod]
+        public async Task SMA7020_Violation_Method_WithTwoStatementsAndNoReturnValue()
+        {
+            var test = @"
+using System.Runtime.CompilerServices;
+
+public class TestClass
+{
+    [{|#0:MethodImpl(MethodImplOptions.AggressiveInlining)|}]
+    public void MyMethod()
+    {
+        Initialize();
+        Initialize();
+    }
+
+    private void Initialize() { }
+}
+";
+            var expected = VerifyCS.Diagnostic(MethodImplAnalyzer.RuleId_AggressiveInliningOnPublicMember)
+                .WithLocation(markupKey: 0)
+                .WithArguments("MyMethod");
+            await VerifyCS.VerifyAnalyzerAsync(test, expected);
+        }
+
+        [TestMethod]
+        public async Task SMA7020_Violation_Method_WithNestedIfStatement()
+        {
+            var test = @"
+using System.Runtime.CompilerServices;
+
+public class TestClass
+{
+    [{|#0:MethodImpl(MethodImplOptions.AggressiveInlining)|}]
+    public void MyMethod(bool condition)
+    {
+        if (condition)
+        {
+            Some(); // void method budget is 1
+        }
+    }
+
+    private void Some() { }
+}
+";
+            var expected = VerifyCS.Diagnostic(MethodImplAnalyzer.RuleId_AggressiveInliningOnPublicMember)
+                .WithLocation(markupKey: 0)
+                .WithArguments("MyMethod");
+            await VerifyCS.VerifyAnalyzerAsync(test, expected);
+        }
+
+        [TestMethod]
+        public async Task SMA7020_Compliant_Method_WithOneStatementOnSeparateLine()
+        {
+            var test = @"
+using System.Runtime.CompilerServices;
+
+public class TestClass
+{
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public void MyMethod()
+    {
+        Some();
+    }
+
+    private void Some() { }
+}
+";
+            await VerifyCS.VerifyAnalyzerAsync(test);
+        }
+
+        [TestMethod]
+        public async Task SMA7020_Compliant_Method_WithSingleLineIfStatement()
+        {
+            var test = @"
+using System.Runtime.CompilerServices;
+
+public class TestClass
+{
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public void MyMethod(bool condition)
+    {
+        if (condition) Some();
+    }
+
+    private void Some() { }
+}
+";
+            await VerifyCS.VerifyAnalyzerAsync(test);
+        }
+
+        [TestMethod]
+        public async Task SMA7020_Violation_Method_WithNestedIfStatementAndNonVoidReturnType()
+        {
+            var test = @"
+using System.Runtime.CompilerServices;
+using System.Threading.Tasks;
+
+public class TestClass
+{
+    [{|#0:MethodImpl(MethodImplOptions.AggressiveInlining)|}]
+    public async Task MyMethod(bool condition)
+    {
+        if (condition)
+        {
+            Some(); // non-void method budget is 2
+        }
+    }
+
+    private void Some() { }
+}
+";
+            var expected = VerifyCS.Diagnostic(MethodImplAnalyzer.RuleId_AggressiveInliningOnPublicMember)
+                .WithLocation(markupKey: 0)
+                .WithArguments("MyMethod");
+            await VerifyCS.VerifyAnalyzerAsync(test, expected);
+        }
+
+        [TestMethod]
+        public async Task SMA7020_Violation_VoidExpressionBodyWithLineBreak()
+        {
+            var test = @"
+using System.Runtime.CompilerServices;
+
+public class TestClass
+{
+    [{|#0:MethodImpl(MethodImplOptions.AggressiveInlining)|}]
+    public void MyMethod() =>
+        Some();
+
+    private void Some() { }
+}
+";
+            var expected = VerifyCS.Diagnostic(MethodImplAnalyzer.RuleId_AggressiveInliningOnPublicMember)
+                .WithLocation(markupKey: 0)
+                .WithArguments("MyMethod");
+            await VerifyCS.VerifyAnalyzerAsync(test, expected);
+        }
+
+        [TestMethod]
+        public async Task SMA7020_Violation_Method_WithNestedIfReturnStatement()
+        {
+            var test = @"
+using System.Runtime.CompilerServices;
+
+public class TestClass
+{
+    private const bool condition = true;
+
+    [{|#0:MethodImpl(MethodImplOptions.AggressiveInlining)|}]
+    public int MyMethod()
+    {
+        if (condition)
+        {
+            return Some(); // non-void method budget is 2
+        }
+    }
+
+    private int Some() => 42;
+}
+";
+            var expected = VerifyCS.Diagnostic(MethodImplAnalyzer.RuleId_AggressiveInliningOnPublicMember)
+                .WithLocation(markupKey: 0)
+                .WithArguments("MyMethod");
+            await VerifyCS.VerifyAnalyzerAsync(test, expected);
+        }
+
+        [TestMethod]
+        public async Task SMA7020_Violation_Method_WithMoreThanTwoNestedStatements()
+        {
+            var test = @"
+using System.Runtime.CompilerServices;
+
+public class TestClass
+{
+    [{|#0:MethodImpl(MethodImplOptions.AggressiveInlining)|}]
+    public int MyMethod(bool condition)
+    {
+        if (condition)
+        {
+            return 42;
+        }
+
+        return 0;
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(MethodImplAnalyzer.RuleId_AggressiveInliningOnPublicMember)
+                .WithLocation(markupKey: 0)
+                .WithArguments("MyMethod");
+            await VerifyCS.VerifyAnalyzerAsync(test, expected);
         }
 
         [TestMethod]
@@ -64,7 +288,11 @@ public class TestClass
     [{|#0:MethodImpl(MethodImplOptions.AggressiveInlining)|}]
     public TestClass()
     {
+        Some();
+        Some();
     }
+
+    private void Some() { }
 }
 ";
             var expected = VerifyCS.Diagnostic(MethodImplAnalyzer.RuleId_AggressiveInliningOnPublicMember)
@@ -111,6 +339,7 @@ public class TestClass
         get
         {
             var result = _val;
+            _ = result; // Keep the accessor above the aggressive-inlining statement limit.
             return result;
         }
         [{|#1:MethodImpl(MethodImplOptions.AggressiveInlining)|}]
@@ -155,6 +384,16 @@ public class TestClass
             return _value;
         }
     }
+
+    public int TwoStatementProperty
+    {
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        get
+        {
+            var result = _value;
+            return result;
+        }
+    }
 }
 ";
             await VerifyCS.VerifyAnalyzerAsync(test);
@@ -174,11 +413,18 @@ public class TestClass
         get
         {
             var result = index;
+            _ = result; // Keep the accessor above the aggressive-inlining statement limit.
             return result;
         }
         [{|#1:MethodImpl(MethodImplOptions.AggressiveInlining)|}]
-        set { }
+        set
+        {
+            Some();
+            Some();
+        }
     }
+
+    private void Some() { }
 }
 ";
             var expectedGet = VerifyCS.Diagnostic(MethodImplAnalyzer.RuleId_AggressiveInliningOnPublicMember)
@@ -301,7 +547,11 @@ public class TestClass
     [{|#0:MethodImpl(MethodImplOptions.AggressiveInlining)|}]
     protected void MyMethod()
     {
+        Some();
+        Some();
     }
+
+    private void Some() { }
 }
 ";
             var expected = VerifyCS.Diagnostic(MethodImplAnalyzer.RuleId_AggressiveInliningOnPublicMember)
@@ -321,7 +571,11 @@ public class TestClass
     [{|#0:MethodImpl(MethodImplOptions.AggressiveInlining)|}]
     protected internal void MyMethod()
     {
+        Some();
+        Some();
     }
+
+    private void Some() { }
 }
 ";
             var expected = VerifyCS.Diagnostic(MethodImplAnalyzer.RuleId_AggressiveInliningOnPublicMember)
@@ -341,7 +595,11 @@ public class TestClass
     [{|#0:MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.NoOptimization)|}]
     public void MyMethod()
     {
+        Some();
+        Some();
     }
+
+    private void Some() { }
 }
 ";
             var expected = VerifyCS.Diagnostic(MethodImplAnalyzer.RuleId_AggressiveInliningOnPublicMember)
@@ -453,6 +711,7 @@ public class TestClass
         protected get
         {
             var result = 42;
+            _ = result; // Keep the accessor above the aggressive-inlining statement limit.
             return result;
         }
         set { }
