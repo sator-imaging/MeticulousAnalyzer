@@ -86,6 +86,43 @@ public class TestClass
         }
 
         [TestMethod]
+        public async Task SMA7020_CodeFix_MethodImplInSharedAttributeListWithOtherFlags()
+        {
+            var test = @"
+using System;
+using System.Runtime.CompilerServices;
+
+public class TestClass
+{
+    [Obsolete, {|#0:MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.Synchronized)|}]
+    public void MyMethod()
+    {
+        var first = 1;
+        var second = 2;
+    }
+}
+";
+            var fixtest = @"
+using System;
+using System.Runtime.CompilerServices;
+
+public class TestClass
+{
+    [Obsolete, MethodImpl(MethodImplOptions.Synchronized)]
+    public void MyMethod()
+    {
+        var first = 1;
+        var second = 2;
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(MethodImplAnalyzer.RuleId_AggressiveInliningOnPublicMember)
+                .WithLocation(markupKey: 0)
+                .WithArguments("MyMethod");
+            await VerifyCS.VerifyCodeFixAsync(test, expected, fixtest);
+        }
+
+        [TestMethod]
         public async Task SMA7020_CodeFix_PropertyAccessorAggressiveInlining()
         {
             var test = @"
@@ -152,6 +189,146 @@ using System.Runtime.CompilerServices;
 public class TestClass
 {
     // Keep this comment.
+    public void MyMethod()
+    {
+        var first = 1;
+        var second = 2;
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(MethodImplAnalyzer.RuleId_AggressiveInliningOnPublicMember)
+                .WithLocation(markupKey: 0)
+                .WithArguments("MyMethod");
+            await VerifyCS.VerifyCodeFixAsync(test, expected, fixtest);
+        }
+
+        [TestMethod]
+        public async Task SMA7020_CodeFix_MethodCombinedInliningFlags()
+        {
+            var test = @"
+using System.Runtime.CompilerServices;
+
+public class TestClass
+{
+    [{|#0:MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.NoOptimization)|}]
+    public void MyMethod()
+    {
+        var first = 1;
+        var second = 2;
+    }
+}
+";
+            var fixtest = @"
+using System.Runtime.CompilerServices;
+
+public class TestClass
+{
+    [MethodImpl(MethodImplOptions.NoOptimization)]
+    public void MyMethod()
+    {
+        var first = 1;
+        var second = 2;
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(MethodImplAnalyzer.RuleId_AggressiveInliningOnPublicMember)
+                .WithLocation(markupKey: 0)
+                .WithArguments("MyMethod");
+            await VerifyCS.VerifyCodeFixAsync(test, expected, fixtest);
+        }
+
+        [TestMethod]
+        public async Task SMA7020_CodeFix_MethodAggressiveInliningWithSynchronized()
+        {
+            var test = @"
+using System.Runtime.CompilerServices;
+
+public class TestClass
+{
+    [{|#0:MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.Synchronized)|}]
+    public void MyMethod()
+    {
+        var first = 1;
+        var second = 2;
+    }
+}
+";
+            var fixtest = @"
+using System.Runtime.CompilerServices;
+
+public class TestClass
+{
+    [MethodImpl(MethodImplOptions.Synchronized)]
+    public void MyMethod()
+    {
+        var first = 1;
+        var second = 2;
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(MethodImplAnalyzer.RuleId_AggressiveInliningOnPublicMember)
+                .WithLocation(markupKey: 0)
+                .WithArguments("MyMethod");
+            await VerifyCS.VerifyCodeFixAsync(test, expected, fixtest);
+        }
+
+        [TestMethod]
+        public async Task SMA7020_CodeFix_MethodAggressiveInliningWithIntegerFlags()
+        {
+            var test = @"
+using System.Runtime.CompilerServices;
+
+public class TestClass
+{
+    [{|#0:MethodImpl((MethodImplOptions)256 | (MethodImplOptions)64)|}]
+    public void MyMethod()
+    {
+        var first = 1;
+        var second = 2;
+    }
+}
+";
+            var fixtest = @"
+using System.Runtime.CompilerServices;
+
+public class TestClass
+{
+    [MethodImpl(MethodImplOptions.NoOptimization)]
+    public void MyMethod()
+    {
+        var first = 1;
+        var second = 2;
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(MethodImplAnalyzer.RuleId_AggressiveInliningOnPublicMember)
+                .WithLocation(markupKey: 0)
+                .WithArguments("MyMethod");
+            await VerifyCS.VerifyCodeFixAsync(test, expected, fixtest);
+        }
+
+        [TestMethod]
+        public async Task SMA7020_CodeFix_MethodAggressiveInliningWithMultipleFlags()
+        {
+            var test = @"
+using System.Runtime.CompilerServices;
+
+public class TestClass
+{
+    [{|#0:MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.Synchronized | MethodImplOptions.NoOptimization)|}]
+    public void MyMethod()
+    {
+        var first = 1;
+        var second = 2;
+    }
+}
+";
+            var fixtest = @"
+using System.Runtime.CompilerServices;
+
+public class TestClass
+{
+    [MethodImpl((MethodImplOptions)96)]
     public void MyMethod()
     {
         var first = 1;

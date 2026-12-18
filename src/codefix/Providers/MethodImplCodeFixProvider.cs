@@ -7,9 +7,11 @@ using Microsoft.CodeAnalysis.CodeFixes;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using SatorImaging.MeticulousAnalyzer.Analysis.Analyzers;
+using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Composition;
+using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -42,7 +44,7 @@ namespace SatorImaging.MeticulousAnalyzer.CodeFixes.Providers
 
                 context.RegisterCodeFix(
                     CodeAction.Create(
-                        title: "Remove 'AggressiveInlining' attribute",
+                        title: "Remove 'AggressiveInlining' option",
                         createChangedDocument: cancellationToken => RemoveAttributeAsync(context.Document, diagnostic, cancellationToken),
                         equivalenceKey: "RemoveAggressiveInliningAttribute"),
                     diagnostic);
@@ -64,6 +66,49 @@ namespace SatorImaging.MeticulousAnalyzer.CodeFixes.Providers
             var index = attributes.IndexOf(attribute);
             if (index < 0)
                 return document;
+
+            if (attribute.ArgumentList?.Arguments.Count == 1)
+            {
+                var argument = attribute.ArgumentList.Arguments[0];
+                var semanticModel = await document.GetSemanticModelAsync(cancellationToken).ConfigureAwait(continueOnCapturedContext: false);
+                if (semanticModel == null)
+                    return document;
+
+                var constantValue = semanticModel.GetConstantValue(argument.Expression, cancellationToken);
+                if (constantValue.Value is int methodImplOptions)
+                {
+                    var remainingOptions = methodImplOptions & ~(int)MethodImplOptions.AggressiveInlining;
+                    if (remainingOptions != 0)
+                    {
+                        var optionsType = semanticModel.Compilation.GetTypeByMetadataName("System.Runtime.CompilerServices.MethodImplOptions");
+                        if (optionsType == null)
+                            return document;
+
+                        var optionsTypeName = optionsType.ToMinimalDisplayString(semanticModel, argument.Expression.SpanStart);
+                        var optionName = Enum.GetName(typeof(MethodImplOptions), remainingOptions);
+                        ExpressionSyntax replacementExpression;
+                        if (optionName != null)
+                        {
+                            replacementExpression = SyntaxFactory.MemberAccessExpression(
+                                SyntaxKind.SimpleMemberAccessExpression,
+                                SyntaxFactory.ParseExpression(optionsTypeName),
+                                SyntaxFactory.IdentifierName(optionName));
+                        }
+                        else
+                        {
+                            replacementExpression = SyntaxFactory.CastExpression(
+                                SyntaxFactory.ParseTypeName(optionsTypeName),
+                                SyntaxFactory.LiteralExpression(
+                                    SyntaxKind.NumericLiteralExpression,
+                                    SyntaxFactory.Literal(remainingOptions)));
+                        }
+
+                        replacementExpression = replacementExpression.WithTriviaFrom(argument.Expression);
+                        var updatedRoot = root.ReplaceNode(argument, argument.WithExpression(replacementExpression));
+                        return document.WithSyntaxRoot(updatedRoot);
+                    }
+                }
+            }
 
             SyntaxNode newRoot;
             if (attributes.Count == 1)
@@ -90,8 +135,8 @@ namespace SatorImaging.MeticulousAnalyzer.CodeFixes.Providers
                         }
                     }
 
-                    var lineEnding = SyntaxFactory.EndOfLine("\n");
-                    foreach (var trivia in attributeList.DescendantTrivia())
+                    var lineEnding = default(SyntaxTrivia);
+                    foreach (var trivia in attributeList.GetLeadingTrivia())
                     {
                         if (trivia.IsKind(SyntaxKind.EndOfLineTrivia))
                         {
@@ -100,7 +145,47 @@ namespace SatorImaging.MeticulousAnalyzer.CodeFixes.Providers
                         }
                     }
 
+                    foreach (var trivia in attributeList.GetTrailingTrivia())
+                    {
+                        if (lineEnding.RawKind == 0 && trivia.IsKind(SyntaxKind.EndOfLineTrivia))
+                        {
+                            lineEnding = trivia;
+                            break;
+                        }
+                    }
+
+                    if (lineEnding.RawKind == 0)
+                    {
+                        foreach (var trivia in root.DescendantTrivia())
+                        {
+                            if (trivia.IsKind(SyntaxKind.EndOfLineTrivia))
+                            {
+                                lineEnding = trivia;
+                                break;
+                            }
+                        }
+                    }
+
+                    if (lineEnding.RawKind == 0)
+                        lineEnding = SyntaxFactory.EndOfLine("\n");
+
                     var leadingTrivia = new List<SyntaxTrivia>();
+                    bool leadingCommentSeen = false;
+                    foreach (var trivia in attributeList.GetLeadingTrivia())
+                    {
+                        if (trivia.IsKind(SyntaxKind.SingleLineCommentTrivia)
+                            || trivia.IsKind(SyntaxKind.MultiLineCommentTrivia)
+                            || trivia.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia)
+                            || trivia.IsKind(SyntaxKind.MultiLineDocumentationCommentTrivia))
+                        {
+                            leadingCommentSeen = true;
+                        }
+                        else if (trivia.IsKind(SyntaxKind.EndOfLineTrivia) && !leadingCommentSeen)
+                        {
+                            leadingTrivia.Add(trivia);
+                        }
+                    }
+
                     foreach (var comment in comments)
                     {
                         if (indentation.RawKind != 0)
