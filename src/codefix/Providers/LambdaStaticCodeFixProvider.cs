@@ -67,20 +67,21 @@ namespace SatorImaging.MeticulousAnalyzer.CodeFixes.Providers
                     if (operation is IDelegateCreationOperation del) operation = del.Target;
                     operation = operation.UnwrapConversion();
 
-                    if (operation is IMethodReferenceOperation methodRef && methodRef.Method.IsStatic)
+                    if (operation is IMethodReferenceOperation methodRef)
                     {
+                        var isStatic = methodRef.Method.IsStatic;
                         context.RegisterCodeFix(
                             CodeAction.Create(
-                                title: "Wrap with static lambda",
-                                createChangedDocument: c => WrapWithStaticLambdaAsync(context.Document, node, methodRef.Method, c),
-                                equivalenceKey: "WrapWithStaticLambda"),
+                                title: isStatic ? "Wrap with static lambda" : "Wrap with lambda",
+                                createChangedDocument: c => WrapWithLambdaAsync(context.Document, node, methodRef.Method, isStatic, c),
+                                equivalenceKey: "WrapWithLambda"),
                             diagnostic);
                     }
                 }
             }
         }
 
-        private async Task<Document> WrapWithStaticLambdaAsync(Document document, SyntaxNode node, IMethodSymbol method, CancellationToken cancellationToken)
+        private async Task<Document> WrapWithLambdaAsync(Document document, SyntaxNode node, IMethodSymbol method, bool isStatic, CancellationToken cancellationToken)
         {
             var paramCount = method.Parameters.Length;
             var parameters = new ParameterSyntax[paramCount];
@@ -151,8 +152,10 @@ namespace SatorImaging.MeticulousAnalyzer.CodeFixes.Providers
 
             var invocation = SyntaxFactory.InvocationExpression(methodAccess, SyntaxFactory.ArgumentList(SyntaxFactory.SeparatedList(arguments)));
 
-            var staticLambda = SyntaxFactory.ParenthesizedLambdaExpression(
-                SyntaxFactory.TokenList(SyntaxFactory.Token(SyntaxKind.StaticKeyword).WithTrailingTrivia(SyntaxFactory.Space)),
+            var lambda = SyntaxFactory.ParenthesizedLambdaExpression(
+                isStatic
+                    ? SyntaxFactory.TokenList(SyntaxFactory.Token(SyntaxKind.StaticKeyword).WithTrailingTrivia(SyntaxFactory.Space))
+                    : SyntaxFactory.TokenList(),
                 lambdaParameters,
                 SyntaxFactory.Token(SyntaxKind.EqualsGreaterThanToken),
                 block: null,
@@ -161,7 +164,7 @@ namespace SatorImaging.MeticulousAnalyzer.CodeFixes.Providers
              .WithTrailingTrivia(nodeToReplace.GetTrailingTrivia());
 
             var root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(continueOnCapturedContext: false);
-            var newRoot = root!.ReplaceNode(nodeToReplace, staticLambda);
+            var newRoot = root!.ReplaceNode(nodeToReplace, lambda);
             return document.WithSyntaxRoot(newRoot);
         }
 

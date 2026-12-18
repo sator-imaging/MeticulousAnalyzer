@@ -89,12 +89,34 @@ public class C
     }
 }
 ";
+            var fixtest = @"
+using System;
+public class C
+{
+    void InstanceMethod() { }
+    void M()
+    {
+        Action a = {|#1:() =>|} InstanceMethod();
+    }
+}
+";
             var expected = VerifyCS.Diagnostic(LambdaAnalyzer.RuleId_InefficientDelegateDeclaration)
                 .WithLocation(markupKey: 0)
                 .WithArguments("Action");
-            // VerifyCodeFixAsync checks that NO code fix is available if fixtest is null or same as test (depending on verifier implementation)
-            // CSharpCodeFixVerifier usually checks if any fix was offered.
-            await VerifyCS.VerifyCodeFixAsync(test, expected, test);
+            var testState = new VerifyCS.Test
+            {
+                TestState =
+                {
+                    Sources = { ("Test0.cs", test) },
+                    ExpectedDiagnostics = { expected }
+                },
+                FixedState =
+                {
+                    Sources = { ("Test0.cs", fixtest) },
+                    ExpectedDiagnostics = { VerifyCS.Diagnostic(LambdaAnalyzer.RuleId_LambdaAllocation).WithLocation(markupKey: 1) }
+                }
+            };
+            await testState.RunAsync();
         }
 
         [TestMethod]
@@ -111,10 +133,80 @@ public class C
     }
 }
 ";
+            var fixtest = @"
+using System;
+public class Other { public void InstanceMethod() { } }
+public class C
+{
+    void M(Other obj)
+    {
+        Action a = {|#1:() =>|} obj.InstanceMethod();
+    }
+}
+";
             var expected = VerifyCS.Diagnostic(LambdaAnalyzer.RuleId_InefficientDelegateDeclaration)
                 .WithLocation(markupKey: 0)
                 .WithArguments("Action");
-            await VerifyCS.VerifyCodeFixAsync(test, expected, test);
+            var testState = new VerifyCS.Test
+            {
+                TestState =
+                {
+                    Sources = { ("Test0.cs", test) },
+                    ExpectedDiagnostics = { expected }
+                },
+                FixedState =
+                {
+                    Sources = { ("Test0.cs", fixtest) },
+                    ExpectedDiagnostics = { VerifyCS.Diagnostic(LambdaAnalyzer.RuleId_LambdaAllocation).WithLocation(markupKey: 1) }
+                }
+            };
+            await testState.RunAsync();
+        }
+
+        [TestMethod]
+        public async Task SMA7001_CodeFix_InstanceMethodInArgumentConversion()
+        {
+            var test = @"
+using System;
+public class C
+{
+    void InstanceMethod(int value) { }
+    void Call(Action<int> action) { }
+    void M()
+    {
+        Call({|#0:InstanceMethod|});
+    }
+}
+";
+            var fixtest = @"
+using System;
+public class C
+{
+    void InstanceMethod(int value) { }
+    void Call(Action<int> action) { }
+    void M()
+    {
+        Call({|#1:(value) =>|} InstanceMethod(value));
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(LambdaAnalyzer.RuleId_InefficientDelegateDeclaration)
+                .WithLocation(markupKey: 0)
+                .WithArguments("Action<int>");
+            var testState = new VerifyCS.Test
+            {
+                TestState =
+                {
+                    Sources = { ("Test0.cs", test) },
+                    ExpectedDiagnostics = { expected }
+                },
+                FixedState =
+                {
+                    Sources = { ("Test0.cs", fixtest) },
+                    ExpectedDiagnostics = { VerifyCS.Diagnostic(LambdaAnalyzer.RuleId_LambdaAllocation).WithLocation(markupKey: 1) }
+                }
+            };
+            await testState.RunAsync();
         }
 
         [TestMethod]
