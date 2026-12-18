@@ -128,5 +128,41 @@ public class TestClass
                 .WithArguments("MyProperty.get");
             await VerifyCS.VerifyCodeFixAsync(test, expected, fixtest);
         }
+
+        [TestMethod]
+        public async Task SMA7020_CodeFix_MethodAggressiveInlining_PreservesLeadingComment()
+        {
+            var test = @"
+using System.Runtime.CompilerServices;
+
+public class TestClass
+{
+    // Keep this comment.
+    [{|#0:MethodImpl(MethodImplOptions.AggressiveInlining)|}]
+    public void MyMethod()
+    {
+        var first = 1;
+        var second = 2;
+    }
+}
+";
+            var fixtest = @"
+using System.Runtime.CompilerServices;
+
+public class TestClass
+{
+    // Keep this comment.
+    public void MyMethod()
+    {
+        var first = 1;
+        var second = 2;
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(MethodImplAnalyzer.RuleId_AggressiveInliningOnPublicMember)
+                .WithLocation(markupKey: 0)
+                .WithArguments("MyMethod");
+            await VerifyCS.VerifyCodeFixAsync(test, expected, fixtest);
+        }
     }
 }

@@ -7,6 +7,7 @@ using Microsoft.CodeAnalysis.CodeFixes;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using SatorImaging.MeticulousAnalyzer.Analysis.Analyzers;
+using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Composition;
 using System.Threading;
@@ -67,7 +68,69 @@ namespace SatorImaging.MeticulousAnalyzer.CodeFixes.Providers
             SyntaxNode newRoot;
             if (attributes.Count == 1)
             {
-                newRoot = root.RemoveNode(attributeList, SyntaxRemoveOptions.KeepExteriorTrivia) ?? root;
+                bool hasDirective = false;
+                var comments = new List<SyntaxTrivia>();
+                hasDirective |= CollectCommentsAndDirectives(attributeList.GetLeadingTrivia(), comments);
+                hasDirective |= CollectCommentsAndDirectives(attribute.DescendantTrivia(), comments);
+                hasDirective |= CollectCommentsAndDirectives(attributeList.GetTrailingTrivia(), comments);
+
+                if (hasDirective)
+                {
+                    newRoot = root.RemoveNode(attributeList, SyntaxRemoveOptions.KeepExteriorTrivia) ?? root;
+                }
+                else
+                {
+                    var indentation = default(SyntaxTrivia);
+                    foreach (var trivia in attributeList.GetLeadingTrivia())
+                    {
+                        if (trivia.IsKind(SyntaxKind.WhitespaceTrivia))
+                        {
+                            indentation = trivia;
+                            break;
+                        }
+                    }
+
+                    var lineEnding = SyntaxFactory.EndOfLine("\n");
+                    foreach (var trivia in attributeList.DescendantTrivia())
+                    {
+                        if (trivia.IsKind(SyntaxKind.EndOfLineTrivia))
+                        {
+                            lineEnding = trivia;
+                            break;
+                        }
+                    }
+
+                    var leadingTrivia = new List<SyntaxTrivia>();
+                    foreach (var comment in comments)
+                    {
+                        if (indentation.RawKind != 0)
+                            leadingTrivia.Add(indentation);
+                        leadingTrivia.Add(comment);
+                        leadingTrivia.Add(lineEnding);
+                    }
+
+                    var attributeListAnnotation = new SyntaxAnnotation();
+                    var attributeListWithTrivia = attributeList
+                        .WithLeadingTrivia(SyntaxFactory.TriviaList(leadingTrivia))
+                        .WithTrailingTrivia(SyntaxTriviaList.Empty)
+                        .WithAdditionalAnnotations(attributeListAnnotation);
+                    root = root.ReplaceNode(attributeList, attributeListWithTrivia);
+
+                    AttributeListSyntax? updatedAttributeList = null;
+                    foreach (var annotatedNode in root.GetAnnotatedNodes(attributeListAnnotation))
+                    {
+                        if (annotatedNode is AttributeListSyntax foundAttributeList)
+                        {
+                            updatedAttributeList = foundAttributeList;
+                            break;
+                        }
+                    }
+
+                    if (updatedAttributeList == null)
+                        return document;
+
+                    newRoot = root.RemoveNode(updatedAttributeList, SyntaxRemoveOptions.KeepExteriorTrivia) ?? root;
+                }
             }
             else
             {
@@ -75,6 +138,27 @@ namespace SatorImaging.MeticulousAnalyzer.CodeFixes.Providers
             }
 
             return document.WithSyntaxRoot(newRoot);
+        }
+
+        private static bool CollectCommentsAndDirectives(IEnumerable<SyntaxTrivia> triviaList, List<SyntaxTrivia> comments)
+        {
+            bool hasDirective = false;
+            foreach (var trivia in triviaList)
+            {
+                if (trivia.IsKind(SyntaxKind.SingleLineCommentTrivia)
+                    || trivia.IsKind(SyntaxKind.MultiLineCommentTrivia)
+                    || trivia.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia)
+                    || trivia.IsKind(SyntaxKind.MultiLineDocumentationCommentTrivia))
+                {
+                    comments.Add(trivia);
+                }
+                else if (trivia.IsDirective)
+                {
+                    hasDirective = true;
+                }
+            }
+
+            return hasDirective;
         }
     }
 }
