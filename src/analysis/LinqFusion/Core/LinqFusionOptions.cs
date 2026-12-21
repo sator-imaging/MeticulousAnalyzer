@@ -85,7 +85,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.LinqFusion
         public LinqFusionOptions(
             ImmutableHashSet<LinqOpKind>? enabledOperators = null,
             LoopStrategy loopStrategy = LoopStrategy.Foreach,
-            LoopOutputMode outputMode = LoopOutputMode.Inline,
+            LoopOutputMode outputMode = LoopOutputMode.ExtensionMethod,
             string methodNamePrefix = "LinqFusion",
             string extensionClassName = "LinqFusionExtensions",
             bool allowIndexedLambdaOverloads = true,
@@ -118,17 +118,17 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.LinqFusion
 
         public static LinqFusionOptions StartSmallTier1(
             LoopStrategy strategy = LoopStrategy.Foreach,
-            LoopOutputMode outputMode = LoopOutputMode.Inline)
+            LoopOutputMode outputMode = LoopOutputMode.ExtensionMethod)
             => new LinqFusionOptions(Tier1Operators, strategy, outputMode);
 
         public static LinqFusionOptions Tier1And2(
             LoopStrategy strategy = LoopStrategy.Foreach,
-            LoopOutputMode outputMode = LoopOutputMode.Inline)
+            LoopOutputMode outputMode = LoopOutputMode.ExtensionMethod)
             => new LinqFusionOptions(Tier1Operators.Union(Tier2Operators), strategy, outputMode);
 
         public static LinqFusionOptions AllSupported(
             LoopStrategy strategy = LoopStrategy.Foreach,
-            LoopOutputMode outputMode = LoopOutputMode.Inline,
+            LoopOutputMode outputMode = LoopOutputMode.ExtensionMethod,
             string? lookupWrapperTypeName = null)
             => new LinqFusionOptions(
                 Tier1Operators.Union(Tier2Operators).Union(Tier3Operators),

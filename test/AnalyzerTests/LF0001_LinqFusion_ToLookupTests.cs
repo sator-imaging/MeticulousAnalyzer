@@ -81,6 +81,7 @@ public class LookupWrapper<TKey, TValue>
                     {
                         ("/.globalconfig", @"
 is_global = true
+linq_fusion.output_mode = inline
 linq_fusion.lookup_wrapper_type = LookupWrapper
 ")
                     },
@@ -170,6 +171,7 @@ public class LookupWrapper<TKey, TValue>
                     {
                         ("/.globalconfig", @"
 is_global = true
+linq_fusion.output_mode = inline
 linq_fusion.lookup_wrapper_type = LookupWrapper
 ")
                     },

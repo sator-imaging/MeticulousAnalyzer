@@ -59,6 +59,10 @@ public class C
                 FixedCode = fixedSource,
                 CodeActionValidationMode = CodeActionValidationMode.None,
             };
+            test.TestState.AnalyzerConfigFiles.Add(("/.globalconfig", @"
+is_global = true
+linq_fusion.output_mode = inline
+"));
             test.ExpectedDiagnostics.Add(expected);
             await test.RunAsync();
         }
@@ -115,6 +119,10 @@ public class C
                 FixedCode = fixedSource,
                 CodeActionValidationMode = CodeActionValidationMode.None,
             };
+            test.TestState.AnalyzerConfigFiles.Add(("/.globalconfig", @"
+is_global = true
+linq_fusion.output_mode = inline
+"));
             test.ExpectedDiagnostics.Add(expected);
             await test.RunAsync();
         }
