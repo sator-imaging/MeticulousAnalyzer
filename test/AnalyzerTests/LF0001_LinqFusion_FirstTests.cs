@@ -22,6 +22,8 @@ using System.Linq;
 
 public class C
 {
+    public static int Run() => new C().Find(new[] { -1, 2, 3 });
+
     public int Find(int[] values)
     {
         return {|#0:values.Where(value => value > 0).First()|};
@@ -33,11 +35,26 @@ using System.Linq;
 
 public class C
 {
+    public static int Run() => new C().Find(new[] { -1, 2, 3 });
+
     public int Find(int[] values)
     {
-        foreach (var _item in values)
+        return values.LinqFusion_Where_First(value => value > 0);
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
+                .WithLocation(markupKey: 0)
+                .WithArguments("Where -> First");
+            var generatedSource = @"using System.Linq;
+
+public static class LinqFusionExtensions
+{
+    public static TSource LinqFusion_Where_First<TSource>(this global::System.Collections.Generic.IEnumerable<TSource> source, global::System.Func<TSource, bool> predicate)
+    {
+        foreach (var _item in source)
         {
-            if (_item > 0)
+            if (predicate(_item))
             {
                 return _item;
             }
@@ -47,10 +64,7 @@ public class C
     }
 }
 ";
-            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
-                .WithLocation(markupKey: 0)
-                .WithArguments("Where -> First");
-            await VerifyCS.VerifyCodeFixAsync(source, expected, fixedSource);
+            await SatorImaging.MeticulousAnalyzer.Tests.LinqFusionGeneratedExtensionVerifier.VerifyCodeFixAsync(source, fixedSource, "LinqFusion.g.cs", generatedSource, expected, "C", 2);
         }
 
         [TestMethod]
@@ -61,6 +75,8 @@ using System.Linq;
 
 public class C
 {
+    public static int Run() => new C().FirstDouble(new[] { 2, 3, 4 });
+
     public int FirstDouble(int[] values)
     {
         return {|#0:values.Take(5).Select(value => value * 2).First()|};
@@ -72,10 +88,25 @@ using System.Linq;
 
 public class C
 {
+    public static int Run() => new C().FirstDouble(new[] { 2, 3, 4 });
+
     public int FirstDouble(int[] values)
     {
-        int _take = 5;
-        foreach (var _item in values)
+        return values.LinqFusion_Take_Select_First(5, value => value * 2);
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
+                .WithLocation(markupKey: 0)
+                .WithArguments("Take -> Select -> First");
+            var generatedSource = @"using System.Linq;
+
+public static class LinqFusionExtensions
+{
+    public static TResult LinqFusion_Take_Select_First<TSource, TResult>(this global::System.Collections.Generic.IEnumerable<TSource> source, int count, global::System.Func<TSource, TResult> selector)
+    {
+        int _take = count;
+        foreach (var _item in source)
         {
             if (_take <= 0)
             {
@@ -83,7 +114,7 @@ public class C
             }
 
             _take--;
-            var _proj = _item * 2;
+            var _proj = selector(_item);
             return _proj;
         }
 
@@ -91,10 +122,7 @@ public class C
     }
 }
 ";
-            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
-                .WithLocation(markupKey: 0)
-                .WithArguments("Take -> Select -> First");
-            await VerifyCS.VerifyCodeFixAsync(source, expected, fixedSource);
+            await SatorImaging.MeticulousAnalyzer.Tests.LinqFusionGeneratedExtensionVerifier.VerifyCodeFixAsync(source, fixedSource, "LinqFusion.g.cs", generatedSource, expected, "C", 4);
         }
     }
 }

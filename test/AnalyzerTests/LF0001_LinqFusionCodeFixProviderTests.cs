@@ -26,6 +26,11 @@ public class C
     {
         return {|#0:values.Where(value => value > 0).FirstOrDefault()|};
     }
+
+    public static int Run()
+    {
+        return new C().Find(new[] { 1, -1, 2 });
+    }
 }
 ";
             var fixedSource = @"
@@ -35,9 +40,24 @@ public class C
 {
     public int Find(int[] values)
     {
-        foreach (var _item in values)
+        return values.LinqFusion_Where_FirstOrDefault(value => value > 0);
+    }
+
+    public static int Run()
+    {
+        return new C().Find(new[] { 1, -1, 2 });
+    }
+}
+";
+            var generatedSource = @"using System.Linq;
+
+public static class LinqFusionExtensions
+{
+    public static TSource LinqFusion_Where_FirstOrDefault<TSource>(this global::System.Collections.Generic.IEnumerable<TSource> source, global::System.Func<TSource, bool> predicate)
+    {
+        foreach (var _item in source)
         {
-            if (_item > 0)
+            if (predicate(_item))
             {
                 return _item;
             }
@@ -50,7 +70,14 @@ public class C
             var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
                 .WithLocation(markupKey: 0)
                 .WithArguments("Where -> FirstOrDefault");
-            await VerifyCS.VerifyCodeFixAsync(source, expected, fixedSource);
+            await LinqFusionGeneratedExtensionVerifier.VerifyCodeFixAsync(
+                source,
+                fixedSource,
+                "LinqFusion.g.cs",
+                generatedSource,
+                expected,
+                "C",
+                1);
         }
     }
 }

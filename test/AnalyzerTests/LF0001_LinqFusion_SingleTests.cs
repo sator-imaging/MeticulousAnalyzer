@@ -22,6 +22,8 @@ using System.Linq;
 
 public class C
 {
+    public static int Run() => new C().FindFive(new[] { 5, 1 });
+
     public int FindFive(int[] values)
     {
         return {|#0:values.Where(value => value == 5).Single()|};
@@ -33,13 +35,28 @@ using System.Linq;
 
 public class C
 {
+    public static int Run() => new C().FindFive(new[] { 5, 1 });
+
     public int FindFive(int[] values)
     {
-        int _result1 = default;
+        return values.LinqFusion_Where_Single(value => value == 5);
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
+                .WithLocation(markupKey: 0)
+                .WithArguments("Where -> Single");
+            var generatedSource = @"using System.Linq;
+
+public static class LinqFusionExtensions
+{
+    public static TSource LinqFusion_Where_Single<TSource>(this global::System.Collections.Generic.IEnumerable<TSource> source, global::System.Func<TSource, bool> predicate)
+    {
+        TSource _result1 = default;
         bool _found = false;
-        foreach (var _item in values)
+        foreach (var _item in source)
         {
-            if (_item == 5)
+            if (predicate(_item))
             {
                 if (_found)
                 {
@@ -60,10 +77,7 @@ public class C
     }
 }
 ";
-            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
-                .WithLocation(markupKey: 0)
-                .WithArguments("Where -> Single");
-            await VerifyCS.VerifyCodeFixAsync(source, expected, fixedSource);
+            await SatorImaging.MeticulousAnalyzer.Tests.LinqFusionGeneratedExtensionVerifier.VerifyCodeFixAsync(source, fixedSource, "LinqFusion.g.cs", generatedSource, expected, "C", 5);
         }
 
         [TestMethod]
@@ -74,6 +88,8 @@ using System.Linq;
 
 public class C
 {
+    public static int Run() => new C().FindSinglePositive(new[] { -1, 0, 7 });
+
     public int FindSinglePositive(int[] values)
     {
         return {|#0:values.Skip(1).Where(value => value > 0).Single()|};
@@ -85,12 +101,27 @@ using System.Linq;
 
 public class C
 {
+    public static int Run() => new C().FindSinglePositive(new[] { -1, 0, 7 });
+
     public int FindSinglePositive(int[] values)
     {
-        int _result1 = default;
+        return values.LinqFusion_Skip_Where_Single(1, value => value > 0);
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
+                .WithLocation(markupKey: 0)
+                .WithArguments("Skip -> Where -> Single");
+            var generatedSource = @"using System.Linq;
+
+public static class LinqFusionExtensions
+{
+    public static TSource LinqFusion_Skip_Where_Single<TSource>(this global::System.Collections.Generic.IEnumerable<TSource> source, int count, global::System.Func<TSource, bool> predicate)
+    {
+        TSource _result1 = default;
         bool _found = false;
-        int _skip = 1;
-        foreach (var _item in values)
+        int _skip = count;
+        foreach (var _item in source)
         {
             if (_skip > 0)
             {
@@ -98,7 +129,7 @@ public class C
                 continue;
             }
 
-            if (_item > 0)
+            if (predicate(_item))
             {
                 if (_found)
                 {
@@ -119,10 +150,7 @@ public class C
     }
 }
 ";
-            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
-                .WithLocation(markupKey: 0)
-                .WithArguments("Skip -> Where -> Single");
-            await VerifyCS.VerifyCodeFixAsync(source, expected, fixedSource);
+            await SatorImaging.MeticulousAnalyzer.Tests.LinqFusionGeneratedExtensionVerifier.VerifyCodeFixAsync(source, fixedSource, "LinqFusion.g.cs", generatedSource, expected, "C", 7);
         }
     }
 }

@@ -22,6 +22,8 @@ using System.Linq;
 
 public class C
 {
+    public static int Run() => new C().Find(new[] { -1, 2, 3 });
+
     public int Find(int[] values)
     {
         return {|#0:values.Where(value => value > 0).FirstOrDefault()|};
@@ -33,11 +35,26 @@ using System.Linq;
 
 public class C
 {
+    public static int Run() => new C().Find(new[] { -1, 2, 3 });
+
     public int Find(int[] values)
     {
-        foreach (var _item in values)
+        return values.LinqFusion_Where_FirstOrDefault(value => value > 0);
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
+                .WithLocation(markupKey: 0)
+                .WithArguments("Where -> FirstOrDefault");
+            var generatedSource = @"using System.Linq;
+
+public static class LinqFusionExtensions
+{
+    public static TSource LinqFusion_Where_FirstOrDefault<TSource>(this global::System.Collections.Generic.IEnumerable<TSource> source, global::System.Func<TSource, bool> predicate)
+    {
+        foreach (var _item in source)
         {
-            if (_item > 0)
+            if (predicate(_item))
             {
                 return _item;
             }
@@ -47,10 +64,7 @@ public class C
     }
 }
 ";
-            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
-                .WithLocation(markupKey: 0)
-                .WithArguments("Where -> FirstOrDefault");
-            await VerifyCS.VerifyCodeFixAsync(source, expected, fixedSource);
+            await SatorImaging.MeticulousAnalyzer.Tests.LinqFusionGeneratedExtensionVerifier.VerifyCodeFixAsync(source, fixedSource, "LinqFusion.g.cs", generatedSource, expected, "C", 2);
         }
 
         [TestMethod]
@@ -61,6 +75,8 @@ using System.Linq;
 
 public class C
 {
+    public static int Run() => new C().FindPositive(new[] { 10, -1, 3 });
+
     public int FindPositive(int[] values)
     {
         return {|#0:values.Skip(1).Where(value => value > 0).FirstOrDefault()|};
@@ -72,10 +88,25 @@ using System.Linq;
 
 public class C
 {
+    public static int Run() => new C().FindPositive(new[] { 10, -1, 3 });
+
     public int FindPositive(int[] values)
     {
-        int _skip = 1;
-        foreach (var _item in values)
+        return values.LinqFusion_Skip_Where_FirstOrDefault(1, value => value > 0);
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
+                .WithLocation(markupKey: 0)
+                .WithArguments("Skip -> Where -> FirstOrDefault");
+            var generatedSource = @"using System.Linq;
+
+public static class LinqFusionExtensions
+{
+    public static TSource LinqFusion_Skip_Where_FirstOrDefault<TSource>(this global::System.Collections.Generic.IEnumerable<TSource> source, int count, global::System.Func<TSource, bool> predicate)
+    {
+        int _skip = count;
+        foreach (var _item in source)
         {
             if (_skip > 0)
             {
@@ -83,7 +114,7 @@ public class C
                 continue;
             }
 
-            if (_item > 0)
+            if (predicate(_item))
             {
                 return _item;
             }
@@ -93,10 +124,7 @@ public class C
     }
 }
 ";
-            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
-                .WithLocation(markupKey: 0)
-                .WithArguments("Skip -> Where -> FirstOrDefault");
-            await VerifyCS.VerifyCodeFixAsync(source, expected, fixedSource);
+            await SatorImaging.MeticulousAnalyzer.Tests.LinqFusionGeneratedExtensionVerifier.VerifyCodeFixAsync(source, fixedSource, "LinqFusion.g.cs", generatedSource, expected, "C", 3);
         }
     }
 }

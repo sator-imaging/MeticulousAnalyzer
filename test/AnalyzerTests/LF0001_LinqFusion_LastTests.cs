@@ -22,6 +22,8 @@ using System.Linq;
 
 public class C
 {
+    public static int Run() => new C().LastPositive(new[] { -1, 2, 3 });
+
     public int LastPositive(int[] values)
     {
         return {|#0:values.Where(value => value > 0).Last()|};
@@ -33,13 +35,28 @@ using System.Linq;
 
 public class C
 {
+    public static int Run() => new C().LastPositive(new[] { -1, 2, 3 });
+
     public int LastPositive(int[] values)
     {
-        int _result1 = default;
+        return values.LinqFusion_Where_Last(value => value > 0);
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
+                .WithLocation(markupKey: 0)
+                .WithArguments("Where -> Last");
+            var generatedSource = @"using System.Linq;
+
+public static class LinqFusionExtensions
+{
+    public static TSource LinqFusion_Where_Last<TSource>(this global::System.Collections.Generic.IEnumerable<TSource> source, global::System.Func<TSource, bool> predicate)
+    {
+        TSource _result1 = default;
         bool _found = false;
-        foreach (var _item in values)
+        foreach (var _item in source)
         {
-            if (_item > 0)
+            if (predicate(_item))
             {
                 _result1 = _item;
                 _found = true;
@@ -55,10 +72,7 @@ public class C
     }
 }
 ";
-            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
-                .WithLocation(markupKey: 0)
-                .WithArguments("Where -> Last");
-            await VerifyCS.VerifyCodeFixAsync(source, expected, fixedSource);
+            await SatorImaging.MeticulousAnalyzer.Tests.LinqFusionGeneratedExtensionVerifier.VerifyCodeFixAsync(source, fixedSource, "LinqFusion.g.cs", generatedSource, expected, "C", 3);
         }
 
         [TestMethod]
@@ -69,6 +83,8 @@ using System.Linq;
 
 public class C
 {
+    public static int Run() => new C().FindLast(new object[] { 1, 2, 3, 4 });
+
     public int FindLast(object[] values)
     {
         return {|#0:values.OfType<int>().Take(3).Last()|};
@@ -80,14 +96,29 @@ using System.Linq;
 
 public class C
 {
+    public static int Run() => new C().FindLast(new object[] { 1, 2, 3, 4 });
+
     public int FindLast(object[] values)
     {
-        int _result1 = default;
+        return values.LinqFusion_OfType_Take_Last<object, int>(3);
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
+                .WithLocation(markupKey: 0)
+                .WithArguments("OfType -> Take -> Last");
+            var generatedSource = @"using System.Linq;
+
+public static class LinqFusionExtensions
+{
+    public static TResult LinqFusion_OfType_Take_Last<TSource, TResult>(this global::System.Collections.Generic.IEnumerable<TSource> source, int count)
+    {
+        TResult _result1 = default;
         bool _found = false;
-        int _take = 3;
-        foreach (var _item in values)
+        int _take = count;
+        foreach (var _item in source)
         {
-            if (_item is int _typed)
+            if (_item is TResult _typed)
             {
                 if (_take <= 0)
                 {
@@ -109,10 +140,7 @@ public class C
     }
 }
 ";
-            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
-                .WithLocation(markupKey: 0)
-                .WithArguments("OfType -> Take -> Last");
-            await VerifyCS.VerifyCodeFixAsync(source, expected, fixedSource);
+            await SatorImaging.MeticulousAnalyzer.Tests.LinqFusionGeneratedExtensionVerifier.VerifyCodeFixAsync(source, fixedSource, "LinqFusion.g.cs", generatedSource, expected, "C", 3);
         }
     }
 }

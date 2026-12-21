@@ -23,6 +23,8 @@ using System.Linq;
 
 public class C
 {
+    public static int Run() => new C().Double(new[] { 1, 2, 3 }).Count;
+
     public List<int> Double(int[] values)
     {
         return {|#0:values.Select(value => value * 2).ToList()|};
@@ -35,12 +37,28 @@ using System.Linq;
 
 public class C
 {
+    public static int Run() => new C().Double(new[] { 1, 2, 3 }).Count;
+
     public List<int> Double(int[] values)
     {
-        List<int> _list = new List<int>();
-        foreach (var _item in values)
+        return values.LinqFusion_Select_ToList(value => value * 2);
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
+                .WithLocation(markupKey: 0)
+                .WithArguments("Select -> ToList");
+            var generatedSource = @"using System.Collections.Generic;
+using System.Linq;
+
+public static class LinqFusionExtensions
+{
+    public static global::System.Collections.Generic.List<TResult> LinqFusion_Select_ToList<TSource, TResult>(this global::System.Collections.Generic.IEnumerable<TSource> source, global::System.Func<TSource, TResult> selector)
+    {
+        List<TResult> _list = new List<TResult>();
+        foreach (var _item in source)
         {
-            var _proj = _item * 2;
+            var _proj = selector(_item);
             _list.Add(_proj);
         }
 
@@ -48,10 +66,7 @@ public class C
     }
 }
 ";
-            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
-                .WithLocation(markupKey: 0)
-                .WithArguments("Select -> ToList");
-            await VerifyCS.VerifyCodeFixAsync(source, expected, fixedSource);
+            await SatorImaging.MeticulousAnalyzer.Tests.LinqFusionGeneratedExtensionVerifier.VerifyCodeFixAsync(source, fixedSource, "LinqFusion.g.cs", generatedSource, expected, "C", 3);
         }
 
         [TestMethod]
@@ -63,6 +78,8 @@ using System.Linq;
 
 public class C
 {
+    public static int Run() => new C().DoubleAfterFirst(new[] { 1, 2, 3 }).Count;
+
     public List<int> DoubleAfterFirst(int[] values)
     {
         return {|#0:values.Select(value => value * 2).Skip(1).ToList()|};
@@ -75,13 +92,29 @@ using System.Linq;
 
 public class C
 {
+    public static int Run() => new C().DoubleAfterFirst(new[] { 1, 2, 3 }).Count;
+
     public List<int> DoubleAfterFirst(int[] values)
     {
-        List<int> _list = new List<int>();
-        int _skip = 1;
-        foreach (var _item in values)
+        return values.LinqFusion_Select_Skip_ToList(value => value * 2, 1);
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
+                .WithLocation(markupKey: 0)
+                .WithArguments("Select -> Skip -> ToList");
+            var generatedSource = @"using System.Collections.Generic;
+using System.Linq;
+
+public static class LinqFusionExtensions
+{
+    public static global::System.Collections.Generic.List<TResult> LinqFusion_Select_Skip_ToList<TSource, TResult>(this global::System.Collections.Generic.IEnumerable<TSource> source, global::System.Func<TSource, TResult> selector, int count)
+    {
+        List<TResult> _list = new List<TResult>();
+        int _skip = count;
+        foreach (var _item in source)
         {
-            var _proj = _item * 2;
+            var _proj = selector(_item);
             if (_skip > 0)
             {
                 _skip--;
@@ -95,10 +128,7 @@ public class C
     }
 }
 ";
-            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
-                .WithLocation(markupKey: 0)
-                .WithArguments("Select -> Skip -> ToList");
-            await VerifyCS.VerifyCodeFixAsync(source, expected, fixedSource);
+            await SatorImaging.MeticulousAnalyzer.Tests.LinqFusionGeneratedExtensionVerifier.VerifyCodeFixAsync(source, fixedSource, "LinqFusion.g.cs", generatedSource, expected, "C", 2);
         }
     }
 }

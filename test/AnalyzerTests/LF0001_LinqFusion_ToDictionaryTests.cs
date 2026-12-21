@@ -24,6 +24,8 @@ using System.Linq;
 
 public class C
 {
+    public static int Run() => new C().PositiveByValue(new[] { -1, 2, 3 }).Count;
+
     public Dictionary<int, int> PositiveByValue(int[] values)
     {
         return {|#0:values.Where(value => value > 0).ToDictionary(value => value)|};
@@ -36,14 +38,30 @@ using System.Linq;
 
 public class C
 {
+    public static int Run() => new C().PositiveByValue(new[] { -1, 2, 3 }).Count;
+
     public Dictionary<int, int> PositiveByValue(int[] values)
     {
-        Dictionary<int, int> _dict = new Dictionary<int, int>();
-        foreach (var _item in values)
+        return values.LinqFusion_Where_ToDictionary(value => value > 0, value => value);
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
+                .WithLocation(markupKey: 0)
+                .WithArguments("Where -> ToDictionary");
+            var generatedSource = @"using System;
+using System.Collections.Generic;
+
+public static class LinqFusionExtensions
+{
+    public static global::System.Collections.Generic.Dictionary<TKey, TSource> LinqFusion_Where_ToDictionary<TSource, TKey>(this global::System.Collections.Generic.IEnumerable<TSource> source, global::System.Func<TSource, bool> predicate, global::System.Func<TSource, TKey> keySelector)
+    {
+        Dictionary<TKey, TSource> _dict = new Dictionary<TKey, TSource>();
+        foreach (var _item in source)
         {
-            if (_item > 0)
+            if (predicate(_item))
             {
-                _dict.Add(_item, _item);
+                _dict.Add(keySelector(_item), _item);
             }
         }
 
@@ -51,10 +69,7 @@ public class C
     }
 }
 ";
-            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
-                .WithLocation(markupKey: 0)
-                .WithArguments("Where -> ToDictionary");
-            await VerifyCS.VerifyCodeFixAsync(source, expected, fixedSource);
+            await LinqFusionGeneratedExtensionVerifier.VerifyCodeFixAsync(source, fixedSource, "LinqFusion.g.cs", generatedSource, expected, "C", 2);
         }
 
         [TestMethod]
@@ -66,6 +81,8 @@ using System.Linq;
 
 public class C
 {
+    public static int Run() => new C().MapPositive(new[] { -1, 2, 3 }).Count;
+
     public Dictionary<int, int> MapPositive(int[] values)
     {
         return {|#0:values.Skip(1).Where(value => value > 0).ToDictionary(value => value)|};
@@ -78,11 +95,27 @@ using System.Linq;
 
 public class C
 {
+    public static int Run() => new C().MapPositive(new[] { -1, 2, 3 }).Count;
+
     public Dictionary<int, int> MapPositive(int[] values)
     {
-        Dictionary<int, int> _dict = new Dictionary<int, int>();
-        int _skip = 1;
-        foreach (var _item in values)
+        return values.LinqFusion_Skip_Where_ToDictionary(1, value => value > 0, value => value);
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
+                .WithLocation(markupKey: 0)
+                .WithArguments("Skip -> Where -> ToDictionary");
+            var generatedSource = @"using System;
+using System.Collections.Generic;
+
+public static class LinqFusionExtensions
+{
+    public static global::System.Collections.Generic.Dictionary<TKey, TSource> LinqFusion_Skip_Where_ToDictionary<TSource, TKey>(this global::System.Collections.Generic.IEnumerable<TSource> source, int count, global::System.Func<TSource, bool> predicate, global::System.Func<TSource, TKey> keySelector)
+    {
+        Dictionary<TKey, TSource> _dict = new Dictionary<TKey, TSource>();
+        int _skip = count;
+        foreach (var _item in source)
         {
             if (_skip > 0)
             {
@@ -90,9 +123,9 @@ public class C
                 continue;
             }
 
-            if (_item > 0)
+            if (predicate(_item))
             {
-                _dict.Add(_item, _item);
+                _dict.Add(keySelector(_item), _item);
             }
         }
 
@@ -100,10 +133,7 @@ public class C
     }
 }
 ";
-            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
-                .WithLocation(markupKey: 0)
-                .WithArguments("Skip -> Where -> ToDictionary");
-            await VerifyCS.VerifyCodeFixAsync(source, expected, fixedSource);
+            await LinqFusionGeneratedExtensionVerifier.VerifyCodeFixAsync(source, fixedSource, "LinqFusion.g.cs", generatedSource, expected, "C", 2);
         }
     }
 }

@@ -22,6 +22,8 @@ using System.Linq;
 
 public class C
 {
+    public static long Run() => new C().CountPositive(new[] { -1, 2, 3 });
+
     public long CountPositive(int[] values)
     {
         return {|#0:values.Where(value => value > 0).LongCount()|};
@@ -33,12 +35,27 @@ using System.Linq;
 
 public class C
 {
+    public static long Run() => new C().CountPositive(new[] { -1, 2, 3 });
+
     public long CountPositive(int[] values)
     {
+        return values.LinqFusion_Where_LongCount(value => value > 0);
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
+                .WithLocation(markupKey: 0)
+                .WithArguments("Where -> LongCount");
+            var generatedSource = @"using System.Linq;
+
+public static class LinqFusionExtensions
+{
+    public static long LinqFusion_Where_LongCount<TSource>(this global::System.Collections.Generic.IEnumerable<TSource> source, global::System.Func<TSource, bool> predicate)
+    {
         long _count = 0L;
-        foreach (var _item in values)
+        foreach (var _item in source)
         {
-            if (_item > 0)
+            if (predicate(_item))
             {
                 _count++;
             }
@@ -48,10 +65,7 @@ public class C
     }
 }
 ";
-            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
-                .WithLocation(markupKey: 0)
-                .WithArguments("Where -> LongCount");
-            await VerifyCS.VerifyCodeFixAsync(source, expected, fixedSource);
+            await SatorImaging.MeticulousAnalyzer.Tests.LinqFusionGeneratedExtensionVerifier.VerifyCodeFixAsync(source, fixedSource, "LinqFusion.g.cs", generatedSource, expected, "C", 2L);
         }
 
         [TestMethod]
@@ -62,6 +76,8 @@ using System.Linq;
 
 public class C
 {
+    public static long Run() => new C().CountMiddle(new[] { 1, 2, 3, 4, 5, 6 });
+
     public long CountMiddle(int[] values)
     {
         return {|#0:values.Skip(1).Take(4).LongCount()|};
@@ -73,12 +89,27 @@ using System.Linq;
 
 public class C
 {
+    public static long Run() => new C().CountMiddle(new[] { 1, 2, 3, 4, 5, 6 });
+
     public long CountMiddle(int[] values)
     {
+        return values.LinqFusion_Skip_Take_LongCount(1, 4);
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
+                .WithLocation(markupKey: 0)
+                .WithArguments("Skip -> Take -> LongCount");
+            var generatedSource = @"using System.Linq;
+
+public static class LinqFusionExtensions
+{
+    public static long LinqFusion_Skip_Take_LongCount<TSource>(this global::System.Collections.Generic.IEnumerable<TSource> source, int count, int count1)
+    {
         long _count = 0L;
-        int _skip = 1;
-        int _take = 4;
-        foreach (var _item in values)
+        int _skip = count;
+        int _take = count1;
+        foreach (var _item in source)
         {
             if (_skip > 0)
             {
@@ -99,10 +130,7 @@ public class C
     }
 }
 ";
-            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
-                .WithLocation(markupKey: 0)
-                .WithArguments("Skip -> Take -> LongCount");
-            await VerifyCS.VerifyCodeFixAsync(source, expected, fixedSource);
+            await SatorImaging.MeticulousAnalyzer.Tests.LinqFusionGeneratedExtensionVerifier.VerifyCodeFixAsync(source, fixedSource, "LinqFusion.g.cs", generatedSource, expected, "C", 4L);
         }
     }
 }

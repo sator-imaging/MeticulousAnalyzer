@@ -24,6 +24,8 @@ using System.Linq;
 
 public class C
 {
+    public static int Run() => new C().WithFallback(new[] { -1 })[0];
+
     public List<int> WithFallback(int[] values)
     {
         return {|#0:values.Where(value => value > 0).DefaultIfEmpty(1).ToList()|};
@@ -36,13 +38,29 @@ using System.Linq;
 
 public class C
 {
+    public static int Run() => new C().WithFallback(new[] { -1 })[0];
+
     public List<int> WithFallback(int[] values)
     {
-        List<int> _list = new List<int>();
+        return values.LinqFusion_Where_DefaultIfEmpty_ToList(value => value > 0, 1);
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
+                .WithLocation(markupKey: 0)
+                .WithArguments("Where -> DefaultIfEmpty -> ToList");
+            var generatedSource = @"using System.Collections.Generic;
+using System.Linq;
+
+public static class LinqFusionExtensions
+{
+    public static List<TSource> LinqFusion_Where_DefaultIfEmpty_ToList<TSource>(this IEnumerable<TSource> source, global::System.Func<TSource, bool> predicate, TSource defaultValue)
+    {
+        List<TSource> _list = new List<TSource>();
         bool _hasAny = false;
-        foreach (var _item in values)
+        foreach (var _item in source)
         {
-            if (_item > 0)
+            if (predicate(_item))
             {
                 _hasAny = true;
                 _list.Add(_item);
@@ -51,17 +69,14 @@ public class C
 
         if (!_hasAny)
         {
-            _list.Add(1);
+            _list.Add(defaultValue);
         }
 
         return _list;
     }
 }
 ";
-            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
-                .WithLocation(markupKey: 0)
-                .WithArguments("Where -> DefaultIfEmpty -> ToList");
-            await VerifyCS.VerifyCodeFixAsync(source, expected, fixedSource);
+            await SatorImaging.MeticulousAnalyzer.Tests.LinqFusionGeneratedExtensionVerifier.VerifyCodeFixAsync(source, fixedSource, "LinqFusion.g.cs", generatedSource, expected, "C", 1);
         }
 
         [TestMethod]
@@ -73,6 +88,8 @@ using System.Linq;
 
 public class C
 {
+    public static int Run() => new C().PositiveOrDefault(new[] { -1 })[0];
+
     public List<int> PositiveOrDefault(int[] values)
     {
         return {|#0:values.Where(value => value > 0).DefaultIfEmpty(9).ToList()|};
@@ -85,13 +102,29 @@ using System.Linq;
 
 public class C
 {
+    public static int Run() => new C().PositiveOrDefault(new[] { -1 })[0];
+
     public List<int> PositiveOrDefault(int[] values)
     {
-        List<int> _list = new List<int>();
+        return values.LinqFusion_Where_DefaultIfEmpty_ToList(value => value > 0, 9);
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
+                .WithLocation(markupKey: 0)
+                .WithArguments("Where -> DefaultIfEmpty -> ToList");
+            var generatedSource = @"using System.Collections.Generic;
+using System.Linq;
+
+public static class LinqFusionExtensions
+{
+    public static List<TSource> LinqFusion_Where_DefaultIfEmpty_ToList<TSource>(this IEnumerable<TSource> source, global::System.Func<TSource, bool> predicate, TSource defaultValue)
+    {
+        List<TSource> _list = new List<TSource>();
         bool _hasAny = false;
-        foreach (var _item in values)
+        foreach (var _item in source)
         {
-            if (_item > 0)
+            if (predicate(_item))
             {
                 _hasAny = true;
                 _list.Add(_item);
@@ -100,17 +133,14 @@ public class C
 
         if (!_hasAny)
         {
-            _list.Add(9);
+            _list.Add(defaultValue);
         }
 
         return _list;
     }
 }
 ";
-            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
-                .WithLocation(markupKey: 0)
-                .WithArguments("Where -> DefaultIfEmpty -> ToList");
-            await VerifyCS.VerifyCodeFixAsync(source, expected, fixedSource);
+            await SatorImaging.MeticulousAnalyzer.Tests.LinqFusionGeneratedExtensionVerifier.VerifyCodeFixAsync(source, fixedSource, "LinqFusion.g.cs", generatedSource, expected, "C", 9);
         }
     }
 }

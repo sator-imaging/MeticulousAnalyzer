@@ -22,6 +22,8 @@ using System.Linq;
 
 public class C
 {
+    public static bool Run() => new C().Exists(new[] { -1, 2 });
+
     public bool Exists(int[] values)
     {
         return {|#0:values.Where(value => value > 0).Any()|};
@@ -33,11 +35,26 @@ using System.Linq;
 
 public class C
 {
+    public static bool Run() => new C().Exists(new[] { -1, 2 });
+
     public bool Exists(int[] values)
     {
-        foreach (var _item in values)
+        return values.LinqFusion_Where_Any(value => value > 0);
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
+                .WithLocation(markupKey: 0)
+                .WithArguments("Where -> Any");
+            var generatedSource = @"using System.Linq;
+
+public static class LinqFusionExtensions
+{
+    public static bool LinqFusion_Where_Any<TSource>(this global::System.Collections.Generic.IEnumerable<TSource> source, global::System.Func<TSource, bool> predicate)
+    {
+        foreach (var _item in source)
         {
-            if (_item > 0)
+            if (predicate(_item))
             {
                 return true;
             }
@@ -47,10 +64,7 @@ public class C
     }
 }
 ";
-            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
-                .WithLocation(markupKey: 0)
-                .WithArguments("Where -> Any");
-            await VerifyCS.VerifyCodeFixAsync(source, expected, fixedSource);
+            await SatorImaging.MeticulousAnalyzer.Tests.LinqFusionGeneratedExtensionVerifier.VerifyCodeFixAsync(source, fixedSource, "LinqFusion.g.cs", generatedSource, expected, "C", true);
         }
 
         [TestMethod]
@@ -61,6 +75,8 @@ using System.Linq;
 
 public class C
 {
+    public static bool Run() => new C().ExistsBeforeLimit(new[] { 0, 5, 12 });
+
     public bool ExistsBeforeLimit(int[] values)
     {
         return {|#0:values.Skip(1).TakeWhile(value => value < 10).Any()|};
@@ -72,10 +88,25 @@ using System.Linq;
 
 public class C
 {
+    public static bool Run() => new C().ExistsBeforeLimit(new[] { 0, 5, 12 });
+
     public bool ExistsBeforeLimit(int[] values)
     {
-        int _skip = 1;
-        foreach (var _item in values)
+        return values.LinqFusion_Skip_TakeWhile_Any(1, value => value < 10);
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
+                .WithLocation(markupKey: 0)
+                .WithArguments("Skip -> TakeWhile -> Any");
+            var generatedSource = @"using System.Linq;
+
+public static class LinqFusionExtensions
+{
+    public static bool LinqFusion_Skip_TakeWhile_Any<TSource>(this global::System.Collections.Generic.IEnumerable<TSource> source, int count, global::System.Func<TSource, bool> predicate)
+    {
+        int _skip = count;
+        foreach (var _item in source)
         {
             if (_skip > 0)
             {
@@ -83,7 +114,7 @@ public class C
                 continue;
             }
 
-            if (!(_item < 10))
+            if (!(predicate(_item)))
             {
                 break;
             }
@@ -95,10 +126,7 @@ public class C
     }
 }
 ";
-            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
-                .WithLocation(markupKey: 0)
-                .WithArguments("Skip -> TakeWhile -> Any");
-            await VerifyCS.VerifyCodeFixAsync(source, expected, fixedSource);
+            await SatorImaging.MeticulousAnalyzer.Tests.LinqFusionGeneratedExtensionVerifier.VerifyCodeFixAsync(source, fixedSource, "LinqFusion.g.cs", generatedSource, expected, "C", true);
         }
     }
 }

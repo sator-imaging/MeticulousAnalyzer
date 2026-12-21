@@ -24,6 +24,8 @@ using System.Linq;
 
 public class C
 {
+    public static int Run() => new C().AfterTen(new[] { 1, 10, 11, 12 }).Count;
+
     public List<int> AfterTen(int[] values)
     {
         return {|#0:values.SkipWhile(value => value < 10).ToList()|};
@@ -36,15 +38,31 @@ using System.Linq;
 
 public class C
 {
+    public static int Run() => new C().AfterTen(new[] { 1, 10, 11, 12 }).Count;
+
     public List<int> AfterTen(int[] values)
     {
-        List<int> _list = new List<int>();
+        return values.LinqFusion_SkipWhile_ToList(value => value < 10);
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
+                .WithLocation(markupKey: 0)
+                .WithArguments("SkipWhile -> ToList");
+            var generatedSource = @"using System;
+using System.Collections.Generic;
+
+public static class LinqFusionExtensions
+{
+    public static global::System.Collections.Generic.List<TSource> LinqFusion_SkipWhile_ToList<TSource>(this global::System.Collections.Generic.IEnumerable<TSource> source, global::System.Func<TSource, bool> predicate)
+    {
+        List<TSource> _list = new List<TSource>();
         bool _skipping = true;
-        foreach (var _item in values)
+        foreach (var _item in source)
         {
             if (_skipping)
             {
-                if (_item < 10)
+                if (predicate(_item))
                 {
                     continue;
                 }
@@ -59,10 +77,7 @@ public class C
     }
 }
 ";
-            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
-                .WithLocation(markupKey: 0)
-                .WithArguments("SkipWhile -> ToList");
-            await VerifyCS.VerifyCodeFixAsync(source, expected, fixedSource);
+            await LinqFusionGeneratedExtensionVerifier.VerifyCodeFixAsync(source, fixedSource, "LinqFusion.g.cs", generatedSource, expected, "C", 3);
         }
 
         [TestMethod]
@@ -74,6 +89,8 @@ using System.Linq;
 
 public class C
 {
+    public static int Run() => new C().SkipUntilThree(new[] { 1, 2, 3, 4, 5, 6, 7 }).Count;
+
     public List<int> SkipUntilThree(int[] values)
     {
         return {|#0:values.Take(6).SkipWhile(value => value < 3).ToList()|};
@@ -86,12 +103,28 @@ using System.Linq;
 
 public class C
 {
+    public static int Run() => new C().SkipUntilThree(new[] { 1, 2, 3, 4, 5, 6, 7 }).Count;
+
     public List<int> SkipUntilThree(int[] values)
     {
-        List<int> _list = new List<int>();
-        int _take = 6;
+        return values.LinqFusion_Take_SkipWhile_ToList(6, value => value < 3);
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
+                .WithLocation(markupKey: 0)
+                .WithArguments("Take -> SkipWhile -> ToList");
+            var generatedSource = @"using System;
+using System.Collections.Generic;
+
+public static class LinqFusionExtensions
+{
+    public static global::System.Collections.Generic.List<TSource> LinqFusion_Take_SkipWhile_ToList<TSource>(this global::System.Collections.Generic.IEnumerable<TSource> source, int count, global::System.Func<TSource, bool> predicate)
+    {
+        List<TSource> _list = new List<TSource>();
+        int _take = count;
         bool _skipping = true;
-        foreach (var _item in values)
+        foreach (var _item in source)
         {
             if (_take <= 0)
             {
@@ -101,7 +134,7 @@ public class C
             _take--;
             if (_skipping)
             {
-                if (_item < 3)
+                if (predicate(_item))
                 {
                     continue;
                 }
@@ -116,10 +149,7 @@ public class C
     }
 }
 ";
-            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
-                .WithLocation(markupKey: 0)
-                .WithArguments("Take -> SkipWhile -> ToList");
-            await VerifyCS.VerifyCodeFixAsync(source, expected, fixedSource);
+            await LinqFusionGeneratedExtensionVerifier.VerifyCodeFixAsync(source, fixedSource, "LinqFusion.g.cs", generatedSource, expected, "C", 4);
         }
     }
 }

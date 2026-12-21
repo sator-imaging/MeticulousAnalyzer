@@ -22,6 +22,8 @@ using System.Linq;
 
 public class C
 {
+    public static int Run() => new C().Count(new[] { -1, 2, 101 });
+
     public int Count(int[] values)
     {
         return {|#0:values.Where(value => value > 0).Where(value => value < 100).FirstOrDefault()|};
@@ -33,13 +35,28 @@ using System.Linq;
 
 public class C
 {
+    public static int Run() => new C().Count(new[] { -1, 2, 101 });
+
     public int Count(int[] values)
     {
-        foreach (var _item in values)
+        return values.LinqFusion_Where_Where_FirstOrDefault(value => value > 0, value => value < 100);
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
+                .WithLocation(markupKey: 0)
+                .WithArguments("Where -> Where -> FirstOrDefault");
+            var generatedSource = @"using System;
+
+public static class LinqFusionExtensions
+{
+    public static TSource LinqFusion_Where_Where_FirstOrDefault<TSource>(this global::System.Collections.Generic.IEnumerable<TSource> source, global::System.Func<TSource, bool> predicate, global::System.Func<TSource, bool> predicate1)
+    {
+        foreach (var _item in source)
         {
-            if (_item > 0)
+            if (predicate(_item))
             {
-                if (_item < 100)
+                if (predicate1(_item))
                 {
                     return _item;
                 }
@@ -50,10 +67,7 @@ public class C
     }
 }
 ";
-            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
-                .WithLocation(markupKey: 0)
-                .WithArguments("Where -> Where -> FirstOrDefault");
-            await VerifyCS.VerifyCodeFixAsync(source, expected, fixedSource);
+            await LinqFusionGeneratedExtensionVerifier.VerifyCodeFixAsync(source, fixedSource, "LinqFusion.g.cs", generatedSource, expected, "C", 2);
         }
 
         [TestMethod]
@@ -65,6 +79,8 @@ using System.Linq;
 
 public class C
 {
+    public static int Run() => new C().EvenValues(new[] { 1, 2, 3, 4, 8, 9 }).Count;
+
     public List<int> EvenValues(int[] values)
     {
         return {|#0:values.SkipWhile(value => value < 2).TakeWhile(value => value < 8).Where(value => value % 2 == 0).ToList()|};
@@ -77,15 +93,34 @@ using System.Linq;
 
 public class C
 {
+    public static int Run() => new C().EvenValues(new[] { 1, 2, 3, 4, 8, 9 }).Count;
+
     public List<int> EvenValues(int[] values)
     {
-        List<int> _list = new List<int>();
+        return values.LinqFusion_SkipWhile_TakeWhile_Where_ToList(
+            value => value < 2,
+            value => value < 8,
+            value => value % 2 == 0);
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
+                .WithLocation(markupKey: 0)
+                .WithArguments("SkipWhile -> TakeWhile -> Where -> ToList");
+            var generatedSource = @"using System;
+using System.Collections.Generic;
+
+public static class LinqFusionExtensions
+{
+    public static global::System.Collections.Generic.List<TSource> LinqFusion_SkipWhile_TakeWhile_Where_ToList<TSource>(this global::System.Collections.Generic.IEnumerable<TSource> source, global::System.Func<TSource, bool> predicate, global::System.Func<TSource, bool> predicate1, global::System.Func<TSource, bool> predicate2)
+    {
+        List<TSource> _list = new List<TSource>();
         bool _skipping = true;
-        foreach (var _item in values)
+        foreach (var _item in source)
         {
             if (_skipping)
             {
-                if (_item < 2)
+                if (predicate(_item))
                 {
                     continue;
                 }
@@ -93,12 +128,12 @@ public class C
                 _skipping = false;
             }
 
-            if (!(_item < 8))
+            if (!predicate1(_item))
             {
                 break;
             }
 
-            if (_item % 2 == 0)
+            if (predicate2(_item))
             {
                 _list.Add(_item);
             }
@@ -108,10 +143,7 @@ public class C
     }
 }
 ";
-            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
-                .WithLocation(markupKey: 0)
-                .WithArguments("SkipWhile -> TakeWhile -> Where -> ToList");
-            await VerifyCS.VerifyCodeFixAsync(source, expected, fixedSource);
+            await LinqFusionGeneratedExtensionVerifier.VerifyCodeFixAsync(source, fixedSource, "LinqFusion.g.cs", generatedSource, expected, "C", 2);
         }
     }
 }

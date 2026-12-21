@@ -22,6 +22,8 @@ using System.Linq;
 
 public class C
 {
+    public static int Run() => new C().AtFirstPositive(new[] { -1, 2, 3 });
+
     public int AtFirstPositive(int[] values)
     {
         return {|#0:values.Where(value => value > 0).ElementAtOrDefault(0)|};
@@ -33,13 +35,28 @@ using System.Linq;
 
 public class C
 {
+    public static int Run() => new C().AtFirstPositive(new[] { -1, 2, 3 });
+
     public int AtFirstPositive(int[] values)
     {
-        int _targetIndex = 0;
+        return values.LinqFusion_Where_ElementAtOrDefault(value => value > 0, 0);
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
+                .WithLocation(markupKey: 0)
+                .WithArguments("Where -> ElementAtOrDefault");
+            var generatedSource = @"using System.Linq;
+
+public static class LinqFusionExtensions
+{
+    public static TSource LinqFusion_Where_ElementAtOrDefault<TSource>(this global::System.Collections.Generic.IEnumerable<TSource> source, global::System.Func<TSource, bool> predicate, int index)
+    {
+        int _targetIndex = index;
         int _currentIndex = 0;
-        foreach (var _item in values)
+        foreach (var _item in source)
         {
-            if (_item > 0)
+            if (predicate(_item))
             {
                 if (_currentIndex == _targetIndex)
                 {
@@ -54,10 +71,7 @@ public class C
     }
 }
 ";
-            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
-                .WithLocation(markupKey: 0)
-                .WithArguments("Where -> ElementAtOrDefault");
-            await VerifyCS.VerifyCodeFixAsync(source, expected, fixedSource);
+            await SatorImaging.MeticulousAnalyzer.Tests.LinqFusionGeneratedExtensionVerifier.VerifyCodeFixAsync(source, fixedSource, "LinqFusion.g.cs", generatedSource, expected, "C", 2);
         }
 
         [TestMethod]
@@ -68,6 +82,8 @@ using System.Linq;
 
 public class C
 {
+    public static int Run() => new C().ValueAt(new[] { -1, 2, 3 });
+
     public int ValueAt(int[] values)
     {
         return {|#0:values.Skip(1).Where(value => value > 0).ElementAtOrDefault(1)|};
@@ -79,12 +95,27 @@ using System.Linq;
 
 public class C
 {
+    public static int Run() => new C().ValueAt(new[] { -1, 2, 3 });
+
     public int ValueAt(int[] values)
     {
-        int _targetIndex = 1;
+        return values.LinqFusion_Skip_Where_ElementAtOrDefault(1, value => value > 0, 1);
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
+                .WithLocation(markupKey: 0)
+                .WithArguments("Skip -> Where -> ElementAtOrDefault");
+            var generatedSource = @"using System.Linq;
+
+public static class LinqFusionExtensions
+{
+    public static TSource LinqFusion_Skip_Where_ElementAtOrDefault<TSource>(this global::System.Collections.Generic.IEnumerable<TSource> source, int count, global::System.Func<TSource, bool> predicate, int index)
+    {
+        int _targetIndex = index;
         int _currentIndex = 0;
-        int _skip = 1;
-        foreach (var _item in values)
+        int _skip = count;
+        foreach (var _item in source)
         {
             if (_skip > 0)
             {
@@ -92,7 +123,7 @@ public class C
                 continue;
             }
 
-            if (_item > 0)
+            if (predicate(_item))
             {
                 if (_currentIndex == _targetIndex)
                 {
@@ -107,10 +138,7 @@ public class C
     }
 }
 ";
-            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
-                .WithLocation(markupKey: 0)
-                .WithArguments("Skip -> Where -> ElementAtOrDefault");
-            await VerifyCS.VerifyCodeFixAsync(source, expected, fixedSource);
+            await SatorImaging.MeticulousAnalyzer.Tests.LinqFusionGeneratedExtensionVerifier.VerifyCodeFixAsync(source, fixedSource, "LinqFusion.g.cs", generatedSource, expected, "C", 3);
         }
     }
 }

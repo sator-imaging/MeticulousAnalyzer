@@ -22,6 +22,8 @@ using System.Linq;
 
 public class C
 {
+    public static int Run() => new C().LastPositive(new[] { -1, 2, 3 });
+
     public int LastPositive(int[] values)
     {
         return {|#0:values.Where(value => value > 0).LastOrDefault()|};
@@ -33,13 +35,28 @@ using System.Linq;
 
 public class C
 {
+    public static int Run() => new C().LastPositive(new[] { -1, 2, 3 });
+
     public int LastPositive(int[] values)
     {
-        int _result1 = default;
+        return values.LinqFusion_Where_LastOrDefault(value => value > 0);
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
+                .WithLocation(markupKey: 0)
+                .WithArguments("Where -> LastOrDefault");
+            var generatedSource = @"using System.Linq;
+
+public static class LinqFusionExtensions
+{
+    public static TSource LinqFusion_Where_LastOrDefault<TSource>(this global::System.Collections.Generic.IEnumerable<TSource> source, global::System.Func<TSource, bool> predicate)
+    {
+        TSource _result1 = default;
         bool _found = false;
-        foreach (var _item in values)
+        foreach (var _item in source)
         {
-            if (_item > 0)
+            if (predicate(_item))
             {
                 _result1 = _item;
                 _found = true;
@@ -50,10 +67,7 @@ public class C
     }
 }
 ";
-            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
-                .WithLocation(markupKey: 0)
-                .WithArguments("Where -> LastOrDefault");
-            await VerifyCS.VerifyCodeFixAsync(source, expected, fixedSource);
+            await SatorImaging.MeticulousAnalyzer.Tests.LinqFusionGeneratedExtensionVerifier.VerifyCodeFixAsync(source, fixedSource, "LinqFusion.g.cs", generatedSource, expected, "C", 3);
         }
 
         [TestMethod]
@@ -64,6 +78,8 @@ using System.Linq;
 
 public class C
 {
+    public static int Run() => new C().FindLastBeforeLimit(new[] { 10, 2, 3, 10, 5 });
+
     public int FindLastBeforeLimit(int[] values)
     {
         return {|#0:values.Skip(1).TakeWhile(value => value < 10).LastOrDefault()|};
@@ -75,12 +91,27 @@ using System.Linq;
 
 public class C
 {
+    public static int Run() => new C().FindLastBeforeLimit(new[] { 10, 2, 3, 10, 5 });
+
     public int FindLastBeforeLimit(int[] values)
     {
-        int _result1 = default;
+        return values.LinqFusion_Skip_TakeWhile_LastOrDefault(1, value => value < 10);
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
+                .WithLocation(markupKey: 0)
+                .WithArguments("Skip -> TakeWhile -> LastOrDefault");
+            var generatedSource = @"using System.Linq;
+
+public static class LinqFusionExtensions
+{
+    public static TSource LinqFusion_Skip_TakeWhile_LastOrDefault<TSource>(this global::System.Collections.Generic.IEnumerable<TSource> source, int count, global::System.Func<TSource, bool> predicate)
+    {
+        TSource _result1 = default;
         bool _found = false;
-        int _skip = 1;
-        foreach (var _item in values)
+        int _skip = count;
+        foreach (var _item in source)
         {
             if (_skip > 0)
             {
@@ -88,7 +119,7 @@ public class C
                 continue;
             }
 
-            if (!(_item < 10))
+            if (!(predicate(_item)))
             {
                 break;
             }
@@ -101,10 +132,7 @@ public class C
     }
 }
 ";
-            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
-                .WithLocation(markupKey: 0)
-                .WithArguments("Skip -> TakeWhile -> LastOrDefault");
-            await VerifyCS.VerifyCodeFixAsync(source, expected, fixedSource);
+            await SatorImaging.MeticulousAnalyzer.Tests.LinqFusionGeneratedExtensionVerifier.VerifyCodeFixAsync(source, fixedSource, "LinqFusion.g.cs", generatedSource, expected, "C", 3);
         }
     }
 }

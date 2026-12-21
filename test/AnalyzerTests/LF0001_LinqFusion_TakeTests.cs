@@ -24,6 +24,8 @@ using System.Linq;
 
 public class C
 {
+    public static int Run() => new C().FirstThree(new[] { -1, 2, 3, 4 }).Count;
+
     public List<int> FirstThree(int[] values)
     {
         return {|#0:values.Where(value => value > 0).Take(3).ToList()|};
@@ -36,13 +38,29 @@ using System.Linq;
 
 public class C
 {
+    public static int Run() => new C().FirstThree(new[] { -1, 2, 3, 4 }).Count;
+
     public List<int> FirstThree(int[] values)
     {
-        List<int> _list = new List<int>();
-        int _take = 3;
-        foreach (var _item in values)
+        return values.LinqFusion_Where_Take_ToList(value => value > 0, 3);
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
+                .WithLocation(markupKey: 0)
+                .WithArguments("Where -> Take -> ToList");
+            var generatedSource = @"using System;
+using System.Collections.Generic;
+
+public static class LinqFusionExtensions
+{
+    public static global::System.Collections.Generic.List<TSource> LinqFusion_Where_Take_ToList<TSource>(this global::System.Collections.Generic.IEnumerable<TSource> source, global::System.Func<TSource, bool> predicate, int count)
+    {
+        List<TSource> _list = new List<TSource>();
+        int _take = count;
+        foreach (var _item in source)
         {
-            if (_item > 0)
+            if (predicate(_item))
             {
                 if (_take <= 0)
                 {
@@ -58,10 +76,7 @@ public class C
     }
 }
 ";
-            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
-                .WithLocation(markupKey: 0)
-                .WithArguments("Where -> Take -> ToList");
-            await VerifyCS.VerifyCodeFixAsync(source, expected, fixedSource);
+            await LinqFusionGeneratedExtensionVerifier.VerifyCodeFixAsync(source, fixedSource, "LinqFusion.g.cs", generatedSource, expected, "C", 3);
         }
 
         [TestMethod]
@@ -73,6 +88,8 @@ using System.Linq;
 
 public class C
 {
+    public static int Run() => new C().TakeAfterFirst(new[] { 1, 2, 3, 4, 5 }).Count;
+
     public List<int> TakeAfterFirst(int[] values)
     {
         return {|#0:values.Skip(1).Take(3).ToList()|};
@@ -85,12 +102,27 @@ using System.Linq;
 
 public class C
 {
+    public static int Run() => new C().TakeAfterFirst(new[] { 1, 2, 3, 4, 5 }).Count;
+
     public List<int> TakeAfterFirst(int[] values)
     {
-        List<int> _list = new List<int>();
-        int _skip = 1;
-        int _take = 3;
-        foreach (var _item in values)
+        return values.LinqFusion_Skip_Take_ToList(1, 3);
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
+                .WithLocation(markupKey: 0)
+                .WithArguments("Skip -> Take -> ToList");
+            var generatedSource = @"using System.Collections.Generic;
+
+public static class LinqFusionExtensions
+{
+    public static global::System.Collections.Generic.List<TSource> LinqFusion_Skip_Take_ToList<TSource>(this global::System.Collections.Generic.IEnumerable<TSource> source, int count, int count1)
+    {
+        List<TSource> _list = new List<TSource>();
+        int _skip = count;
+        int _take = count1;
+        foreach (var _item in source)
         {
             if (_skip > 0)
             {
@@ -111,10 +143,7 @@ public class C
     }
 }
 ";
-            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
-                .WithLocation(markupKey: 0)
-                .WithArguments("Skip -> Take -> ToList");
-            await VerifyCS.VerifyCodeFixAsync(source, expected, fixedSource);
+            await LinqFusionGeneratedExtensionVerifier.VerifyCodeFixAsync(source, fixedSource, "LinqFusion.g.cs", generatedSource, expected, "C", 3);
         }
     }
 }

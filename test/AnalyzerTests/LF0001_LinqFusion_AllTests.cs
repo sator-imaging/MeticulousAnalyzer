@@ -22,6 +22,8 @@ using System.Linq;
 
 public class C
 {
+    public static bool Run() => new C().AllBelowLimit(new[] { -1, 2, 101 });
+
     public bool AllBelowLimit(int[] values)
     {
         return {|#0:values.Where(value => value > 0).All(value => value < 100)|};
@@ -33,13 +35,28 @@ using System.Linq;
 
 public class C
 {
+    public static bool Run() => new C().AllBelowLimit(new[] { -1, 2, 101 });
+
     public bool AllBelowLimit(int[] values)
     {
-        foreach (var _item in values)
+        return values.LinqFusion_Where_All(value => value > 0, value => value < 100);
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
+                .WithLocation(markupKey: 0)
+                .WithArguments("Where -> All");
+            var generatedSource = @"using System.Linq;
+
+public static class LinqFusionExtensions
+{
+    public static bool LinqFusion_Where_All<TSource>(this global::System.Collections.Generic.IEnumerable<TSource> source, global::System.Func<TSource, bool> predicate, global::System.Func<TSource, bool> predicate1)
+    {
+        foreach (var _item in source)
         {
-            if (_item > 0)
+            if (predicate(_item))
             {
-                if (!(_item < 100))
+                if (!(predicate1(_item)))
                 {
                     return false;
                 }
@@ -50,10 +67,7 @@ public class C
     }
 }
 ";
-            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
-                .WithLocation(markupKey: 0)
-                .WithArguments("Where -> All");
-            await VerifyCS.VerifyCodeFixAsync(source, expected, fixedSource);
+            await SatorImaging.MeticulousAnalyzer.Tests.LinqFusionGeneratedExtensionVerifier.VerifyCodeFixAsync(source, fixedSource, "LinqFusion.g.cs", generatedSource, expected, "C", false);
         }
 
         [TestMethod]
@@ -64,6 +78,8 @@ using System.Linq;
 
 public class C
 {
+    public static bool Run() => new C().AllSmallPositive(new[] { -1, 2, 3, 10, 1 });
+
     public bool AllSmallPositive(int[] values)
     {
         return {|#0:values.Take(4).Where(value => value > 0).All(value => value < 10)|};
@@ -75,10 +91,25 @@ using System.Linq;
 
 public class C
 {
+    public static bool Run() => new C().AllSmallPositive(new[] { -1, 2, 3, 10, 1 });
+
     public bool AllSmallPositive(int[] values)
     {
-        int _take = 4;
-        foreach (var _item in values)
+        return values.LinqFusion_Take_Where_All(4, value => value > 0, value => value < 10);
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
+                .WithLocation(markupKey: 0)
+                .WithArguments("Take -> Where -> All");
+            var generatedSource = @"using System.Linq;
+
+public static class LinqFusionExtensions
+{
+    public static bool LinqFusion_Take_Where_All<TSource>(this global::System.Collections.Generic.IEnumerable<TSource> source, int count, global::System.Func<TSource, bool> predicate, global::System.Func<TSource, bool> predicate1)
+    {
+        int _take = count;
+        foreach (var _item in source)
         {
             if (_take <= 0)
             {
@@ -86,9 +117,9 @@ public class C
             }
 
             _take--;
-            if (_item > 0)
+            if (predicate(_item))
             {
-                if (!(_item < 10))
+                if (!(predicate1(_item)))
                 {
                     return false;
                 }
@@ -99,10 +130,7 @@ public class C
     }
 }
 ";
-            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
-                .WithLocation(markupKey: 0)
-                .WithArguments("Take -> Where -> All");
-            await VerifyCS.VerifyCodeFixAsync(source, expected, fixedSource);
+            await SatorImaging.MeticulousAnalyzer.Tests.LinqFusionGeneratedExtensionVerifier.VerifyCodeFixAsync(source, fixedSource, "LinqFusion.g.cs", generatedSource, expected, "C", false);
         }
     }
 }

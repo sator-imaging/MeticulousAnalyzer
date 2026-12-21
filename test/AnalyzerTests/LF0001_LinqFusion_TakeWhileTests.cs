@@ -24,6 +24,8 @@ using System.Linq;
 
 public class C
 {
+    public static int Run() => new C().BeforeTen(new[] { 1, 5, 10, 11 }).Count;
+
     public List<int> BeforeTen(int[] values)
     {
         return {|#0:values.TakeWhile(value => value < 10).ToList()|};
@@ -36,12 +38,28 @@ using System.Linq;
 
 public class C
 {
+    public static int Run() => new C().BeforeTen(new[] { 1, 5, 10, 11 }).Count;
+
     public List<int> BeforeTen(int[] values)
     {
-        List<int> _list = new List<int>();
-        foreach (var _item in values)
+        return values.LinqFusion_TakeWhile_ToList(value => value < 10);
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
+                .WithLocation(markupKey: 0)
+                .WithArguments("TakeWhile -> ToList");
+            var generatedSource = @"using System;
+using System.Collections.Generic;
+
+public static class LinqFusionExtensions
+{
+    public static global::System.Collections.Generic.List<TSource> LinqFusion_TakeWhile_ToList<TSource>(this global::System.Collections.Generic.IEnumerable<TSource> source, global::System.Func<TSource, bool> predicate)
+    {
+        List<TSource> _list = new List<TSource>();
+        foreach (var _item in source)
         {
-            if (!(_item < 10))
+            if (!predicate(_item))
             {
                 break;
             }
@@ -53,10 +71,7 @@ public class C
     }
 }
 ";
-            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
-                .WithLocation(markupKey: 0)
-                .WithArguments("TakeWhile -> ToList");
-            await VerifyCS.VerifyCodeFixAsync(source, expected, fixedSource);
+            await LinqFusionGeneratedExtensionVerifier.VerifyCodeFixAsync(source, fixedSource, "LinqFusion.g.cs", generatedSource, expected, "C", 2);
         }
 
         [TestMethod]
@@ -68,6 +83,8 @@ using System.Linq;
 
 public class C
 {
+    public static int Run() => new C().TakeUntilLimit(new[] { 0, 1, 5, 6 }).Count;
+
     public List<int> TakeUntilLimit(int[] values)
     {
         return {|#0:values.Skip(1).TakeWhile(value => value < 5).ToList()|};
@@ -80,11 +97,27 @@ using System.Linq;
 
 public class C
 {
+    public static int Run() => new C().TakeUntilLimit(new[] { 0, 1, 5, 6 }).Count;
+
     public List<int> TakeUntilLimit(int[] values)
     {
-        List<int> _list = new List<int>();
-        int _skip = 1;
-        foreach (var _item in values)
+        return values.LinqFusion_Skip_TakeWhile_ToList(1, value => value < 5);
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
+                .WithLocation(markupKey: 0)
+                .WithArguments("Skip -> TakeWhile -> ToList");
+            var generatedSource = @"using System;
+using System.Collections.Generic;
+
+public static class LinqFusionExtensions
+{
+    public static global::System.Collections.Generic.List<TSource> LinqFusion_Skip_TakeWhile_ToList<TSource>(this global::System.Collections.Generic.IEnumerable<TSource> source, int count, global::System.Func<TSource, bool> predicate)
+    {
+        List<TSource> _list = new List<TSource>();
+        int _skip = count;
+        foreach (var _item in source)
         {
             if (_skip > 0)
             {
@@ -92,7 +125,7 @@ public class C
                 continue;
             }
 
-            if (!(_item < 5))
+            if (!predicate(_item))
             {
                 break;
             }
@@ -104,10 +137,7 @@ public class C
     }
 }
 ";
-            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
-                .WithLocation(markupKey: 0)
-                .WithArguments("Skip -> TakeWhile -> ToList");
-            await VerifyCS.VerifyCodeFixAsync(source, expected, fixedSource);
+            await LinqFusionGeneratedExtensionVerifier.VerifyCodeFixAsync(source, fixedSource, "LinqFusion.g.cs", generatedSource, expected, "C", 1);
         }
     }
 }

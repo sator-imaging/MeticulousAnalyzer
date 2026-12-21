@@ -18,10 +18,13 @@ namespace SatorImaging.MeticulousAnalyzer.Tests.AnalyzerTests
         public async Task LF0001_CodeFix_Contains()
         {
             var source = @"
+using System.Collections.Generic;
 using System.Linq;
 
 public class C
 {
+    public static bool Run() => new C().ContainsFive(new[] { -1, 5, 0 });
+
     public bool ContainsFive(int[] values)
     {
         return {|#0:values.Where(value => value > 0).Contains(5)|};
@@ -29,17 +32,34 @@ public class C
 }
 ";
             var fixedSource = @"
+using System.Collections.Generic;
 using System.Linq;
 
 public class C
 {
+    public static bool Run() => new C().ContainsFive(new[] { -1, 5, 0 });
+
     public bool ContainsFive(int[] values)
     {
-        foreach (var _item in values)
+        return values.LinqFusion_Where_Contains(value => value > 0, 5);
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
+                .WithLocation(markupKey: 0)
+                .WithArguments("Where -> Contains");
+            var generatedSource = @"using System.Collections.Generic;
+using System.Linq;
+
+public static class LinqFusionExtensions
+{
+    public static bool LinqFusion_Where_Contains<TSource>(this IEnumerable<TSource> source, global::System.Func<TSource, bool> predicate, TSource value)
+    {
+        foreach (var _item in source)
         {
-            if (_item > 0)
+            if (predicate(_item))
             {
-                if (global::System.Collections.Generic.EqualityComparer<int>.Default.Equals(_item, 5))
+                if (EqualityComparer<TSource>.Default.Equals(_item, value))
                 {
                     return true;
                 }
@@ -50,31 +70,20 @@ public class C
     }
 }
 ";
-            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
-                .WithLocation(markupKey: 0)
-                .WithArguments("Where -> Contains");
-            var test = new VerifyCS.Test
-            {
-                TestCode = source,
-                FixedCode = fixedSource,
-                CodeActionValidationMode = CodeActionValidationMode.None,
-            };
-            test.TestState.AnalyzerConfigFiles.Add(("/.globalconfig", @"
-is_global = true
-linq_fusion.output_mode = inline
-"));
-            test.ExpectedDiagnostics.Add(expected);
-            await test.RunAsync();
+            await SatorImaging.MeticulousAnalyzer.Tests.LinqFusionGeneratedExtensionVerifier.VerifyCodeFixAsync(source, fixedSource, "LinqFusion.g.cs", generatedSource, expected, "C", true);
         }
 
         [TestMethod]
         public async Task LF0001_CodeFix_Contains_OfType_Skip()
         {
             var source = @"
+using System.Collections.Generic;
 using System.Linq;
 
 public class C
 {
+    public static bool Run() => new C().ContainsThree(new object[] { 1, 2, 3 });
+
     public bool ContainsThree(object[] values)
     {
         return {|#0:values.OfType<int>().Skip(1).Contains(3)|};
@@ -82,16 +91,33 @@ public class C
 }
 ";
             var fixedSource = @"
+using System.Collections.Generic;
 using System.Linq;
 
 public class C
 {
+    public static bool Run() => new C().ContainsThree(new object[] { 1, 2, 3 });
+
     public bool ContainsThree(object[] values)
     {
-        int _skip = 1;
-        foreach (var _item in values)
+        return values.LinqFusion_OfType_Skip_Contains<object, int>(1, 3);
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
+                .WithLocation(markupKey: 0)
+                .WithArguments("OfType -> Skip -> Contains");
+            var generatedSource = @"using System.Collections.Generic;
+using System.Linq;
+
+public static class LinqFusionExtensions
+{
+    public static bool LinqFusion_OfType_Skip_Contains<TSource, TResult>(this IEnumerable<TSource> source, int count, TResult value)
+    {
+        int _skip = count;
+        foreach (var _item in source)
         {
-            if (_item is int _typed)
+            if (_item is TResult _typed)
             {
                 if (_skip > 0)
                 {
@@ -99,7 +125,7 @@ public class C
                     continue;
                 }
 
-                if (global::System.Collections.Generic.EqualityComparer<int>.Default.Equals(_typed, 3))
+                if (EqualityComparer<TResult>.Default.Equals(_typed, value))
                 {
                     return true;
                 }
@@ -110,21 +136,7 @@ public class C
     }
 }
 ";
-            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
-                .WithLocation(markupKey: 0)
-                .WithArguments("OfType -> Skip -> Contains");
-            var test = new VerifyCS.Test
-            {
-                TestCode = source,
-                FixedCode = fixedSource,
-                CodeActionValidationMode = CodeActionValidationMode.None,
-            };
-            test.TestState.AnalyzerConfigFiles.Add(("/.globalconfig", @"
-is_global = true
-linq_fusion.output_mode = inline
-"));
-            test.ExpectedDiagnostics.Add(expected);
-            await test.RunAsync();
+            await SatorImaging.MeticulousAnalyzer.Tests.LinqFusionGeneratedExtensionVerifier.VerifyCodeFixAsync(source, fixedSource, "LinqFusion.g.cs", generatedSource, expected, "C", true);
         }
     }
 }

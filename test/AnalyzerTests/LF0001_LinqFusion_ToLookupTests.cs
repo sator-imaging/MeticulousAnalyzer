@@ -24,17 +24,24 @@ using System.Collections.Generic;
 
 public class C
 {
-    public void BuildLookup(int[] values)
+    public static int Run() => new C().BuildLookup(new[] { -1, 1, 2 }).Count;
+
+    public LookupWrapper<int, int> BuildLookup(int[] values)
     {
-        var lookup = {|#0:values.Where(value => value > 0).ToLookup(value => value)|};
+        return {|#0:values.Where(value => value > 0).ToLookup(value => value)|};
     }
 }
 
 public class LookupWrapper<TKey, TValue>
 {
+    private readonly Dictionary<TKey, List<TValue>> values;
+
     public LookupWrapper(Dictionary<TKey, List<TValue>> values)
     {
+        this.values = values;
     }
+
+    public int Count => values.Count;
 }
 ";
             var fixedSource = @"
@@ -43,33 +50,24 @@ using System.Collections.Generic;
 
 public class C
 {
-    public void BuildLookup(int[] values)
+    public static int Run() => new C().BuildLookup(new[] { -1, 1, 2 }).Count;
+
+    public LookupWrapper<int, int> BuildLookup(int[] values)
     {
-        Dictionary<int, List<int>> _dict = new Dictionary<int, List<int>>();
-        foreach (var _item in values)
-        {
-            if (_item > 0)
-            {
-                var _key = _item;
-                if (!_dict.TryGetValue(_key, out var _bucket))
-                {
-                    _bucket = new List<int>();
-                    _dict[_key] = _bucket;
-                }
-
-                _bucket.Add(_item);
-            }
-        }
-
-        var lookup = new LookupWrapper<int, int>(_dict);
+        return values.LinqFusion_Where_ToLookup(value => value > 0, value => value);
     }
 }
 
 public class LookupWrapper<TKey, TValue>
 {
+    private readonly Dictionary<TKey, List<TValue>> values;
+
     public LookupWrapper(Dictionary<TKey, List<TValue>> values)
     {
+        this.values = values;
     }
+
+    public int Count => values.Count;
 }
 ";
             var test = new VerifyCS.Test
@@ -81,7 +79,6 @@ public class LookupWrapper<TKey, TValue>
                     {
                         ("/.globalconfig", @"
 is_global = true
-linq_fusion.output_mode = inline
 linq_fusion.lookup_wrapper_type = LookupWrapper
 ")
                     },
@@ -94,7 +91,37 @@ linq_fusion.lookup_wrapper_type = LookupWrapper
                 },
                 FixedState =
                 {
-                    Sources = { ("Test0.cs", fixedSource) }
+                    Sources =
+                    {
+                        ("Test0.cs", fixedSource),
+                        ("LinqFusion.g.cs", @"using System;
+using System.Collections.Generic;
+
+public static class LinqFusionExtensions
+{
+    public static LookupWrapper<TKey, TSource> LinqFusion_Where_ToLookup<TSource, TKey>(this global::System.Collections.Generic.IEnumerable<TSource> source, global::System.Func<TSource, bool> predicate, global::System.Func<TSource, TKey> keySelector)
+    {
+        Dictionary<TKey, List<TSource>> _dict = new Dictionary<TKey, List<TSource>>();
+        foreach (var _item in source)
+        {
+            if (predicate(_item))
+            {
+                var _key = keySelector(_item);
+                if (!_dict.TryGetValue(_key, out var _bucket))
+                {
+                    _bucket = new List<TSource>();
+                    _dict[_key] = _bucket;
+                }
+
+                _bucket.Add(_item);
+            }
+        }
+
+        return new LookupWrapper<TKey, TSource>(_dict);
+    }
+}
+")
+                    }
                 }
             };
             await test.RunAsync();
@@ -109,17 +136,24 @@ using System.Linq;
 
 public class C
 {
-    public void BuildLookup(int[] values)
+    public static int Run() => new C().BuildLookup(new[] { 1, 2, 3, 4 }).Count;
+
+    public LookupWrapper<int, int> BuildLookup(int[] values)
     {
-        var lookup = {|#0:values.Skip(1).Select(value => value % 2).ToLookup(value => value)|};
+        return {|#0:values.Skip(1).Select(value => value % 2).ToLookup(value => value)|};
     }
 }
 
 public class LookupWrapper<TKey, TValue>
 {
+    private readonly Dictionary<TKey, List<TValue>> values;
+
     public LookupWrapper(Dictionary<TKey, List<TValue>> values)
     {
+        this.values = values;
     }
+
+    public int Count => values.Count;
 }
 ";
             var fixedSource = @"
@@ -128,38 +162,24 @@ using System.Linq;
 
 public class C
 {
-    public void BuildLookup(int[] values)
+    public static int Run() => new C().BuildLookup(new[] { 1, 2, 3, 4 }).Count;
+
+    public LookupWrapper<int, int> BuildLookup(int[] values)
     {
-        Dictionary<int, List<int>> _dict = new Dictionary<int, List<int>>();
-        int _skip = 1;
-        foreach (var _item in values)
-        {
-            if (_skip > 0)
-            {
-                _skip--;
-                continue;
-            }
-
-            var _proj = _item % 2;
-            var _key = _proj;
-            if (!_dict.TryGetValue(_key, out var _bucket))
-            {
-                _bucket = new List<int>();
-                _dict[_key] = _bucket;
-            }
-
-            _bucket.Add(_proj);
-        }
-
-        var lookup = new LookupWrapper<int, int>(_dict);
+        return values.LinqFusion_Skip_Select_ToLookup(1, value => value % 2, value => value);
     }
 }
 
 public class LookupWrapper<TKey, TValue>
 {
+    private readonly Dictionary<TKey, List<TValue>> values;
+
     public LookupWrapper(Dictionary<TKey, List<TValue>> values)
     {
+        this.values = values;
     }
+
+    public int Count => values.Count;
 }
 ";
             var test = new VerifyCS.Test
@@ -171,7 +191,6 @@ public class LookupWrapper<TKey, TValue>
                     {
                         ("/.globalconfig", @"
 is_global = true
-linq_fusion.output_mode = inline
 linq_fusion.lookup_wrapper_type = LookupWrapper
 ")
                     },
@@ -184,7 +203,42 @@ linq_fusion.lookup_wrapper_type = LookupWrapper
                 },
                 FixedState =
                 {
-                    Sources = { ("Test0.cs", fixedSource) }
+                    Sources =
+                    {
+                        ("Test0.cs", fixedSource),
+                        ("LinqFusion.g.cs", @"using System;
+using System.Collections.Generic;
+
+public static class LinqFusionExtensions
+{
+    public static LookupWrapper<TKey, TResult> LinqFusion_Skip_Select_ToLookup<TSource, TResult, TKey>(this global::System.Collections.Generic.IEnumerable<TSource> source, int count, global::System.Func<TSource, TResult> selector, global::System.Func<TResult, TKey> keySelector)
+    {
+        Dictionary<TKey, List<TResult>> _dict = new Dictionary<TKey, List<TResult>>();
+        int _skip = count;
+        foreach (var _item in source)
+        {
+            if (_skip > 0)
+            {
+                _skip--;
+                continue;
+            }
+
+            var _proj = selector(_item);
+            var _key = keySelector(_proj);
+            if (!_dict.TryGetValue(_key, out var _bucket))
+            {
+                _bucket = new List<TResult>();
+                _dict[_key] = _bucket;
+            }
+
+            _bucket.Add(_proj);
+        }
+
+        return new LookupWrapper<TKey, TResult>(_dict);
+    }
+}
+")
+                    }
                 }
             };
             await test.RunAsync();

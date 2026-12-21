@@ -22,6 +22,8 @@ using System.Linq;
 
 public class C
 {
+    public static int Run() => new C().SumPositive(new[] { -1, 2, 3 });
+
     public int SumPositive(int[] values)
     {
         return {|#0:values.Where(value => value > 0).Aggregate(0, (sum, value) => sum + value)|};
@@ -33,14 +35,29 @@ using System.Linq;
 
 public class C
 {
+    public static int Run() => new C().SumPositive(new[] { -1, 2, 3 });
+
     public int SumPositive(int[] values)
     {
-        var _acc = 0;
-        foreach (var _item in values)
+        return values.LinqFusion_Where_Aggregate(value => value > 0, 0, (sum, value) => sum + value);
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
+                .WithLocation(markupKey: 0)
+                .WithArguments("Where -> Aggregate");
+            var generatedSource = @"using System.Linq;
+
+public static class LinqFusionExtensions
+{
+    public static TAccumulate LinqFusion_Where_Aggregate<TSource, TAccumulate>(this global::System.Collections.Generic.IEnumerable<TSource> source, global::System.Func<TSource, bool> predicate, TAccumulate seed, global::System.Func<TAccumulate, TSource, TAccumulate> func)
+    {
+        var _acc = seed;
+        foreach (var _item in source)
         {
-            if (_item > 0)
+            if (predicate(_item))
             {
-                _acc = _acc + _item;
+                _acc = func(_acc, _item);
             }
         }
 
@@ -48,10 +65,7 @@ public class C
     }
 }
 ";
-            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
-                .WithLocation(markupKey: 0)
-                .WithArguments("Where -> Aggregate");
-            await VerifyCS.VerifyCodeFixAsync(source, expected, fixedSource);
+            await SatorImaging.MeticulousAnalyzer.Tests.LinqFusionGeneratedExtensionVerifier.VerifyCodeFixAsync(source, fixedSource, "LinqFusion.g.cs", generatedSource, expected, "C", 5);
         }
 
         [TestMethod]
@@ -62,6 +76,8 @@ using System.Linq;
 
 public class C
 {
+    public static int Run() => new C().SumPositive(new[] { 10, 2, 3 });
+
     public int SumPositive(int[] values)
     {
         return {|#0:values.Skip(1).Where(value => value > 0).Aggregate(0, (sum, value) => sum + value)|};
@@ -73,11 +89,26 @@ using System.Linq;
 
 public class C
 {
+    public static int Run() => new C().SumPositive(new[] { 10, 2, 3 });
+
     public int SumPositive(int[] values)
     {
-        var _acc = 0;
-        int _skip = 1;
-        foreach (var _item in values)
+        return values.LinqFusion_Skip_Where_Aggregate(1, value => value > 0, 0, (sum, value) => sum + value);
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
+                .WithLocation(markupKey: 0)
+                .WithArguments("Skip -> Where -> Aggregate");
+            var generatedSource = @"using System.Linq;
+
+public static class LinqFusionExtensions
+{
+    public static TAccumulate LinqFusion_Skip_Where_Aggregate<TSource, TAccumulate>(this global::System.Collections.Generic.IEnumerable<TSource> source, int count, global::System.Func<TSource, bool> predicate, TAccumulate seed, global::System.Func<TAccumulate, TSource, TAccumulate> func)
+    {
+        var _acc = seed;
+        int _skip = count;
+        foreach (var _item in source)
         {
             if (_skip > 0)
             {
@@ -85,9 +116,9 @@ public class C
                 continue;
             }
 
-            if (_item > 0)
+            if (predicate(_item))
             {
-                _acc = _acc + _item;
+                _acc = func(_acc, _item);
             }
         }
 
@@ -95,10 +126,7 @@ public class C
     }
 }
 ";
-            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
-                .WithLocation(markupKey: 0)
-                .WithArguments("Skip -> Where -> Aggregate");
-            await VerifyCS.VerifyCodeFixAsync(source, expected, fixedSource);
+            await SatorImaging.MeticulousAnalyzer.Tests.LinqFusionGeneratedExtensionVerifier.VerifyCodeFixAsync(source, fixedSource, "LinqFusion.g.cs", generatedSource, expected, "C", 5);
         }
     }
 }

@@ -24,6 +24,8 @@ using System.Linq;
 
 public class C
 {
+    public static int Run() => new C().AfterTwo(new[] { 1, 2, 3, 4 }).Count;
+
     public List<int> AfterTwo(int[] values)
     {
         return {|#0:values.Skip(2).ToList()|};
@@ -36,11 +38,26 @@ using System.Linq;
 
 public class C
 {
+    public static int Run() => new C().AfterTwo(new[] { 1, 2, 3, 4 }).Count;
+
     public List<int> AfterTwo(int[] values)
     {
-        List<int> _list = new List<int>();
-        int _skip = 2;
-        foreach (var _item in values)
+        return values.LinqFusion_Skip_ToList(2);
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
+                .WithLocation(markupKey: 0)
+                .WithArguments("Skip -> ToList");
+            var generatedSource = @"using System.Collections.Generic;
+
+public static class LinqFusionExtensions
+{
+    public static global::System.Collections.Generic.List<TSource> LinqFusion_Skip_ToList<TSource>(this global::System.Collections.Generic.IEnumerable<TSource> source, int count)
+    {
+        List<TSource> _list = new List<TSource>();
+        int _skip = count;
+        foreach (var _item in source)
         {
             if (_skip > 0)
             {
@@ -55,10 +72,7 @@ public class C
     }
 }
 ";
-            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
-                .WithLocation(markupKey: 0)
-                .WithArguments("Skip -> ToList");
-            await VerifyCS.VerifyCodeFixAsync(source, expected, fixedSource);
+            await LinqFusionGeneratedExtensionVerifier.VerifyCodeFixAsync(source, fixedSource, "LinqFusion.g.cs", generatedSource, expected, "C", 2);
         }
 
         [TestMethod]
@@ -70,6 +84,8 @@ using System.Linq;
 
 public class C
 {
+    public static int Run() => new C().SkipMiddle(new[] { 1, 2, 3, 4, 5, 6, 7 }).Count;
+
     public List<int> SkipMiddle(int[] values)
     {
         return {|#0:values.Take(6).Skip(2).ToList()|};
@@ -82,12 +98,27 @@ using System.Linq;
 
 public class C
 {
+    public static int Run() => new C().SkipMiddle(new[] { 1, 2, 3, 4, 5, 6, 7 }).Count;
+
     public List<int> SkipMiddle(int[] values)
     {
-        List<int> _list = new List<int>();
-        int _take = 6;
-        int _skip = 2;
-        foreach (var _item in values)
+        return values.LinqFusion_Take_Skip_ToList(6, 2);
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
+                .WithLocation(markupKey: 0)
+                .WithArguments("Take -> Skip -> ToList");
+            var generatedSource = @"using System.Collections.Generic;
+
+public static class LinqFusionExtensions
+{
+    public static global::System.Collections.Generic.List<TSource> LinqFusion_Take_Skip_ToList<TSource>(this global::System.Collections.Generic.IEnumerable<TSource> source, int count, int count1)
+    {
+        List<TSource> _list = new List<TSource>();
+        int _take = count;
+        int _skip = count1;
+        foreach (var _item in source)
         {
             if (_take <= 0)
             {
@@ -108,10 +139,7 @@ public class C
     }
 }
 ";
-            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
-                .WithLocation(markupKey: 0)
-                .WithArguments("Take -> Skip -> ToList");
-            await VerifyCS.VerifyCodeFixAsync(source, expected, fixedSource);
+            await LinqFusionGeneratedExtensionVerifier.VerifyCodeFixAsync(source, fixedSource, "LinqFusion.g.cs", generatedSource, expected, "C", 4);
         }
     }
 }

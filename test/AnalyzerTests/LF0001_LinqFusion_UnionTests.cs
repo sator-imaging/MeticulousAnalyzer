@@ -24,6 +24,8 @@ using System.Linq;
 
 public class C
 {
+    public static int Run() => new C().Combine(new[] { 1, 2, 2 }, new[] { 2, 3 }).Count;
+
     public List<int> Combine(int[] left, int[] right)
     {
         return {|#0:left.Union(right).ToList()|};
@@ -36,11 +38,26 @@ using System.Linq;
 
 public class C
 {
+    public static int Run() => new C().Combine(new[] { 1, 2, 2 }, new[] { 2, 3 }).Count;
+
     public List<int> Combine(int[] left, int[] right)
     {
-        List<int> _list = new List<int>();
-        var _seen = new HashSet<int>();
-        foreach (var _item in left)
+        return left.LinqFusion_Union_ToList(right);
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
+                .WithLocation(markupKey: 0)
+                .WithArguments("Union -> ToList");
+            var generatedSource = @"using System.Collections.Generic;
+
+public static class LinqFusionExtensions
+{
+    public static global::System.Collections.Generic.List<TSource> LinqFusion_Union_ToList<TSource>(this global::System.Collections.Generic.IEnumerable<TSource> source, global::System.Collections.Generic.IEnumerable<TSource> second)
+    {
+        List<TSource> _list = new List<TSource>();
+        var _seen = new HashSet<TSource>();
+        foreach (var _item in source)
         {
             if (_seen.Add(_item))
             {
@@ -48,7 +65,7 @@ public class C
             }
         }
 
-        foreach (var _item1 in right)
+        foreach (var _item1 in second)
         {
             if (_seen.Add(_item1))
             {
@@ -60,10 +77,7 @@ public class C
     }
 }
 ";
-            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
-                .WithLocation(markupKey: 0)
-                .WithArguments("Union -> ToList");
-            await VerifyCS.VerifyCodeFixAsync(source, expected, fixedSource);
+            await LinqFusionGeneratedExtensionVerifier.VerifyCodeFixAsync(source, fixedSource, "LinqFusion.g.cs", generatedSource, expected, "C", 3);
         }
 
         [TestMethod]
@@ -74,6 +88,8 @@ using System.Linq;
 
 public class C
 {
+    public static int Run() => new C().CountPositive(new[] { -1, 2, 2 }, new[] { 3, -4 });
+
     public int CountPositive(int[] left, int[] right)
     {
         return {|#0:left.Union(right).Where(value => value > 0).Count()|};
@@ -85,26 +101,42 @@ using System.Linq;
 
 public class C
 {
+    public static int Run() => new C().CountPositive(new[] { -1, 2, 2 }, new[] { 3, -4 });
+
     public int CountPositive(int[] left, int[] right)
     {
+        return left.LinqFusion_Union_Where_Count(right, value => value > 0);
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
+                .WithLocation(markupKey: 0)
+                .WithArguments("Union -> Where -> Count");
+            var generatedSource = @"using System;
+using System.Collections.Generic;
+
+public static class LinqFusionExtensions
+{
+    public static int LinqFusion_Union_Where_Count<TSource>(this global::System.Collections.Generic.IEnumerable<TSource> source, global::System.Collections.Generic.IEnumerable<TSource> second, global::System.Func<TSource, bool> predicate)
+    {
         int _count = 0;
-        var _seen = new global::System.Collections.Generic.HashSet<int>();
-        foreach (var _item in left)
+        var _seen = new HashSet<TSource>();
+        foreach (var _item in source)
         {
             if (_seen.Add(_item))
             {
-                if (_item > 0)
+                if (predicate(_item))
                 {
                     _count++;
                 }
             }
         }
 
-        foreach (var _item1 in right)
+        foreach (var _item1 in second)
         {
             if (_seen.Add(_item1))
             {
-                if (_item1 > 0)
+                if (predicate(_item1))
                 {
                     _count++;
                 }
@@ -115,10 +147,7 @@ public class C
     }
 }
 ";
-            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
-                .WithLocation(markupKey: 0)
-                .WithArguments("Union -> Where -> Count");
-            await VerifyCS.VerifyCodeFixAsync(source, expected, fixedSource);
+            await LinqFusionGeneratedExtensionVerifier.VerifyCodeFixAsync(source, fixedSource, "LinqFusion.g.cs", generatedSource, expected, "C", 3);
         }
     }
 }
