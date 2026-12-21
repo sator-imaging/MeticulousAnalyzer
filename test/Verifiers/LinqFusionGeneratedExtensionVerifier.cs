@@ -1,8 +1,17 @@
 // Licensed under the MIT License
 // https://github.com/sator-imaging/MeticulousAnalyzer
 
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Reflection;
+using System.Text;
 using System.Threading.Tasks;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.Emit;
 using Microsoft.CodeAnalysis.Testing;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 using SatorImaging.MeticulousAnalyzer.Analysis.Analyzers;
 using SatorImaging.MeticulousAnalyzer.CodeFixes.Providers;
 
@@ -17,7 +26,9 @@ namespace SatorImaging.MeticulousAnalyzer.Tests
             string fixedSource,
             string generatedFileName,
             string generatedSource,
-            DiagnosticResult expectedDiagnostic)
+            DiagnosticResult expectedDiagnostic,
+            string runtimeTypeName,
+            object expectedResult)
         {
             var test = new VerifyCS.Test
             {
@@ -38,6 +49,47 @@ namespace SatorImaging.MeticulousAnalyzer.Tests
             };
 
             await test.RunAsync();
+
+            CSharpCompilation compilation = CSharpCompilation.Create(
+                "LinqFusionGeneratedExtensionTest" + Guid.NewGuid().ToString("N"),
+                new[]
+                {
+                    CSharpSyntaxTree.ParseText(fixedSource, path: "Test0.cs"),
+                    CSharpSyntaxTree.ParseText(generatedSource, path: generatedFileName)
+                },
+                GetPlatformReferences(),
+                new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+            using (var assemblyStream = new MemoryStream())
+            {
+                EmitResult emitResult = compilation.Emit(assemblyStream);
+                var errors = new StringBuilder();
+                foreach (Diagnostic diagnostic in emitResult.Diagnostics)
+                {
+                    if (diagnostic.Severity == DiagnosticSeverity.Error)
+                    {
+                        errors.AppendLine(diagnostic.ToString());
+                    }
+                }
+
+                Assert.IsTrue(emitResult.Success, errors.ToString());
+                Assembly assembly = Assembly.Load(assemblyStream.ToArray());
+                Type? runtimeType = assembly.GetType(runtimeTypeName);
+                Assert.IsNotNull(runtimeType, $"Runtime type '{runtimeTypeName}' was not found.");
+                MethodInfo? runMethod = runtimeType!.GetMethod("Run", BindingFlags.Public | BindingFlags.Static);
+                Assert.IsNotNull(runMethod, $"Static Run method was not found on '{runtimeTypeName}'.");
+                Assert.AreEqual(expectedResult, runMethod!.Invoke(null, null));
+            }
+        }
+
+        private static IEnumerable<MetadataReference> GetPlatformReferences()
+        {
+            string? trustedAssemblies = AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES") as string;
+            Assert.IsNotNull(trustedAssemblies, "The runtime platform assembly list was not available.");
+
+            foreach (string assemblyPath in trustedAssemblies!.Split(Path.PathSeparator))
+            {
+                yield return MetadataReference.CreateFromFile(assemblyPath);
+            }
         }
     }
 }

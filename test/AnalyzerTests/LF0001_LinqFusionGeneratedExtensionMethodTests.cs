@@ -27,6 +27,11 @@ namespace Demo
         {
             return {|#0:values.Where(value => value > 0).Count()|};
         }
+
+        public static int Run()
+        {
+            return new Sample().Count(new[] { 1, -1, 2 });
+        }
     }
 }
 ";
@@ -40,6 +45,11 @@ namespace Demo
         public int Count(int[] values)
         {
             return values.LinqFusion_Where_Count(value => value > 0);
+        }
+
+        public static int Run()
+        {
+            return new Sample().Count(new[] { 1, -1, 2 });
         }
     }
 }
@@ -73,7 +83,9 @@ namespace Demo
                 generatedSource,
                 VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
                     .WithLocation(markupKey: 0)
-                    .WithArguments("Where -> Count"));
+                    .WithArguments("Where -> Count"),
+                "Demo.Sample",
+                2);
         }
 
         [TestMethod]
@@ -92,6 +104,11 @@ namespace ConstructorCase
         {
             Count = {|#0:values.Where(value => value > 0).Count()|};
         }
+
+        public static int Run()
+        {
+            return new Sample(new[] { 1, -1, 2 }).Count;
+        }
     }
 }
 ";
@@ -107,6 +124,11 @@ namespace ConstructorCase
         public Sample(int[] values)
         {
             Count = values.LinqFusion_Where_Count(value => value > 0);
+        }
+
+        public static int Run()
+        {
+            return new Sample(new[] { 1, -1, 2 }).Count;
         }
     }
 }
@@ -140,7 +162,9 @@ namespace ConstructorCase
                 generatedSource,
                 VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
                     .WithLocation(markupKey: 0)
-                    .WithArguments("Where -> Count"));
+                    .WithArguments("Where -> Count"),
+                "ConstructorCase.Sample",
+                2);
         }
 
         [TestMethod]
@@ -154,6 +178,11 @@ namespace PropertyCase
     public class Sample
     {
         public int PositiveCount => {|#0:new[] { 1, -1 }.Where(value => value > 0).Count()|};
+
+        public static int Run()
+        {
+            return new Sample().PositiveCount;
+        }
     }
 }
 ";
@@ -165,6 +194,11 @@ namespace PropertyCase
     public class Sample
     {
         public int PositiveCount => new[] { 1, -1 }.LinqFusion_Where_Count(value => value > 0);
+
+        public static int Run()
+        {
+            return new Sample().PositiveCount;
+        }
     }
 }
 ";
@@ -197,7 +231,9 @@ namespace PropertyCase
                 generatedSource,
                 VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
                     .WithLocation(markupKey: 0)
-                    .WithArguments("Where -> Count"));
+                    .WithArguments("Where -> Count"),
+                "PropertyCase.Sample",
+                1);
         }
     }
 }
