@@ -65,5 +65,60 @@ public class C
                 .WithArguments("Union -> ToList");
             await VerifyCS.VerifyCodeFixAsync(source, expected, fixedSource);
         }
+
+        [TestMethod]
+        public async Task LF0001_CodeFix_Union_Where_Count()
+        {
+            var source = @"
+using System.Linq;
+
+public class C
+{
+    public int CountPositive(int[] left, int[] right)
+    {
+        return {|#0:left.Union(right).Where(value => value > 0).Count()|};
+    }
+}
+";
+            var fixedSource = @"
+using System.Linq;
+
+public class C
+{
+    public int CountPositive(int[] left, int[] right)
+    {
+        int _count = 0;
+        var _seen = new global::System.Collections.Generic.HashSet<int>();
+        foreach (var _item in left)
+        {
+            if (_seen.Add(_item))
+            {
+                if (_item > 0)
+                {
+                    _count++;
+                }
+            }
+        }
+
+        foreach (var _item1 in right)
+        {
+            if (_seen.Add(_item1))
+            {
+                if (_item1 > 0)
+                {
+                    _count++;
+                }
+            }
+        }
+
+        return _count;
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
+                .WithLocation(markupKey: 0)
+                .WithArguments("Union -> Where -> Count");
+            await VerifyCS.VerifyCodeFixAsync(source, expected, fixedSource);
+        }
     }
 }
