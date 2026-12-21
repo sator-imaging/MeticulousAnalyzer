@@ -1,7 +1,6 @@
 // Licensed under the MIT License
 // https://github.com/sator-imaging/MeticulousAnalyzer
 
-using Microsoft.CodeAnalysis.Testing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using SatorImaging.MeticulousAnalyzer.Analysis.Analyzers;
 using SatorImaging.MeticulousAnalyzer.CodeFixes.Providers;
@@ -67,29 +66,14 @@ namespace Demo
     }
 }
 ";
-            var test = new VerifyCS.Test
-            {
-                CodeFixTestBehaviors = CodeFixTestBehaviors.SkipFixAllCheck,
-                TestState =
-                {
-                    Sources = { ("Test0.cs", source) },
-                    ExpectedDiagnostics =
-                    {
-                        VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
-                            .WithLocation(markupKey: 0)
-                            .WithArguments("Where -> Count")
-                    }
-                },
-                FixedState =
-                {
-                    Sources =
-                    {
-                        ("Test0.cs", fixedSource),
-                        ("Demo.LinqFusion.g.cs", generatedSource)
-                    }
-                }
-            };
-            await test.RunAsync();
+            await LinqFusionGeneratedExtensionVerifier.VerifyCodeFixAsync(
+                source,
+                fixedSource,
+                "Demo.LinqFusion.g.cs",
+                generatedSource,
+                VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
+                    .WithLocation(markupKey: 0)
+                    .WithArguments("Where -> Count"));
         }
 
         [TestMethod]
@@ -149,29 +133,14 @@ namespace ConstructorCase
     }
 }
 ";
-            var test = new VerifyCS.Test
-            {
-                CodeFixTestBehaviors = CodeFixTestBehaviors.SkipFixAllCheck,
-                TestState =
-                {
-                    Sources = { ("Test0.cs", source) },
-                    ExpectedDiagnostics =
-                    {
-                        VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
-                            .WithLocation(markupKey: 0)
-                            .WithArguments("Where -> Count")
-                    }
-                },
-                FixedState =
-                {
-                    Sources =
-                    {
-                        ("Test0.cs", fixedSource),
-                        ("ConstructorCase.LinqFusion.g.cs", generatedSource)
-                    }
-                }
-            };
-            await test.RunAsync();
+            await LinqFusionGeneratedExtensionVerifier.VerifyCodeFixAsync(
+                source,
+                fixedSource,
+                "ConstructorCase.LinqFusion.g.cs",
+                generatedSource,
+                VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
+                    .WithLocation(markupKey: 0)
+                    .WithArguments("Where -> Count"));
         }
 
         [TestMethod]
@@ -221,29 +190,14 @@ namespace PropertyCase
     }
 }
 ";
-            var test = new VerifyCS.Test
-            {
-                CodeFixTestBehaviors = CodeFixTestBehaviors.SkipFixAllCheck,
-                TestState =
-                {
-                    Sources = { ("Test0.cs", source) },
-                    ExpectedDiagnostics =
-                    {
-                        VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
-                            .WithLocation(markupKey: 0)
-                            .WithArguments("Where -> Count")
-                    }
-                },
-                FixedState =
-                {
-                    Sources =
-                    {
-                        ("Test0.cs", fixedSource),
-                        ("PropertyCase.LinqFusion.g.cs", generatedSource)
-                    }
-                }
-            };
-            await test.RunAsync();
+            await LinqFusionGeneratedExtensionVerifier.VerifyCodeFixAsync(
+                source,
+                fixedSource,
+                "PropertyCase.LinqFusion.g.cs",
+                generatedSource,
+                VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
+                    .WithLocation(markupKey: 0)
+                    .WithArguments("Where -> Count"));
         }
     }
 }
