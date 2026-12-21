@@ -5,6 +5,7 @@ using Microsoft.CodeAnalysis.Testing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using SatorImaging.MeticulousAnalyzer.Analysis.Analyzers;
 using SatorImaging.MeticulousAnalyzer.CodeFixes.Providers;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace SatorImaging.MeticulousAnalyzer.Tests.AnalyzerTests
@@ -19,6 +20,7 @@ namespace SatorImaging.MeticulousAnalyzer.Tests.AnalyzerTests
         {
             var source = @"
 using System.Linq;
+using System.Collections.Generic;
 
 public class C
 {
@@ -27,15 +29,23 @@ public class C
         var lookup = {|#0:values.Where(value => value > 0).ToLookup(value => value)|};
     }
 }
+
+public class LookupWrapper<TKey, TValue>
+{
+    public LookupWrapper(Dictionary<TKey, List<TValue>> values)
+    {
+    }
+}
 ";
             var fixedSource = @"
 using System.Linq;
+using System.Collections.Generic;
 
 public class C
 {
     public void BuildLookup(int[] values)
     {
-        System.Collections.Generic.Dictionary<int, System.Collections.Generic.List<int>> _dict = new System.Collections.Generic.Dictionary<int, System.Collections.Generic.List<int>>();
+        Dictionary<int, List<int>> _dict = new Dictionary<int, List<int>>();
         foreach (var _item in values)
         {
             if (_item > 0)
@@ -43,7 +53,7 @@ public class C
                 var _key = _item;
                 if (!_dict.TryGetValue(_key, out var _bucket))
                 {
-                    _bucket = new System.Collections.Generic.List<int>();
+                    _bucket = new List<int>();
                     _dict[_key] = _bucket;
                 }
 
@@ -51,7 +61,14 @@ public class C
             }
         }
 
-        var lookup = new System.Collections.Generic.Dictionary<int, System.Collections.Generic.List<int>>(_dict);
+        var lookup = new LookupWrapper<int, int>(_dict);
+    }
+}
+
+public class LookupWrapper<TKey, TValue>
+{
+    public LookupWrapper(Dictionary<TKey, List<TValue>> values)
+    {
     }
 }
 ";
@@ -64,7 +81,7 @@ public class C
                     {
                         ("/.globalconfig", @"
 is_global = true
-linq_fusion.lookup_wrapper_type = System.Collections.Generic.Dictionary
+linq_fusion.lookup_wrapper_type = LookupWrapper
 ")
                     },
                     ExpectedDiagnostics =
