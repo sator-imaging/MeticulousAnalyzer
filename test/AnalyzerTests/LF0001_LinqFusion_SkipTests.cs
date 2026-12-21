@@ -50,6 +50,7 @@ public class C
                 .WithLocation(markupKey: 0)
                 .WithArguments("Skip -> ToList");
             var generatedSource = @"using System.Collections.Generic;
+using System.Linq;
 
 public static class LinqFusionExtensions
 {
@@ -110,6 +111,7 @@ public class C
                 .WithLocation(markupKey: 0)
                 .WithArguments("Take -> Skip -> ToList");
             var generatedSource = @"using System.Collections.Generic;
+using System.Linq;
 
 public static class LinqFusionExtensions
 {

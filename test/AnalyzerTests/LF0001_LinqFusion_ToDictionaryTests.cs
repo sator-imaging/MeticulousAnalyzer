@@ -49,8 +49,8 @@ public class C
             var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
                 .WithLocation(markupKey: 0)
                 .WithArguments("Where -> ToDictionary");
-            var generatedSource = @"using System;
-using System.Collections.Generic;
+            var generatedSource = @"using System.Collections.Generic;
+using System.Linq;
 
 public static class LinqFusionExtensions
 {
@@ -106,8 +106,8 @@ public class C
             var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
                 .WithLocation(markupKey: 0)
                 .WithArguments("Skip -> Where -> ToDictionary");
-            var generatedSource = @"using System;
-using System.Collections.Generic;
+            var generatedSource = @"using System.Collections.Generic;
+using System.Linq;
 
 public static class LinqFusionExtensions
 {

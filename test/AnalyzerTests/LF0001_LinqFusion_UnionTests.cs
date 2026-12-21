@@ -50,6 +50,7 @@ public class C
                 .WithLocation(markupKey: 0)
                 .WithArguments("Union -> ToList");
             var generatedSource = @"using System.Collections.Generic;
+using System.Linq;
 
 public static class LinqFusionExtensions
 {
@@ -112,15 +113,14 @@ public class C
             var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
                 .WithLocation(markupKey: 0)
                 .WithArguments("Union -> Where -> Count");
-            var generatedSource = @"using System;
-using System.Collections.Generic;
+            var generatedSource = @"using System.Linq;
 
 public static class LinqFusionExtensions
 {
     public static int LinqFusion_Union_Where_Count<TSource>(this global::System.Collections.Generic.IEnumerable<TSource> source, global::System.Collections.Generic.IEnumerable<TSource> second, global::System.Func<TSource, bool> predicate)
     {
         int _count = 0;
-        var _seen = new HashSet<TSource>();
+        var _seen = new global::System.Collections.Generic.HashSet<TSource>();
         foreach (var _item in source)
         {
             if (_seen.Add(_item))

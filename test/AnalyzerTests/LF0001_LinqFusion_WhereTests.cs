@@ -46,7 +46,7 @@ public class C
             var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
                 .WithLocation(markupKey: 0)
                 .WithArguments("Where -> Where -> FirstOrDefault");
-            var generatedSource = @"using System;
+            var generatedSource = @"using System.Linq;
 
 public static class LinqFusionExtensions
 {
@@ -107,8 +107,8 @@ public class C
             var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
                 .WithLocation(markupKey: 0)
                 .WithArguments("SkipWhile -> TakeWhile -> Where -> ToList");
-            var generatedSource = @"using System;
-using System.Collections.Generic;
+            var generatedSource = @"using System.Collections.Generic;
+using System.Linq;
 
 public static class LinqFusionExtensions
 {

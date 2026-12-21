@@ -165,8 +165,8 @@ public class LookupWrapper<TKey, TValue>
     public int Count => values.Count;
 }
 ";
-            var generatedSource = @"using System.Linq;
-using System.Collections.Generic;
+            var generatedSource = @"using System.Collections.Generic;
+using System.Linq;
 
 public static class LinqFusionExtensions
 {
