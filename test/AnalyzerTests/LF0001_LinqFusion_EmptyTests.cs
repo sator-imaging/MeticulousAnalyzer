@@ -1,7 +1,6 @@
 // Licensed under the MIT License
 // https://github.com/sator-imaging/MeticulousAnalyzer
 
-using Microsoft.CodeAnalysis.Testing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using SatorImaging.MeticulousAnalyzer.Analysis.Analyzers;
 using SatorImaging.MeticulousAnalyzer.CodeFixes.Providers;
@@ -26,6 +25,11 @@ public class C
     {
         return {|#0:Enumerable.Empty<int>().Where(value => value > 0).FirstOrDefault()|};
     }
+
+    public static int Run()
+    {
+        return new C().FirstOrDefault();
+    }
 }
 ";
             var fixedSource = @"
@@ -35,6 +39,21 @@ public class C
 {
     public int FirstOrDefault()
     {
+        return global::System.Linq.Enumerable.Empty<int>().LinqFusion_Empty_Where_FirstOrDefault(value => value > 0);
+    }
+
+    public static int Run()
+    {
+        return new C().FirstOrDefault();
+    }
+}
+";
+            var generatedSource = @"using System.Linq;
+
+public static class LinqFusionExtensions
+{
+    public static TSource LinqFusion_Empty_Where_FirstOrDefault<TSource>(this global::System.Collections.Generic.IEnumerable<TSource> source, global::System.Func<TSource, bool> predicate)
+    {
         return default;
     }
 }
@@ -42,7 +61,14 @@ public class C
             var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
                 .WithLocation(markupKey: 0)
                 .WithArguments("Empty -> Where -> FirstOrDefault");
-            await VerifyCS.VerifyCodeFixAsync(source, expected, fixedSource);
+            await LinqFusionGeneratedExtensionVerifier.VerifyCodeFixAsync(
+                source,
+                fixedSource,
+                "LinqFusion.g.cs",
+                generatedSource,
+                expected,
+                "C",
+                0);
         }
 
         [TestMethod]
@@ -58,6 +84,11 @@ public class C
     {
         return {|#0:Enumerable.Empty<int>().Select(value => value + 1).ToList()|};
     }
+
+    public static int Run()
+    {
+        return new C().EmptyValues().Count;
+    }
 }
 ";
             var fixedSource = @"
@@ -68,7 +99,23 @@ public class C
 {
     public List<int> EmptyValues()
     {
-        List<int> _list = new List<int>();
+        return global::System.Linq.Enumerable.Empty<int>().LinqFusion_Empty_Select_ToList(value => value + 1);
+    }
+
+    public static int Run()
+    {
+        return new C().EmptyValues().Count;
+    }
+}
+";
+            var generatedSource = @"using System.Collections.Generic;
+using System.Linq;
+
+public static class LinqFusionExtensions
+{
+    public static global::System.Collections.Generic.List<TResult> LinqFusion_Empty_Select_ToList<TSource, TResult>(this global::System.Collections.Generic.IEnumerable<TSource> source, global::System.Func<TSource, TResult> selector)
+    {
+        List<TResult> _list = new List<TResult>();
         return _list;
     }
 }
@@ -76,7 +123,14 @@ public class C
             var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
                 .WithLocation(markupKey: 0)
                 .WithArguments("Empty -> Select -> ToList");
-            await VerifyCS.VerifyCodeFixAsync(source, expected, fixedSource);
+            await LinqFusionGeneratedExtensionVerifier.VerifyCodeFixAsync(
+                source,
+                fixedSource,
+                "LinqFusion.g.cs",
+                generatedSource,
+                expected,
+                "C",
+                0);
         }
     }
 }

@@ -28,7 +28,8 @@ namespace SatorImaging.MeticulousAnalyzer.Tests
             string generatedSource,
             DiagnosticResult expectedDiagnostic,
             string runtimeTypeName,
-            object expectedResult)
+            object expectedResult,
+            string? lookupWrapperTypeName = null)
         {
             var test = new VerifyCS.Test
             {
@@ -47,6 +48,14 @@ namespace SatorImaging.MeticulousAnalyzer.Tests
                     }
                 }
             };
+
+            if (!string.IsNullOrEmpty(lookupWrapperTypeName))
+            {
+                test.TestState.AnalyzerConfigFiles.Add(("/.globalconfig", @"
+is_global = true
+linq_fusion.lookup_wrapper_type = " + lookupWrapperTypeName + @"
+"));
+            }
 
             await test.RunAsync();
 

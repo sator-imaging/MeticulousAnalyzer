@@ -70,31 +70,7 @@ public class LookupWrapper<TKey, TValue>
     public int Count => values.Count;
 }
 ";
-            var test = new VerifyCS.Test
-            {
-                TestState =
-                {
-                    Sources = { ("Test0.cs", source) },
-                    AnalyzerConfigFiles =
-                    {
-                        ("/.globalconfig", @"
-is_global = true
-linq_fusion.lookup_wrapper_type = LookupWrapper
-")
-                    },
-                    ExpectedDiagnostics =
-                    {
-                        VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
-                            .WithLocation(markupKey: 0)
-                            .WithArguments("Where -> ToLookup")
-                    }
-                },
-                FixedState =
-                {
-                    Sources =
-                    {
-                        ("Test0.cs", fixedSource),
-                        ("LinqFusion.g.cs", @"using System;
+            var generatedSource = @"using System.Linq;
 using System.Collections.Generic;
 
 public static class LinqFusionExtensions
@@ -120,11 +96,18 @@ public static class LinqFusionExtensions
         return new LookupWrapper<TKey, TSource>(_dict);
     }
 }
-")
-                    }
-                }
-            };
-            await test.RunAsync();
+";
+            await LinqFusionGeneratedExtensionVerifier.VerifyCodeFixAsync(
+                source,
+                fixedSource,
+                "LinqFusion.g.cs",
+                generatedSource,
+                VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
+                    .WithLocation(markupKey: 0)
+                    .WithArguments("Where -> ToLookup"),
+                "C",
+                2,
+                "LookupWrapper");
         }
 
         [TestMethod]
@@ -182,31 +165,7 @@ public class LookupWrapper<TKey, TValue>
     public int Count => values.Count;
 }
 ";
-            var test = new VerifyCS.Test
-            {
-                TestState =
-                {
-                    Sources = { ("Test0.cs", source) },
-                    AnalyzerConfigFiles =
-                    {
-                        ("/.globalconfig", @"
-is_global = true
-linq_fusion.lookup_wrapper_type = LookupWrapper
-")
-                    },
-                    ExpectedDiagnostics =
-                    {
-                        VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
-                            .WithLocation(markupKey: 0)
-                            .WithArguments("Skip -> Select -> ToLookup")
-                    }
-                },
-                FixedState =
-                {
-                    Sources =
-                    {
-                        ("Test0.cs", fixedSource),
-                        ("LinqFusion.g.cs", @"using System;
+            var generatedSource = @"using System.Linq;
 using System.Collections.Generic;
 
 public static class LinqFusionExtensions
@@ -237,11 +196,18 @@ public static class LinqFusionExtensions
         return new LookupWrapper<TKey, TResult>(_dict);
     }
 }
-")
-                    }
-                }
-            };
-            await test.RunAsync();
+";
+            await LinqFusionGeneratedExtensionVerifier.VerifyCodeFixAsync(
+                source,
+                fixedSource,
+                "LinqFusion.g.cs",
+                generatedSource,
+                VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
+                    .WithLocation(markupKey: 0)
+                    .WithArguments("Skip -> Select -> ToLookup"),
+                "C",
+                2,
+                "LookupWrapper");
         }
     }
 }

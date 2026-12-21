@@ -356,7 +356,9 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.LinqFusion
 
             if (mode == LoopOutputMode.ExtensionMethod)
             {
-                if (chain.Operations.Length == 0 || chain.Operations[0].Kind != LinqOpKind.Source)
+                if (chain.Operations.Length == 0 ||
+                    (chain.Operations[0].Kind != LinqOpKind.Source &&
+                     chain.Operations[0].Kind != LinqOpKind.Empty))
                 {
                     return false;
                 }
@@ -644,7 +646,10 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.LinqFusion
             TypeSyntax longType = SyntaxFactory.PredefinedType(SyntaxFactory.Token(SyntaxKind.LongKeyword));
 
             // 1. Source (`this IEnumerable<TSource> source`) derived from Source's LinqMethodSignatureSpec when available.
-            ExpressionSyntax receiverExpr = opsArray[0].PrimaryExpression!;
+            bool isEmptySource = opsArray[0].Kind == LinqOpKind.Empty;
+            ExpressionSyntax receiverExpr = isEmptySource
+                ? CreateEmptySourceExpression(opsArray[0])
+                : opsArray[0].PrimaryExpression!;
             LinqMethodSignatureSpec? sourceSig = opsArray[0].MethodSignature;
             string tSourceName = AllocTypeParam("TSource");
             TypeSyntax tSourceSyntax = SyntaxFactory.IdentifierName(tSourceName);
@@ -661,11 +666,13 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.LinqFusion
                 ? RenderSignatureTypeSyntax(sourceSig.Parameters[0].FullyQualifiedTypeFormat, sourceTpMap, semanticModel, pos)
                 : FormatGenericType(semanticModel, pos, "System.Collections.Generic", "IEnumerable", tSourceSyntax);
 
-            extOps[0] = LinqOp.Source(
-                SyntaxFactory.IdentifierName(sourceParamName),
-                elementType: null,
-                collectionType: null,
-                elementTypeSyntax: tSourceSyntax);
+            extOps[0] = isEmptySource
+                ? LinqOp.Empty(elementType: null, elementTypeSyntax: tSourceSyntax)
+                : LinqOp.Source(
+                    SyntaxFactory.IdentifierName(sourceParamName),
+                    elementType: null,
+                    collectionType: null,
+                    elementTypeSyntax: tSourceSyntax);
 
             // Count pipeline element-type transitions so the final element type gets named TResult when appropriate.
             int totalPipelineTransitions = 0;
@@ -1259,6 +1266,15 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.LinqFusion
                 skipExtensionMethodDeclaration: skipExtensionMethodDeclaration);
 
             return true;
+        }
+
+        private static ExpressionSyntax CreateEmptySourceExpression(LinqOp emptySource)
+        {
+            string elementTypeName = emptySource.ElementType?.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat)
+                ?? emptySource.ElementTypeSyntax?.ToString()
+                ?? throw new InvalidOperationException("Enumerable.Empty<T> must have an element type.");
+            return SyntaxFactory.ParseExpression(
+                "global::System.Linq.Enumerable.Empty<" + elementTypeName + ">()");
         }
 
         private static bool TryBuildExtensionOpFromSignature(
