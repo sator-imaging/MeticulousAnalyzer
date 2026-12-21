@@ -53,5 +53,52 @@ public class C
                 .WithArguments("Select -> ToList");
             await VerifyCS.VerifyCodeFixAsync(source, expected, fixedSource);
         }
+
+        [TestMethod]
+        public async Task LF0001_CodeFix_Select_Skip_ToList()
+        {
+            var source = @"
+using System.Collections.Generic;
+using System.Linq;
+
+public class C
+{
+    public List<int> DoubleAfterFirst(int[] values)
+    {
+        return {|#0:values.Select(value => value * 2).Skip(1).ToList()|};
+    }
+}
+";
+            var fixedSource = @"
+using System.Collections.Generic;
+using System.Linq;
+
+public class C
+{
+    public List<int> DoubleAfterFirst(int[] values)
+    {
+        List<int> _list = new List<int>();
+        int _skip = 1;
+        foreach (var _item in values)
+        {
+            var _proj = _item * 2;
+            if (_skip > 0)
+            {
+                _skip--;
+                continue;
+            }
+
+            _list.Add(_proj);
+        }
+
+        return _list;
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
+                .WithLocation(markupKey: 0)
+                .WithArguments("Select -> Skip -> ToList");
+            await VerifyCS.VerifyCodeFixAsync(source, expected, fixedSource);
+        }
     }
 }

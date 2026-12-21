@@ -52,5 +52,49 @@ public class C
                 .WithArguments("Where -> First");
             await VerifyCS.VerifyCodeFixAsync(source, expected, fixedSource);
         }
+
+        [TestMethod]
+        public async Task LF0001_CodeFix_First_Take_Select()
+        {
+            var source = @"
+using System.Linq;
+
+public class C
+{
+    public int FirstDouble(int[] values)
+    {
+        return {|#0:values.Take(5).Select(value => value * 2).First()|};
+    }
+}
+";
+            var fixedSource = @"
+using System.Linq;
+
+public class C
+{
+    public int FirstDouble(int[] values)
+    {
+        int _take = 5;
+        foreach (var _item in values)
+        {
+            if (_take <= 0)
+            {
+                break;
+            }
+
+            _take--;
+            var _proj = _item * 2;
+            return _proj;
+        }
+
+        throw new global::System.InvalidOperationException(""Sequence contains no matching element"");
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
+                .WithLocation(markupKey: 0)
+                .WithArguments("Take -> Select -> First");
+            await VerifyCS.VerifyCodeFixAsync(source, expected, fixedSource);
+        }
     }
 }

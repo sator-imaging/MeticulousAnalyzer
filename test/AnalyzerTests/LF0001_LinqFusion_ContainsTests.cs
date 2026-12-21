@@ -62,5 +62,61 @@ public class C
             test.ExpectedDiagnostics.Add(expected);
             await test.RunAsync();
         }
+
+        [TestMethod]
+        public async Task LF0001_CodeFix_Contains_OfType_Skip()
+        {
+            var source = @"
+using System.Linq;
+
+public class C
+{
+    public bool ContainsThree(object[] values)
+    {
+        return {|#0:values.OfType<int>().Skip(1).Contains(3)|};
+    }
+}
+";
+            var fixedSource = @"
+using System.Linq;
+
+public class C
+{
+    public bool ContainsThree(object[] values)
+    {
+        int _skip = 1;
+        foreach (var _item in values)
+        {
+            if (_item is int _typed)
+            {
+                if (_skip > 0)
+                {
+                    _skip--;
+                    continue;
+                }
+
+                if (global::System.Collections.Generic.EqualityComparer<int>.Default.Equals(_typed, 3))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
+                .WithLocation(markupKey: 0)
+                .WithArguments("OfType -> Skip -> Contains");
+            var test = new VerifyCS.Test
+            {
+                TestCode = source,
+                FixedCode = fixedSource,
+                CodeActionValidationMode = CodeActionValidationMode.None,
+            };
+            test.ExpectedDiagnostics.Add(expected);
+            await test.RunAsync();
+        }
     }
 }

@@ -60,5 +60,58 @@ public class C
                 .WithArguments("Skip -> ToList");
             await VerifyCS.VerifyCodeFixAsync(source, expected, fixedSource);
         }
+
+        [TestMethod]
+        public async Task LF0001_CodeFix_Skip_Take_ToList()
+        {
+            var source = @"
+using System.Collections.Generic;
+using System.Linq;
+
+public class C
+{
+    public List<int> SkipMiddle(int[] values)
+    {
+        return {|#0:values.Take(6).Skip(2).ToList()|};
+    }
+}
+";
+            var fixedSource = @"
+using System.Collections.Generic;
+using System.Linq;
+
+public class C
+{
+    public List<int> SkipMiddle(int[] values)
+    {
+        List<int> _list = new List<int>();
+        int _take = 6;
+        int _skip = 2;
+        foreach (var _item in values)
+        {
+            if (_take <= 0)
+            {
+                break;
+            }
+
+            _take--;
+            if (_skip > 0)
+            {
+                _skip--;
+                continue;
+            }
+
+            _list.Add(_item);
+        }
+
+        return _list;
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
+                .WithLocation(markupKey: 0)
+                .WithArguments("Take -> Skip -> ToList");
+            await VerifyCS.VerifyCodeFixAsync(source, expected, fixedSource);
+        }
     }
 }

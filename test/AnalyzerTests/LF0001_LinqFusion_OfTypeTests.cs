@@ -53,5 +53,54 @@ public class C
                 .WithArguments("OfType -> Count");
             await VerifyCS.VerifyCodeFixAsync(source, expected, fixedSource);
         }
+
+        [TestMethod]
+        public async Task LF0001_CodeFix_OfType_Skip_ToList()
+        {
+            var source = @"
+using System.Collections.Generic;
+using System.Linq;
+
+public class C
+{
+    public List<int> SkipFirst(object[] values)
+    {
+        return {|#0:values.OfType<int>().Skip(1).ToList()|};
+    }
+}
+";
+            var fixedSource = @"
+using System.Collections.Generic;
+using System.Linq;
+
+public class C
+{
+    public List<int> SkipFirst(object[] values)
+    {
+        List<int> _list = new List<int>();
+        int _skip = 1;
+        foreach (var _item in values)
+        {
+            if (_item is int _typed)
+            {
+                if (_skip > 0)
+                {
+                    _skip--;
+                    continue;
+                }
+
+                _list.Add(_typed);
+            }
+        }
+
+        return _list;
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
+                .WithLocation(markupKey: 0)
+                .WithArguments("OfType -> Skip -> ToList");
+            await VerifyCS.VerifyCodeFixAsync(source, expected, fixedSource);
+        }
     }
 }

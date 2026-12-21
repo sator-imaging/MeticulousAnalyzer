@@ -55,5 +55,63 @@ public class C
                 .WithArguments("Where -> Where -> FirstOrDefault");
             await VerifyCS.VerifyCodeFixAsync(source, expected, fixedSource);
         }
+
+        [TestMethod]
+        public async Task LF0001_CodeFix_Where_SkipWhile_TakeWhile()
+        {
+            var source = @"
+using System.Collections.Generic;
+using System.Linq;
+
+public class C
+{
+    public List<int> EvenValues(int[] values)
+    {
+        return {|#0:values.SkipWhile(value => value < 2).TakeWhile(value => value < 8).Where(value => value % 2 == 0).ToList()|};
+    }
+}
+";
+            var fixedSource = @"
+using System.Collections.Generic;
+using System.Linq;
+
+public class C
+{
+    public List<int> EvenValues(int[] values)
+    {
+        List<int> _list = new List<int>();
+        bool _skipping = true;
+        foreach (var _item in values)
+        {
+            if (_skipping)
+            {
+                if (_item < 2)
+                {
+                    continue;
+                }
+
+                _skipping = false;
+            }
+
+            if (!(_item < 8))
+            {
+                break;
+            }
+
+            if (_item % 2 == 0)
+            {
+                _list.Add(_item);
+            }
+        }
+
+        return _list;
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
+                .WithLocation(markupKey: 0)
+                .WithArguments("SkipWhile -> TakeWhile -> Where -> ToList");
+            await VerifyCS.VerifyCodeFixAsync(source, expected, fixedSource);
+        }
     }
 }

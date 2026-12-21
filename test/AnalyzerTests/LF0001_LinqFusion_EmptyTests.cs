@@ -44,5 +44,39 @@ public class C
                 .WithArguments("Empty -> Where -> FirstOrDefault");
             await VerifyCS.VerifyCodeFixAsync(source, expected, fixedSource);
         }
+
+        [TestMethod]
+        public async Task LF0001_CodeFix_Empty_Select_ToList()
+        {
+            var source = @"
+using System.Collections.Generic;
+using System.Linq;
+
+public class C
+{
+    public List<int> EmptyValues()
+    {
+        return {|#0:Enumerable.Empty<int>().Select(value => value + 1).ToList()|};
+    }
+}
+";
+            var fixedSource = @"
+using System.Collections.Generic;
+using System.Linq;
+
+public class C
+{
+    public List<int> EmptyValues()
+    {
+        List<int> _list = new List<int>();
+        return _list;
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
+                .WithLocation(markupKey: 0)
+                .WithArguments("Empty -> Select -> ToList");
+            await VerifyCS.VerifyCodeFixAsync(source, expected, fixedSource);
+        }
     }
 }

@@ -59,5 +59,58 @@ public class C
                 .WithArguments("Where -> ElementAt");
             await VerifyCS.VerifyCodeFixAsync(source, expected, fixedSource);
         }
+
+        [TestMethod]
+        public async Task LF0001_CodeFix_ElementAt_Take_Where()
+        {
+            var source = @"
+using System.Linq;
+
+public class C
+{
+    public int ValueAt(int[] values)
+    {
+        return {|#0:values.Take(5).Where(value => value > 0).ElementAt(1)|};
+    }
+}
+";
+            var fixedSource = @"
+using System.Linq;
+
+public class C
+{
+    public int ValueAt(int[] values)
+    {
+        int _targetIndex = 1;
+        int _currentIndex = 0;
+        int _take = 5;
+        foreach (var _item in values)
+        {
+            if (_take <= 0)
+            {
+                break;
+            }
+
+            _take--;
+            if (_item > 0)
+            {
+                if (_currentIndex == _targetIndex)
+                {
+                    return _item;
+                }
+
+                _currentIndex++;
+            }
+        }
+
+        throw new global::System.ArgumentOutOfRangeException(""index"");
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
+                .WithLocation(markupKey: 0)
+                .WithArguments("Take -> Where -> ElementAt");
+            await VerifyCS.VerifyCodeFixAsync(source, expected, fixedSource);
+        }
     }
 }

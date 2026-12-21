@@ -56,5 +56,50 @@ public class C
                 .WithArguments("Where -> ToList");
             await VerifyCS.VerifyCodeFixAsync(source, expected, fixedSource);
         }
+
+        [TestMethod]
+        public async Task LF0001_CodeFix_ToList_OfType_Where()
+        {
+            var source = @"
+using System.Collections.Generic;
+using System.Linq;
+
+public class C
+{
+    public List<int> PositiveValues(object[] values)
+    {
+        return {|#0:values.OfType<int>().Where(value => value > 0).ToList()|};
+    }
+}
+";
+            var fixedSource = @"
+using System.Collections.Generic;
+using System.Linq;
+
+public class C
+{
+    public List<int> PositiveValues(object[] values)
+    {
+        List<int> _list = new List<int>();
+        foreach (var _item in values)
+        {
+            if (_item is int _typed)
+            {
+                if (_typed > 0)
+                {
+                    _list.Add(_typed);
+                }
+            }
+        }
+
+        return _list;
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
+                .WithLocation(markupKey: 0)
+                .WithArguments("OfType -> Where -> ToList");
+            await VerifyCS.VerifyCodeFixAsync(source, expected, fixedSource);
+        }
     }
 }

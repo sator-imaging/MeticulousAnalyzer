@@ -60,5 +60,59 @@ public class C
                 .WithArguments("Where -> SingleOrDefault");
             await VerifyCS.VerifyCodeFixAsync(source, expected, fixedSource);
         }
+
+        [TestMethod]
+        public async Task LF0001_CodeFix_SingleOrDefault_Take_Where()
+        {
+            var source = @"
+using System.Linq;
+
+public class C
+{
+    public int FindSinglePositive(int[] values)
+    {
+        return {|#0:values.Take(5).Where(value => value > 0).SingleOrDefault()|};
+    }
+}
+";
+            var fixedSource = @"
+using System.Linq;
+
+public class C
+{
+    public int FindSinglePositive(int[] values)
+    {
+        int _result1 = default;
+        bool _found = false;
+        int _take = 5;
+        foreach (var _item in values)
+        {
+            if (_take <= 0)
+            {
+                break;
+            }
+
+            _take--;
+            if (_item > 0)
+            {
+                if (_found)
+                {
+                    throw new global::System.InvalidOperationException(""Sequence contains more than one matching element"");
+                }
+
+                _result1 = _item;
+                _found = true;
+            }
+        }
+
+        return _result1;
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
+                .WithLocation(markupKey: 0)
+                .WithArguments("Take -> Where -> SingleOrDefault");
+            await VerifyCS.VerifyCodeFixAsync(source, expected, fixedSource);
+        }
     }
 }

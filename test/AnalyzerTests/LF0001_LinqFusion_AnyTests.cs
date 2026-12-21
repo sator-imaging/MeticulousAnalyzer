@@ -52,5 +52,53 @@ public class C
                 .WithArguments("Where -> Any");
             await VerifyCS.VerifyCodeFixAsync(source, expected, fixedSource);
         }
+
+        [TestMethod]
+        public async Task LF0001_CodeFix_Any_Skip_TakeWhile()
+        {
+            var source = @"
+using System.Linq;
+
+public class C
+{
+    public bool ExistsBeforeLimit(int[] values)
+    {
+        return {|#0:values.Skip(1).TakeWhile(value => value < 10).Any()|};
+    }
+}
+";
+            var fixedSource = @"
+using System.Linq;
+
+public class C
+{
+    public bool ExistsBeforeLimit(int[] values)
+    {
+        int _skip = 1;
+        foreach (var _item in values)
+        {
+            if (_skip > 0)
+            {
+                _skip--;
+                continue;
+            }
+
+            if (!(_item < 10))
+            {
+                break;
+            }
+
+            return true;
+        }
+
+        return false;
+    }
+}
+";
+            var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
+                .WithLocation(markupKey: 0)
+                .WithArguments("Skip -> TakeWhile -> Any");
+            await VerifyCS.VerifyCodeFixAsync(source, expected, fixedSource);
+        }
     }
 }
