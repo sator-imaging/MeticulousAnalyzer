@@ -62,7 +62,7 @@ namespace LinqFusion.Analyzers
             context.ReportDiagnostic(diagnostic);
         }
 
-        public static LinqFusionOptions ReadOptionsFromConfig(AnalyzerConfigOptionsProvider provider, SyntaxTree tree)
+        internal static LinqFusionOptions ReadOptionsFromConfig(AnalyzerConfigOptionsProvider provider, SyntaxTree tree)
         {
             AnalyzerConfigOptions config = provider.GetOptions(tree);
 

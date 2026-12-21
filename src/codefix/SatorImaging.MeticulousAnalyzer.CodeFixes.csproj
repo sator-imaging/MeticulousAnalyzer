@@ -19,11 +19,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Compile Include="../../linq-fusion/LinqFusion.Analyzers/LinqFusionCodeFixProvider.cs" Link="LinqFusion/LinqFusionCodeFixProvider.cs" />
-    <Compile Include="../../linq-fusion/LinqFusion.Analyzers/LibraryWiringAdapter.cs" Link="LinqFusion/LibraryWiringAdapter.cs" />
-  </ItemGroup>
-
-  <ItemGroup>
     <Compile Update="CodeFixResources.Designer.cs" DesignTime="True" AutoGen="True" DependentUpon="CodeFixResources.resx" />
     <EmbeddedResource Update="CodeFixResources.resx" Generator="ResXFileCodeGenerator" LastGenOutput="CodeFixResources.Designer.cs" />
   </ItemGroup>

@@ -26,11 +26,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Compile Include="../../linq-fusion/LinqFusion.Core/**/*.cs" Exclude="../../linq-fusion/LinqFusion.Core/bin/**/*.cs;../../linq-fusion/LinqFusion.Core/obj/**/*.cs" Link="LinqFusion/Core/%(RecursiveDir)%(Filename)%(Extension)" />
-    <Compile Include="../../linq-fusion/LinqFusion.Analyzers/LinqFusionAnalyzer.cs" Link="LinqFusion/LinqFusionAnalyzer.cs" />
-  </ItemGroup>
-
-  <ItemGroup>
     <Compile Update="Resources.Designer.cs" DesignTime="True" AutoGen="True" DependentUpon="Resources.resx" />
     <EmbeddedResource Update="Resources.resx" Generator="ResXFileCodeGenerator" LastGenOutput="Resources.Designer.cs" />
   </ItemGroup>

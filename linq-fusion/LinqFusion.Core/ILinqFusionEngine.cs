@@ -267,9 +267,9 @@ namespace LinqFusion.Core
                 methodResult.HelperMethod != null &&
                 plan.ExtensionContainer != null)
             {
-                if (plan.ExtensionContainer is NamespaceDeclarationSyntax nsDecl)
+                if (plan.ExtensionContainer is BaseNamespaceDeclarationSyntax nsDecl)
                 {
-                    NamespaceDeclarationSyntax updatedNs = nsDecl.ReplaceNode(plan.Chain.RootInvocation, callExpr);
+                    BaseNamespaceDeclarationSyntax updatedNs = nsDecl.ReplaceNode(plan.Chain.RootInvocation, callExpr);
                     if (!plan.SkipExtensionMethodDeclaration)
                     {
                         MethodDeclarationSyntax extMethod = formattingAnnotation != null
@@ -379,7 +379,7 @@ namespace LinqFusion.Core
                     }
                 }
 
-                extensionContainer = (SyntaxNode?)invocation.FirstAncestorOrSelf<NamespaceDeclarationSyntax>()
+                extensionContainer = (SyntaxNode?)invocation.FirstAncestorOrSelf<BaseNamespaceDeclarationSyntax>()
                                      ?? invocation.SyntaxTree.GetRoot();
                 return extensionContainer != null;
             }
@@ -1549,7 +1549,7 @@ namespace LinqFusion.Core
 
         private ClassDeclarationSyntax? FindExtensionClass(SyntaxNode extensionContainer)
         {
-            SyntaxList<MemberDeclarationSyntax> members = extensionContainer is NamespaceDeclarationSyntax ns
+            SyntaxList<MemberDeclarationSyntax> members = extensionContainer is BaseNamespaceDeclarationSyntax ns
                 ? ns.Members
                 : ((CompilationUnitSyntax)extensionContainer).Members;
 
