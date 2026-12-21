@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Immutable;
 using System.Text;
-using LinqFusion.Core;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
+using SatorImaging.MeticulousAnalyzer.Analysis.LinqFusion;
 
-namespace LinqFusion.Analyzers
+namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
 {
     /// <summary>
     /// Roslyn DiagnosticAnalyzer that detects fusible System.Linq.Enumerable chains

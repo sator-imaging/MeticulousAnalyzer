@@ -3,7 +3,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace LinqFusion.Core
+namespace SatorImaging.MeticulousAnalyzer.Analysis.LinqFusion
 {
     /// <summary>
     /// Substitutes lambda parameters with active loop expressions using Roslyn symbol identity

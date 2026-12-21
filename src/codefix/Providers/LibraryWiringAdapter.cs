@@ -1,14 +1,14 @@
 using System.Collections.Immutable;
 using System.Threading;
 using System.Threading.Tasks;
-using LinqFusion.Core;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeActions;
 using Microsoft.CodeAnalysis.CodeFixes;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Formatting;
+using SatorImaging.MeticulousAnalyzer.Analysis.LinqFusion;
 
-namespace LinqFusion.Analyzers
+namespace SatorImaging.MeticulousAnalyzer.CodeFixes.Providers
 {
     /// <summary>
     /// Drop-in adapter demonstrating how to wire LinqFusion.Core into any existing Roslyn

@@ -7,7 +7,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace LinqFusion.Core
+namespace SatorImaging.MeticulousAnalyzer.Analysis.LinqFusion
 {
     public sealed class FusionPlan
     {
@@ -315,10 +315,10 @@ namespace LinqFusion.Core
             SyntaxAnnotation? formattingAnnotation)
             where TContainer : SyntaxNode
         {
-            ClassDeclarationSyntax? existingClass = members
-                .OfType<ClassDeclarationSyntax>()
-                .FirstOrDefault(c => c.Identifier.ValueText == Options.ExtensionClassName &&
-                                     c.Modifiers.Any(SyntaxKind.StaticKeyword));
+            ClassDeclarationSyntax? existingClass = System.Linq.Enumerable.FirstOrDefault(
+                System.Linq.Enumerable.OfType<ClassDeclarationSyntax>(members),
+                c => c.Identifier.ValueText == Options.ExtensionClassName &&
+                     c.Modifiers.Any(SyntaxKind.StaticKeyword));
 
             if (existingClass != null)
             {
@@ -1553,10 +1553,10 @@ namespace LinqFusion.Core
                 ? ns.Members
                 : ((CompilationUnitSyntax)extensionContainer).Members;
 
-            return members
-                .OfType<ClassDeclarationSyntax>()
-                .FirstOrDefault(c => c.Identifier.ValueText == Options.ExtensionClassName &&
-                                     c.Modifiers.Any(SyntaxKind.StaticKeyword));
+            return System.Linq.Enumerable.FirstOrDefault(
+                System.Linq.Enumerable.OfType<ClassDeclarationSyntax>(members),
+                c => c.Identifier.ValueText == Options.ExtensionClassName &&
+                     c.Modifiers.Any(SyntaxKind.StaticKeyword));
         }
 
         private static ParameterSyntax[] BuildFullParamArray(

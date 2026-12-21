@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace LinqFusion.Core
+namespace SatorImaging.MeticulousAnalyzer.Analysis.LinqFusion
 {
     public enum FusionTargetKind
     {

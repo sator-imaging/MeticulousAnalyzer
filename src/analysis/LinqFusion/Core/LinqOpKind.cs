@@ -1,4 +1,4 @@
-namespace LinqFusion.Core
+namespace SatorImaging.MeticulousAnalyzer.Analysis.LinqFusion
 {
     /// <summary>
     /// All LINQ operators modeled by the composable loop fusion intermediate representation.

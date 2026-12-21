@@ -3,7 +3,7 @@ using System.Collections.Immutable;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace LinqFusion.Core
+namespace SatorImaging.MeticulousAnalyzer.Analysis.LinqFusion
 {
     /// <summary>
     /// Represents a callable argument passed to a LINQ operator: either an expression-bodied lambda

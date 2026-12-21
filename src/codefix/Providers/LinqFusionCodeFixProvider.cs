@@ -2,14 +2,15 @@ using System.Collections.Immutable;
 using System.Composition;
 using System.Threading;
 using System.Threading.Tasks;
-using LinqFusion.Core;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeActions;
 using Microsoft.CodeAnalysis.CodeFixes;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Formatting;
+using SatorImaging.MeticulousAnalyzer.Analysis.Analyzers;
+using SatorImaging.MeticulousAnalyzer.Analysis.LinqFusion;
 
-namespace LinqFusion.Analyzers
+namespace SatorImaging.MeticulousAnalyzer.CodeFixes.Providers
 {
     /// <summary>
     /// Roslyn CodeFixProvider for LF0001 offering both inline procedural loop lowering

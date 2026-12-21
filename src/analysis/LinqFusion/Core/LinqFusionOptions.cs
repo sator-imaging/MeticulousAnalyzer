@@ -1,6 +1,6 @@
 using System.Collections.Immutable;
 
-namespace LinqFusion.Core
+namespace SatorImaging.MeticulousAnalyzer.Analysis.LinqFusion
 {
     public enum LoopStrategy
     {
