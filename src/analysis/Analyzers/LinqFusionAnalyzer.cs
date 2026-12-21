@@ -73,7 +73,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                 strategy = LoopStrategy.IndexedForWhenSupported;
             }
 
-            LoopOutputMode outputMode = LoopOutputMode.ExtensionMethod;
+            LoopOutputMode outputMode = LoopOutputMode.Inline;
             if (config.TryGetValue("linq_fusion.output_mode", out string? outputVal))
             {
                 string trimmedMode = outputVal.Trim().ToLowerInvariant();

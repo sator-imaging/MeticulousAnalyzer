@@ -7,7 +7,6 @@ using Microsoft.CodeAnalysis.CSharp.Testing;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Testing;
 using Microsoft.CodeAnalysis.Testing.Verifiers;
-using SatorImaging.MeticulousAnalyzer.Analysis.Analyzers;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -56,14 +55,6 @@ namespace SatorImaging.MeticulousAnalyzer.Tests
                 TestCode = source.ReplaceLineEndings(),
                 FixedCode = fixedSource.ReplaceLineEndings(),
             };
-
-            if (typeof(TAnalyzer) == typeof(LinqFusionAnalyzer))
-            {
-                test.TestState.AnalyzerConfigFiles.Add(("/.globalconfig", @"
-is_global = true
-linq_fusion.output_mode = inline
-"));
-            }
 
             test.ExpectedDiagnostics.AddRange(expected);
             await test.RunAsync(CancellationToken.None);

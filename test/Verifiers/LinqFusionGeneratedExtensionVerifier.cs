@@ -49,13 +49,15 @@ namespace SatorImaging.MeticulousAnalyzer.Tests
                 }
             };
 
+            string analyzerConfig = @"
+is_global = true
+linq_fusion.output_mode = extension_method
+";
             if (!string.IsNullOrEmpty(lookupWrapperTypeName))
             {
-                test.TestState.AnalyzerConfigFiles.Add(("/.globalconfig", @"
-is_global = true
-linq_fusion.lookup_wrapper_type = " + lookupWrapperTypeName + @"
-"));
+                analyzerConfig += "linq_fusion.lookup_wrapper_type = " + lookupWrapperTypeName + "\n";
             }
+            test.TestState.AnalyzerConfigFiles.Add(("/.globalconfig", analyzerConfig));
 
             await test.RunAsync();
 
