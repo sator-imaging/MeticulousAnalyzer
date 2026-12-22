@@ -113,7 +113,7 @@ using System.Linq;
 
 public static class LinqFusionExtensions
 {
-    public static global::System.Collections.Generic.List<TResult> LinqFusion_Empty_Select_ToList<TSource, TResult>(this global::System.Collections.Generic.IEnumerable<TSource> source, global::System.Func<TSource, TResult> selector)
+    public static List<TResult> LinqFusion_Empty_Select_ToList<TSource, TResult>(this IEnumerable<TSource> source, global::System.Func<TSource, TResult> selector)
     {
         List<TResult> _list = new List<TResult>();
         return _list;

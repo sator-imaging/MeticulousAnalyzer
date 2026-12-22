@@ -107,7 +107,7 @@ using System.Linq;
 
 public static class LinqFusionExtensions
 {
-    public static global::System.Collections.Generic.List<TResult> LinqFusion_OfType_Skip_ToList<TSource, TResult>(this global::System.Collections.Generic.IEnumerable<TSource> source, int count)
+    public static List<TResult> LinqFusion_OfType_Skip_ToList<TSource, TResult>(this IEnumerable<TSource> source, int count)
     {
         List<TResult> _list = new List<TResult>();
         int _skip = count;

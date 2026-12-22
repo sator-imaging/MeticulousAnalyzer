@@ -54,7 +54,7 @@ using System.Linq;
 
 public static class LinqFusionExtensions
 {
-    public static global::System.Collections.Generic.List<TSource> LinqFusion_SkipWhile_ToList<TSource>(this global::System.Collections.Generic.IEnumerable<TSource> source, global::System.Func<TSource, bool> predicate)
+    public static List<TSource> LinqFusion_SkipWhile_ToList<TSource>(this IEnumerable<TSource> source, global::System.Func<TSource, bool> predicate)
     {
         List<TSource> _list = new List<TSource>();
         bool _skipping = true;
@@ -119,7 +119,7 @@ using System.Linq;
 
 public static class LinqFusionExtensions
 {
-    public static global::System.Collections.Generic.List<TSource> LinqFusion_Take_SkipWhile_ToList<TSource>(this global::System.Collections.Generic.IEnumerable<TSource> source, int count, global::System.Func<TSource, bool> predicate)
+    public static List<TSource> LinqFusion_Take_SkipWhile_ToList<TSource>(this IEnumerable<TSource> source, int count, global::System.Func<TSource, bool> predicate)
     {
         List<TSource> _list = new List<TSource>();
         int _take = count;

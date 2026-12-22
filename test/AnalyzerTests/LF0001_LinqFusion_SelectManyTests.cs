@@ -54,7 +54,7 @@ using System.Linq;
 
 public static class LinqFusionExtensions
 {
-    public static global::System.Collections.Generic.List<TResult> LinqFusion_SelectMany_ToList<TSource, TResult>(this global::System.Collections.Generic.IEnumerable<TSource> source, global::System.Func<TSource, global::System.Collections.Generic.IEnumerable<TResult>> selector)
+    public static List<TResult> LinqFusion_SelectMany_ToList<TSource, TResult>(this IEnumerable<TSource> source, global::System.Func<TSource, IEnumerable<TResult>> selector)
     {
         List<TResult> _list = new List<TResult>();
         foreach (var _item in source)
@@ -111,7 +111,7 @@ using System.Linq;
 
 public static class LinqFusionExtensions
 {
-    public static global::System.Collections.Generic.List<TResult> LinqFusion_SelectMany_Skip_ToList<TSource, TResult>(this global::System.Collections.Generic.IEnumerable<TSource> source, global::System.Func<TSource, global::System.Collections.Generic.IEnumerable<TResult>> selector, int count)
+    public static List<TResult> LinqFusion_SelectMany_Skip_ToList<TSource, TResult>(this IEnumerable<TSource> source, global::System.Func<TSource, IEnumerable<TResult>> selector, int count)
     {
         List<TResult> _list = new List<TResult>();
         int _skip = count;

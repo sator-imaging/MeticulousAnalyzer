@@ -97,10 +97,7 @@ public class C
 
     public List<int> EvenValues(int[] values)
     {
-        return values.LinqFusion_SkipWhile_TakeWhile_Where_ToList(
-            value => value < 2,
-            value => value < 8,
-            value => value % 2 == 0);
+        return values.LinqFusion_SkipWhile_TakeWhile_Where_ToList(value => value < 2, value => value < 8, value => value % 2 == 0);
     }
 }
 ";
@@ -112,7 +109,7 @@ using System.Linq;
 
 public static class LinqFusionExtensions
 {
-    public static global::System.Collections.Generic.List<TSource> LinqFusion_SkipWhile_TakeWhile_Where_ToList<TSource>(this global::System.Collections.Generic.IEnumerable<TSource> source, global::System.Func<TSource, bool> predicate, global::System.Func<TSource, bool> predicate1, global::System.Func<TSource, bool> predicate2)
+    public static List<TSource> LinqFusion_SkipWhile_TakeWhile_Where_ToList<TSource>(this IEnumerable<TSource> source, global::System.Func<TSource, bool> predicate, global::System.Func<TSource, bool> predicate1, global::System.Func<TSource, bool> predicate2)
     {
         List<TSource> _list = new List<TSource>();
         bool _skipping = true;
@@ -128,7 +125,7 @@ public static class LinqFusionExtensions
                 _skipping = false;
             }
 
-            if (!predicate1(_item))
+            if (!(predicate1(_item)))
             {
                 break;
             }

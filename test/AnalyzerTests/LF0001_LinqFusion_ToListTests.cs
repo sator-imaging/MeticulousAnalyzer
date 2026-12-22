@@ -54,7 +54,7 @@ using System.Linq;
 
 public static class LinqFusionExtensions
 {
-    public static global::System.Collections.Generic.List<TSource> LinqFusion_Where_ToList<TSource>(this global::System.Collections.Generic.IEnumerable<TSource> source, global::System.Func<TSource, bool> predicate)
+    public static List<TSource> LinqFusion_Where_ToList<TSource>(this IEnumerable<TSource> source, global::System.Func<TSource, bool> predicate)
     {
         List<TSource> _list = new List<TSource>();
         foreach (var _item in source)
@@ -111,7 +111,7 @@ using System.Linq;
 
 public static class LinqFusionExtensions
 {
-    public static global::System.Collections.Generic.List<TResult> LinqFusion_OfType_Where_ToList<TSource, TResult>(this global::System.Collections.Generic.IEnumerable<TSource> source, global::System.Func<TResult, bool> predicate)
+    public static List<TResult> LinqFusion_OfType_Where_ToList<TSource, TResult>(this IEnumerable<TSource> source, global::System.Func<TResult, bool> predicate)
     {
         List<TResult> _list = new List<TResult>();
         foreach (var _item in source)

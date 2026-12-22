@@ -54,7 +54,7 @@ using System.Linq;
 
 public static class LinqFusionExtensions
 {
-    public static global::System.Collections.Generic.Dictionary<TKey, TSource> LinqFusion_Where_ToDictionary<TSource, TKey>(this global::System.Collections.Generic.IEnumerable<TSource> source, global::System.Func<TSource, bool> predicate, global::System.Func<TSource, TKey> keySelector)
+    public static Dictionary<TKey, TSource> LinqFusion_Where_ToDictionary<TSource, TKey>(this IEnumerable<TSource> source, global::System.Func<TSource, bool> predicate, global::System.Func<TSource, TKey> keySelector)
     {
         Dictionary<TKey, TSource> _dict = new Dictionary<TKey, TSource>();
         foreach (var _item in source)
@@ -111,7 +111,7 @@ using System.Linq;
 
 public static class LinqFusionExtensions
 {
-    public static global::System.Collections.Generic.Dictionary<TKey, TSource> LinqFusion_Skip_Where_ToDictionary<TSource, TKey>(this global::System.Collections.Generic.IEnumerable<TSource> source, int count, global::System.Func<TSource, bool> predicate, global::System.Func<TSource, TKey> keySelector)
+    public static Dictionary<TKey, TSource> LinqFusion_Skip_Where_ToDictionary<TSource, TKey>(this IEnumerable<TSource> source, int count, global::System.Func<TSource, bool> predicate, global::System.Func<TSource, TKey> keySelector)
     {
         Dictionary<TKey, TSource> _dict = new Dictionary<TKey, TSource>();
         int _skip = count;

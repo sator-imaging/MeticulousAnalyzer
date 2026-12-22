@@ -54,7 +54,7 @@ using System.Linq;
 
 public static class LinqFusionExtensions
 {
-    public static global::System.Collections.Generic.List<TSource> LinqFusion_Union_ToList<TSource>(this global::System.Collections.Generic.IEnumerable<TSource> source, global::System.Collections.Generic.IEnumerable<TSource> second)
+    public static List<TSource> LinqFusion_Union_ToList<TSource>(this IEnumerable<TSource> source, IEnumerable<TSource> second)
     {
         List<TSource> _list = new List<TSource>();
         var _seen = new HashSet<TSource>();

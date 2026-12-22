@@ -26,13 +26,13 @@ public class C
 {
     public static int Run() => new C().BuildLookup(new[] { -1, 1, 2 }).Count;
 
-    public LookupWrapper<int, int> BuildLookup(int[] values)
+    public ILookup<int, int> BuildLookup(int[] values)
     {
         return {|#0:values.Where(value => value > 0).ToLookup(value => value)|};
     }
 }
 
-public class LookupWrapper<TKey, TValue>
+public class LookupWrapper<TKey, TValue> : ILookup<TKey, TValue>
 {
     private readonly Dictionary<TKey, List<TValue>> values;
 
@@ -42,6 +42,34 @@ public class LookupWrapper<TKey, TValue>
     }
 
     public int Count => values.Count;
+
+    public IEnumerable<TValue> this[TKey key] => values.TryGetValue(key, out List<TValue> result)
+        ? result
+        : Enumerable.Empty<TValue>();
+
+    public bool Contains(TKey key) => values.ContainsKey(key);
+
+    public IEnumerator<IGrouping<TKey, TValue>> GetEnumerator()
+        => values.Select(pair => (IGrouping<TKey, TValue>)new LookupGrouping<TKey, TValue>(pair.Key, pair.Value)).GetEnumerator();
+
+    global::System.Collections.IEnumerator global::System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
+
+    private sealed class LookupGrouping<TGroupKey, TElement> : IGrouping<TGroupKey, TElement>
+    {
+        private readonly IEnumerable<TElement> elements;
+
+        public LookupGrouping(TGroupKey key, IEnumerable<TElement> elements)
+        {
+            Key = key;
+            this.elements = elements;
+        }
+
+        public TGroupKey Key { get; }
+
+        public IEnumerator<TElement> GetEnumerator() => elements.GetEnumerator();
+
+        global::System.Collections.IEnumerator global::System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
+    }
 }
 ";
             var fixedSource = @"
@@ -52,13 +80,13 @@ public class C
 {
     public static int Run() => new C().BuildLookup(new[] { -1, 1, 2 }).Count;
 
-    public LookupWrapper<int, int> BuildLookup(int[] values)
+    public ILookup<int, int> BuildLookup(int[] values)
     {
         return values.LinqFusion_Where_ToLookup(value => value > 0, value => value);
     }
 }
 
-public class LookupWrapper<TKey, TValue>
+public class LookupWrapper<TKey, TValue> : ILookup<TKey, TValue>
 {
     private readonly Dictionary<TKey, List<TValue>> values;
 
@@ -68,6 +96,34 @@ public class LookupWrapper<TKey, TValue>
     }
 
     public int Count => values.Count;
+
+    public IEnumerable<TValue> this[TKey key] => values.TryGetValue(key, out List<TValue> result)
+        ? result
+        : Enumerable.Empty<TValue>();
+
+    public bool Contains(TKey key) => values.ContainsKey(key);
+
+    public IEnumerator<IGrouping<TKey, TValue>> GetEnumerator()
+        => values.Select(pair => (IGrouping<TKey, TValue>)new LookupGrouping<TKey, TValue>(pair.Key, pair.Value)).GetEnumerator();
+
+    global::System.Collections.IEnumerator global::System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
+
+    private sealed class LookupGrouping<TGroupKey, TElement> : IGrouping<TGroupKey, TElement>
+    {
+        private readonly IEnumerable<TElement> elements;
+
+        public LookupGrouping(TGroupKey key, IEnumerable<TElement> elements)
+        {
+            Key = key;
+            this.elements = elements;
+        }
+
+        public TGroupKey Key { get; }
+
+        public IEnumerator<TElement> GetEnumerator() => elements.GetEnumerator();
+
+        global::System.Collections.IEnumerator global::System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
+    }
 }
 ";
             var generatedSource = @"using System.Linq;
@@ -75,7 +131,7 @@ using System.Collections.Generic;
 
 public static class LinqFusionExtensions
 {
-    public static LookupWrapper<TKey, TSource> LinqFusion_Where_ToLookup<TSource, TKey>(this global::System.Collections.Generic.IEnumerable<TSource> source, global::System.Func<TSource, bool> predicate, global::System.Func<TSource, TKey> keySelector)
+    public static ILookup<TKey, TSource> LinqFusion_Where_ToLookup<TSource, TKey>(this IEnumerable<TSource> source, global::System.Func<TSource, bool> predicate, global::System.Func<TSource, TKey> keySelector)
     {
         Dictionary<TKey, List<TSource>> _dict = new Dictionary<TKey, List<TSource>>();
         foreach (var _item in source)
@@ -121,13 +177,13 @@ public class C
 {
     public static int Run() => new C().BuildLookup(new[] { 1, 2, 3, 4 }).Count;
 
-    public LookupWrapper<int, int> BuildLookup(int[] values)
+    public ILookup<int, int> BuildLookup(int[] values)
     {
         return {|#0:values.Skip(1).Select(value => value % 2).ToLookup(value => value)|};
     }
 }
 
-public class LookupWrapper<TKey, TValue>
+public class LookupWrapper<TKey, TValue> : ILookup<TKey, TValue>
 {
     private readonly Dictionary<TKey, List<TValue>> values;
 
@@ -137,6 +193,34 @@ public class LookupWrapper<TKey, TValue>
     }
 
     public int Count => values.Count;
+
+    public IEnumerable<TValue> this[TKey key] => values.TryGetValue(key, out List<TValue> result)
+        ? result
+        : Enumerable.Empty<TValue>();
+
+    public bool Contains(TKey key) => values.ContainsKey(key);
+
+    public IEnumerator<IGrouping<TKey, TValue>> GetEnumerator()
+        => values.Select(pair => (IGrouping<TKey, TValue>)new LookupGrouping<TKey, TValue>(pair.Key, pair.Value)).GetEnumerator();
+
+    global::System.Collections.IEnumerator global::System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
+
+    private sealed class LookupGrouping<TGroupKey, TElement> : IGrouping<TGroupKey, TElement>
+    {
+        private readonly IEnumerable<TElement> elements;
+
+        public LookupGrouping(TGroupKey key, IEnumerable<TElement> elements)
+        {
+            Key = key;
+            this.elements = elements;
+        }
+
+        public TGroupKey Key { get; }
+
+        public IEnumerator<TElement> GetEnumerator() => elements.GetEnumerator();
+
+        global::System.Collections.IEnumerator global::System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
+    }
 }
 ";
             var fixedSource = @"
@@ -147,13 +231,13 @@ public class C
 {
     public static int Run() => new C().BuildLookup(new[] { 1, 2, 3, 4 }).Count;
 
-    public LookupWrapper<int, int> BuildLookup(int[] values)
+    public ILookup<int, int> BuildLookup(int[] values)
     {
         return values.LinqFusion_Skip_Select_ToLookup(1, value => value % 2, value => value);
     }
 }
 
-public class LookupWrapper<TKey, TValue>
+public class LookupWrapper<TKey, TValue> : ILookup<TKey, TValue>
 {
     private readonly Dictionary<TKey, List<TValue>> values;
 
@@ -163,6 +247,34 @@ public class LookupWrapper<TKey, TValue>
     }
 
     public int Count => values.Count;
+
+    public IEnumerable<TValue> this[TKey key] => values.TryGetValue(key, out List<TValue> result)
+        ? result
+        : Enumerable.Empty<TValue>();
+
+    public bool Contains(TKey key) => values.ContainsKey(key);
+
+    public IEnumerator<IGrouping<TKey, TValue>> GetEnumerator()
+        => values.Select(pair => (IGrouping<TKey, TValue>)new LookupGrouping<TKey, TValue>(pair.Key, pair.Value)).GetEnumerator();
+
+    global::System.Collections.IEnumerator global::System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
+
+    private sealed class LookupGrouping<TGroupKey, TElement> : IGrouping<TGroupKey, TElement>
+    {
+        private readonly IEnumerable<TElement> elements;
+
+        public LookupGrouping(TGroupKey key, IEnumerable<TElement> elements)
+        {
+            Key = key;
+            this.elements = elements;
+        }
+
+        public TGroupKey Key { get; }
+
+        public IEnumerator<TElement> GetEnumerator() => elements.GetEnumerator();
+
+        global::System.Collections.IEnumerator global::System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
+    }
 }
 ";
             var generatedSource = @"using System.Collections.Generic;
@@ -170,7 +282,7 @@ using System.Linq;
 
 public static class LinqFusionExtensions
 {
-    public static LookupWrapper<TKey, TResult> LinqFusion_Skip_Select_ToLookup<TSource, TResult, TKey>(this global::System.Collections.Generic.IEnumerable<TSource> source, int count, global::System.Func<TSource, TResult> selector, global::System.Func<TResult, TKey> keySelector)
+    public static ILookup<TKey, TResult> LinqFusion_Skip_Select_ToLookup<TSource, TResult, TKey>(this IEnumerable<TSource> source, int count, global::System.Func<TSource, TResult> selector, global::System.Func<TResult, TKey> keySelector)
     {
         Dictionary<TKey, List<TResult>> _dict = new Dictionary<TKey, List<TResult>>();
         int _skip = count;
