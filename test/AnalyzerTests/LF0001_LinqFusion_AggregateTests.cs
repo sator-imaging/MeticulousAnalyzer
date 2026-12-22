@@ -22,7 +22,7 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().SumPositive(new[] { -1, 2, 3 });
+    public static int Run() => new C().SumPositive(new[] { -1, 2, 3 }) is var result && result == 5 ? result : throw new System.Exception();
 
     public int SumPositive(int[] values)
     {
@@ -35,7 +35,7 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().SumPositive(new[] { -1, 2, 3 });
+    public static int Run() => new C().SumPositive(new[] { -1, 2, 3 }) is var result && result == 5 ? result : throw new System.Exception();
 
     public int SumPositive(int[] values)
     {
@@ -76,7 +76,7 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().SumPositive(new[] { 10, 2, 3 });
+    public static int Run() => new C().SumPositive(new[] { 10, 2, 3 }) is var result && result == 5 ? result : throw new System.Exception();
 
     public int SumPositive(int[] values)
     {
@@ -89,7 +89,7 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().SumPositive(new[] { 10, 2, 3 });
+    public static int Run() => new C().SumPositive(new[] { 10, 2, 3 }) is var result && result == 5 ? result : throw new System.Exception();
 
     public int SumPositive(int[] values)
     {

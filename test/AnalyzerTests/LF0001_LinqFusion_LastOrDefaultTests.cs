@@ -22,7 +22,7 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().LastPositive(new[] { -1, 2, 3 });
+    public static int Run() => new C().LastPositive(new[] { -1, 2, 3 }) is var result && result == 3 ? result : throw new System.Exception();
 
     public int LastPositive(int[] values)
     {
@@ -35,7 +35,7 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().LastPositive(new[] { -1, 2, 3 });
+    public static int Run() => new C().LastPositive(new[] { -1, 2, 3 }) is var result && result == 3 ? result : throw new System.Exception();
 
     public int LastPositive(int[] values)
     {
@@ -78,7 +78,7 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().FindLastBeforeLimit(new[] { 10, 2, 3, 10, 5 });
+    public static int Run() => new C().FindLastBeforeLimit(new[] { 10, 2, 3, 10, 5 }) is var result && result == 3 ? result : throw new System.Exception();
 
     public int FindLastBeforeLimit(int[] values)
     {
@@ -91,7 +91,7 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().FindLastBeforeLimit(new[] { 10, 2, 3, 10, 5 });
+    public static int Run() => new C().FindLastBeforeLimit(new[] { 10, 2, 3, 10, 5 }) is var result && result == 3 ? result : throw new System.Exception();
 
     public int FindLastBeforeLimit(int[] values)
     {

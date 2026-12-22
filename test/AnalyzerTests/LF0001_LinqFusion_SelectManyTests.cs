@@ -24,7 +24,7 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().Flatten(new[] { new[] { 1, 2 }, new[] { 3 } }).Count;
+    public static int Run() => new C().Flatten(new[] { new[] { 1, 2 }, new[] { 3 } }) is var result && result.SequenceEqual(new[] { 1, 2, 3 }) ? result.Count : throw new System.Exception();
 
     public List<int> Flatten(int[][] groups)
     {
@@ -38,7 +38,7 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().Flatten(new[] { new[] { 1, 2 }, new[] { 3 } }).Count;
+    public static int Run() => new C().Flatten(new[] { new[] { 1, 2 }, new[] { 3 } }) is var result && result.SequenceEqual(new[] { 1, 2, 3 }) ? result.Count : throw new System.Exception();
 
     public List<int> Flatten(int[][] groups)
     {
@@ -81,7 +81,7 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().SkipFirst(new[] { new[] { 1, 2 }, new[] { 3 } }).Count;
+    public static int Run() => new C().SkipFirst(new[] { new[] { 1, 2 }, new[] { 3 } }) is var result && result.SequenceEqual(new[] { 2, 3 }) ? result.Count : throw new System.Exception();
 
     public List<int> SkipFirst(int[][] groups)
     {
@@ -95,7 +95,7 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().SkipFirst(new[] { new[] { 1, 2 }, new[] { 3 } }).Count;
+    public static int Run() => new C().SkipFirst(new[] { new[] { 1, 2 }, new[] { 3 } }) is var result && result.SequenceEqual(new[] { 2, 3 }) ? result.Count : throw new System.Exception();
 
     public List<int> SkipFirst(int[][] groups)
     {

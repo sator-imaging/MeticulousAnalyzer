@@ -30,7 +30,8 @@ namespace Demo
 
         public static int Run()
         {
-            return new Sample().Count(new[] { 1, -1, 2 });
+            var result = new Sample().Count(new[] { 1, -1, 2 });
+            return result == 2 ? result : throw new System.Exception();
         }
     }
 }
@@ -49,7 +50,8 @@ namespace Demo
 
         public static int Run()
         {
-            return new Sample().Count(new[] { 1, -1, 2 });
+            var result = new Sample().Count(new[] { 1, -1, 2 });
+            return result == 2 ? result : throw new System.Exception();
         }
     }
 }
@@ -106,7 +108,8 @@ namespace ConstructorCase
 
         public static int Run()
         {
-            return new Sample(new[] { 1, -1, 2 }).Count;
+            var result = new Sample(new[] { 1, -1, 2 }).Count;
+            return result == 2 ? result : throw new System.Exception();
         }
     }
 }
@@ -127,7 +130,8 @@ namespace ConstructorCase
 
         public static int Run()
         {
-            return new Sample(new[] { 1, -1, 2 }).Count;
+            var result = new Sample(new[] { 1, -1, 2 }).Count;
+            return result == 2 ? result : throw new System.Exception();
         }
     }
 }
@@ -179,7 +183,8 @@ namespace PropertyCase
 
         public static int Run()
         {
-            return new Sample().PositiveCount;
+            var result = new Sample().PositiveCount;
+            return result == 1 ? result : throw new System.Exception();
         }
     }
 }
@@ -195,7 +200,8 @@ namespace PropertyCase
 
         public static int Run()
         {
-            return new Sample().PositiveCount;
+            var result = new Sample().PositiveCount;
+            return result == 1 ? result : throw new System.Exception();
         }
     }
 }

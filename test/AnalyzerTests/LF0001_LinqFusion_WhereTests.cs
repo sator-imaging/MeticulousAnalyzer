@@ -22,7 +22,7 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().Count(new[] { -1, 2, 101 });
+    public static int Run() => new C().Count(new[] { -1, 2, 101 }) is var result && result == 2 ? result : throw new System.Exception();
 
     public int Count(int[] values)
     {
@@ -35,7 +35,7 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().Count(new[] { -1, 2, 101 });
+    public static int Run() => new C().Count(new[] { -1, 2, 101 }) is var result && result == 2 ? result : throw new System.Exception();
 
     public int Count(int[] values)
     {
@@ -79,7 +79,7 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().EvenValues(new[] { 1, 2, 3, 4, 8, 9 }).Count;
+    public static int Run() => new C().EvenValues(new[] { 1, 2, 3, 4, 8, 9 }) is var result && result.SequenceEqual(new[] { 2, 4 }) ? result.Count : throw new System.Exception();
 
     public List<int> EvenValues(int[] values)
     {
@@ -93,7 +93,7 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().EvenValues(new[] { 1, 2, 3, 4, 8, 9 }).Count;
+    public static int Run() => new C().EvenValues(new[] { 1, 2, 3, 4, 8, 9 }) is var result && result.SequenceEqual(new[] { 2, 4 }) ? result.Count : throw new System.Exception();
 
     public List<int> EvenValues(int[] values)
     {

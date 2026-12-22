@@ -24,7 +24,7 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().FirstThree(new[] { -1, 2, 3, 4 }).Count;
+    public static int Run() => new C().FirstThree(new[] { -1, 2, 3, 4 }) is var result && result.SequenceEqual(new[] { 2, 3, 4 }) ? result.Count : throw new System.Exception();
 
     public List<int> FirstThree(int[] values)
     {
@@ -38,7 +38,7 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().FirstThree(new[] { -1, 2, 3, 4 }).Count;
+    public static int Run() => new C().FirstThree(new[] { -1, 2, 3, 4 }) is var result && result.SequenceEqual(new[] { 2, 3, 4 }) ? result.Count : throw new System.Exception();
 
     public List<int> FirstThree(int[] values)
     {
@@ -88,7 +88,7 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().TakeAfterFirst(new[] { 1, 2, 3, 4, 5 }).Count;
+    public static int Run() => new C().TakeAfterFirst(new[] { 1, 2, 3, 4, 5 }) is var result && result.SequenceEqual(new[] { 2, 3, 4 }) ? result.Count : throw new System.Exception();
 
     public List<int> TakeAfterFirst(int[] values)
     {
@@ -102,7 +102,7 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().TakeAfterFirst(new[] { 1, 2, 3, 4, 5 }).Count;
+    public static int Run() => new C().TakeAfterFirst(new[] { 1, 2, 3, 4, 5 }) is var result && result.SequenceEqual(new[] { 2, 3, 4 }) ? result.Count : throw new System.Exception();
 
     public List<int> TakeAfterFirst(int[] values)
     {

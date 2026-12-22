@@ -29,7 +29,8 @@ public class C
 
     public static int Run()
     {
-        return new C().Find(new[] { 1, -1, 2 });
+        var result = new C().Find(new[] { 1, -1, 2 });
+        return result == 1 ? result : throw new System.Exception();
     }
 }
 ";
@@ -45,7 +46,8 @@ public class C
 
     public static int Run()
     {
-        return new C().Find(new[] { 1, -1, 2 });
+        var result = new C().Find(new[] { 1, -1, 2 });
+        return result == 1 ? result : throw new System.Exception();
     }
 }
 ";

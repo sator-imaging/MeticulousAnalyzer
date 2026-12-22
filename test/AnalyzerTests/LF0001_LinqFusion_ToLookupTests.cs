@@ -24,7 +24,7 @@ using System.Collections.Generic;
 
 public class C
 {
-    public static int Run() => new C().BuildLookup(new[] { -1, 1, 2 }).Count;
+    public static int Run() => new C().BuildLookup(new[] { -1, 1, 2 }) is var result && result.Count == 2 && result[1].SequenceEqual(new[] { 1 }) && result[2].SequenceEqual(new[] { 2 }) ? result.Count : throw new System.Exception();
 
     public ILookup<int, int> BuildLookup(int[] values)
     {
@@ -78,7 +78,7 @@ using System.Collections.Generic;
 
 public class C
 {
-    public static int Run() => new C().BuildLookup(new[] { -1, 1, 2 }).Count;
+    public static int Run() => new C().BuildLookup(new[] { -1, 1, 2 }) is var result && result.Count == 2 && result[1].SequenceEqual(new[] { 1 }) && result[2].SequenceEqual(new[] { 2 }) ? result.Count : throw new System.Exception();
 
     public ILookup<int, int> BuildLookup(int[] values)
     {
@@ -174,7 +174,7 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().BuildLookup(new[] { 1, 2, 3, 4 }).Count;
+    public static int Run() => new C().BuildLookup(new[] { 1, 2, 3, 4 }) is var result && result.Count == 2 && result[0].SequenceEqual(new[] { 0, 0 }) && result[1].SequenceEqual(new[] { 1 }) ? result.Count : throw new System.Exception();
 
     public ILookup<int, int> BuildLookup(int[] values)
     {
@@ -228,7 +228,7 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().BuildLookup(new[] { 1, 2, 3, 4 }).Count;
+    public static int Run() => new C().BuildLookup(new[] { 1, 2, 3, 4 }) is var result && result.Count == 2 && result[0].SequenceEqual(new[] { 0, 0 }) && result[1].SequenceEqual(new[] { 1 }) ? result.Count : throw new System.Exception();
 
     public ILookup<int, int> BuildLookup(int[] values)
     {

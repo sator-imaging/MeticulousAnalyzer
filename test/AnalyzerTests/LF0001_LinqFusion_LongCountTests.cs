@@ -22,7 +22,7 @@ using System.Linq;
 
 public class C
 {
-    public static long Run() => new C().CountPositive(new[] { -1, 2, 3 });
+    public static long Run() => new C().CountPositive(new[] { -1, 2, 3 }) is var result && result == 2L ? result : throw new System.Exception();
 
     public long CountPositive(int[] values)
     {
@@ -35,7 +35,7 @@ using System.Linq;
 
 public class C
 {
-    public static long Run() => new C().CountPositive(new[] { -1, 2, 3 });
+    public static long Run() => new C().CountPositive(new[] { -1, 2, 3 }) is var result && result == 2L ? result : throw new System.Exception();
 
     public long CountPositive(int[] values)
     {
@@ -76,7 +76,7 @@ using System.Linq;
 
 public class C
 {
-    public static long Run() => new C().CountMiddle(new[] { 1, 2, 3, 4, 5, 6 });
+    public static long Run() => new C().CountMiddle(new[] { 1, 2, 3, 4, 5, 6 }) is var result && result == 4L ? result : throw new System.Exception();
 
     public long CountMiddle(int[] values)
     {
@@ -89,7 +89,7 @@ using System.Linq;
 
 public class C
 {
-    public static long Run() => new C().CountMiddle(new[] { 1, 2, 3, 4, 5, 6 });
+    public static long Run() => new C().CountMiddle(new[] { 1, 2, 3, 4, 5, 6 }) is var result && result == 4L ? result : throw new System.Exception();
 
     public long CountMiddle(int[] values)
     {

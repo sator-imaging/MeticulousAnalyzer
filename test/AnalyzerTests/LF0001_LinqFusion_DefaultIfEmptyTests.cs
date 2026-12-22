@@ -24,7 +24,7 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().WithFallback(new[] { -1 })[0];
+    public static int Run() => new C().WithFallback(new[] { -1 }) is var result && result.SequenceEqual(new[] { 1 }) ? result[0] : throw new System.Exception();
 
     public List<int> WithFallback(int[] values)
     {
@@ -38,7 +38,7 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().WithFallback(new[] { -1 })[0];
+    public static int Run() => new C().WithFallback(new[] { -1 }) is var result && result.SequenceEqual(new[] { 1 }) ? result[0] : throw new System.Exception();
 
     public List<int> WithFallback(int[] values)
     {
@@ -88,7 +88,7 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().PositiveOrDefault(new[] { -1 })[0];
+    public static int Run() => new C().PositiveOrDefault(new[] { -1 }) is var result && result.SequenceEqual(new[] { 9 }) ? result[0] : throw new System.Exception();
 
     public List<int> PositiveOrDefault(int[] values)
     {
@@ -102,7 +102,7 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().PositiveOrDefault(new[] { -1 })[0];
+    public static int Run() => new C().PositiveOrDefault(new[] { -1 }) is var result && result.SequenceEqual(new[] { 9 }) ? result[0] : throw new System.Exception();
 
     public List<int> PositiveOrDefault(int[] values)
     {

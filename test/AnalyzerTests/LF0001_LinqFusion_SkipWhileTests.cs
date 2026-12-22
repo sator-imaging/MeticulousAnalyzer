@@ -24,7 +24,7 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().AfterTen(new[] { 1, 10, 11, 12 }).Count;
+    public static int Run() => new C().AfterTen(new[] { 1, 10, 11, 12 }) is var result && result.SequenceEqual(new[] { 10, 11, 12 }) ? result.Count : throw new System.Exception();
 
     public List<int> AfterTen(int[] values)
     {
@@ -38,7 +38,7 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().AfterTen(new[] { 1, 10, 11, 12 }).Count;
+    public static int Run() => new C().AfterTen(new[] { 1, 10, 11, 12 }) is var result && result.SequenceEqual(new[] { 10, 11, 12 }) ? result.Count : throw new System.Exception();
 
     public List<int> AfterTen(int[] values)
     {
@@ -89,7 +89,7 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().SkipUntilThree(new[] { 1, 2, 3, 4, 5, 6, 7 }).Count;
+    public static int Run() => new C().SkipUntilThree(new[] { 1, 2, 3, 4, 5, 6, 7 }) is var result && result.SequenceEqual(new[] { 3, 4, 5, 6 }) ? result.Count : throw new System.Exception();
 
     public List<int> SkipUntilThree(int[] values)
     {
@@ -103,7 +103,7 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().SkipUntilThree(new[] { 1, 2, 3, 4, 5, 6, 7 }).Count;
+    public static int Run() => new C().SkipUntilThree(new[] { 1, 2, 3, 4, 5, 6, 7 }) is var result && result.SequenceEqual(new[] { 3, 4, 5, 6 }) ? result.Count : throw new System.Exception();
 
     public List<int> SkipUntilThree(int[] values)
     {

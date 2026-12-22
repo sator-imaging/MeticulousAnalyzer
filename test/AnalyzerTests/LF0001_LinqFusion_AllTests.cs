@@ -22,7 +22,7 @@ using System.Linq;
 
 public class C
 {
-    public static bool Run() => new C().AllBelowLimit(new[] { -1, 2, 101 });
+    public static bool Run() => new C().AllBelowLimit(new[] { -1, 2, 101 }) is var result && result == false ? result : throw new System.Exception();
 
     public bool AllBelowLimit(int[] values)
     {
@@ -35,7 +35,7 @@ using System.Linq;
 
 public class C
 {
-    public static bool Run() => new C().AllBelowLimit(new[] { -1, 2, 101 });
+    public static bool Run() => new C().AllBelowLimit(new[] { -1, 2, 101 }) is var result && result == false ? result : throw new System.Exception();
 
     public bool AllBelowLimit(int[] values)
     {
@@ -78,7 +78,7 @@ using System.Linq;
 
 public class C
 {
-    public static bool Run() => new C().AllSmallPositive(new[] { -1, 2, 3, 10, 1 });
+    public static bool Run() => new C().AllSmallPositive(new[] { -1, 2, 3, 10, 1 }) is var result && result == false ? result : throw new System.Exception();
 
     public bool AllSmallPositive(int[] values)
     {
@@ -91,7 +91,7 @@ using System.Linq;
 
 public class C
 {
-    public static bool Run() => new C().AllSmallPositive(new[] { -1, 2, 3, 10, 1 });
+    public static bool Run() => new C().AllSmallPositive(new[] { -1, 2, 3, 10, 1 }) is var result && result == false ? result : throw new System.Exception();
 
     public bool AllSmallPositive(int[] values)
     {

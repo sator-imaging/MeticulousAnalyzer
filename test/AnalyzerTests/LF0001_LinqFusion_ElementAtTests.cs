@@ -22,7 +22,7 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().AtFirstPositive(new[] { -1, 2, 3 });
+    public static int Run() => new C().AtFirstPositive(new[] { -1, 2, 3 }) is var result && result == 2 ? result : throw new System.Exception();
 
     public int AtFirstPositive(int[] values)
     {
@@ -35,7 +35,7 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().AtFirstPositive(new[] { -1, 2, 3 });
+    public static int Run() => new C().AtFirstPositive(new[] { -1, 2, 3 }) is var result && result == 2 ? result : throw new System.Exception();
 
     public int AtFirstPositive(int[] values)
     {
@@ -82,7 +82,7 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().ValueAt(new[] { -1, 2, 3 });
+    public static int Run() => new C().ValueAt(new[] { -1, 2, 3 }) is var result && result == 3 ? result : throw new System.Exception();
 
     public int ValueAt(int[] values)
     {
@@ -95,7 +95,7 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().ValueAt(new[] { -1, 2, 3 });
+    public static int Run() => new C().ValueAt(new[] { -1, 2, 3 }) is var result && result == 3 ? result : throw new System.Exception();
 
     public int ValueAt(int[] values)
     {

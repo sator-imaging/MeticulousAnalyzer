@@ -22,7 +22,7 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().Count(new object[] { ""a"", 1, ""b"" });
+    public static int Run() => new C().Count(new object[] { ""a"", 1, ""b"" }) is var result && result == 2 ? result : throw new System.Exception();
 
     public int Count(object[] values)
     {
@@ -35,7 +35,7 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().Count(new object[] { ""a"", 1, ""b"" });
+    public static int Run() => new C().Count(new object[] { ""a"", 1, ""b"" }) is var result && result == 2 ? result : throw new System.Exception();
 
     public int Count(object[] values)
     {
@@ -77,7 +77,7 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().SkipFirst(new object[] { ""a"", 1, 2, ""b"", 3 }).Count;
+    public static int Run() => new C().SkipFirst(new object[] { ""a"", 1, 2, ""b"", 3 }) is var result && result.SequenceEqual(new[] { 2, 3 }) ? result.Count : throw new System.Exception();
 
     public List<int> SkipFirst(object[] values)
     {
@@ -91,7 +91,7 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().SkipFirst(new object[] { ""a"", 1, 2, ""b"", 3 }).Count;
+    public static int Run() => new C().SkipFirst(new object[] { ""a"", 1, 2, ""b"", 3 }) is var result && result.SequenceEqual(new[] { 2, 3 }) ? result.Count : throw new System.Exception();
 
     public List<int> SkipFirst(object[] values)
     {

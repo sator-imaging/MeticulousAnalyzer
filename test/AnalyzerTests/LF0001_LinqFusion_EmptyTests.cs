@@ -28,7 +28,8 @@ public class C
 
     public static int Run()
     {
-        return new C().FirstOrDefault();
+        var result = new C().FirstOrDefault();
+        return result == 0 ? result : throw new System.Exception();
     }
 }
 ";
@@ -44,7 +45,8 @@ public class C
 
     public static int Run()
     {
-        return new C().FirstOrDefault();
+        var result = new C().FirstOrDefault();
+        return result == 0 ? result : throw new System.Exception();
     }
 }
 ";
@@ -86,7 +88,8 @@ public class C
 
     public static int Run()
     {
-        return new C().EmptyValues().Count;
+        var result = new C().EmptyValues();
+        return result.SequenceEqual(new int[] { }) ? result.Count : throw new System.Exception();
     }
 }
 ";
@@ -103,7 +106,8 @@ public class C
 
     public static int Run()
     {
-        return new C().EmptyValues().Count;
+        var result = new C().EmptyValues();
+        return result.SequenceEqual(new int[] { }) ? result.Count : throw new System.Exception();
     }
 }
 ";
