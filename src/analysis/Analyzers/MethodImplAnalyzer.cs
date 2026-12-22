@@ -60,17 +60,36 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                 var syntax = syntaxRef.GetSyntax();
                 if (syntax switch
                 {
-                    BaseMethodDeclarationSyntax declaration => declaration.ExpressionBody != null || declaration.Body?.Statements.Count == 1,
-                    AccessorDeclarationSyntax accessor => accessor.ExpressionBody != null || accessor.Body?.Statements.Count == 1,
+                    BaseMethodDeclarationSyntax declaration => declaration.ExpressionBody != null
+                        ? HasAtMostExpressionBodyLines(declaration.ExpressionBody, method)
+                        : declaration.Body != null && HasAtMostBlockBodyLines(declaration.Body, method),
+                    AccessorDeclarationSyntax accessor => accessor.ExpressionBody != null
+                        ? HasAtMostExpressionBodyLines(accessor.ExpressionBody, method)
+                        : accessor.Body != null && HasAtMostBlockBodyLines(accessor.Body, method),
                     _ => false
                 })
                 {
-                    // Expression bodies and single-statement blocks are small enough to inline.
                     return true;
                 }
             }
 
             return false;
+        }
+
+        private static bool HasAtMostBlockBodyLines(BlockSyntax body, IMethodSymbol method)
+        {
+            var firstLine = body.OpenBraceToken.GetLocation().GetLineSpan().StartLinePosition.Line;
+            var lastLine = body.CloseBraceToken.GetLocation().GetLineSpan().StartLinePosition.Line;
+            var maximum = method.ReturnsVoid ? 1 : 2;
+            return lastLine - firstLine - 1 <= maximum;
+        }
+
+        private static bool HasAtMostExpressionBodyLines(ArrowExpressionClauseSyntax body, IMethodSymbol method)
+        {
+            var firstLine = body.ArrowToken.GetLocation().GetLineSpan().StartLinePosition.Line;
+            var lastLine = body.Expression.GetLocation().GetLineSpan().EndLinePosition.Line;
+            var maximum = method.ReturnsVoid ? 1 : 2;
+            return lastLine - firstLine <= maximum - 1;
         }
 
         private static AttributeData? GetMethodImplAttributeWithAggressiveInlining(IMethodSymbol method)
