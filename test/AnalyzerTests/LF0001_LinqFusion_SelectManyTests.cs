@@ -24,7 +24,16 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().Flatten(new[] { new[] { 1, 2 }, new[] { 3 } }) is var result && result.SequenceEqual(new[] { 1, 2, 3 }) ? result.Count : throw new System.Exception();
+    public static int Run()
+    {
+        var result = new C().Flatten(new[] { new[] { 1, 2 }, new[] { 3 } });
+        if (!result.SequenceEqual(new[] { 1, 2, 3 }))
+        {
+            throw new System.Exception();
+        }
+
+        return result.Count;
+    }
 
     public List<int> Flatten(int[][] groups)
     {
@@ -38,7 +47,16 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().Flatten(new[] { new[] { 1, 2 }, new[] { 3 } }) is var result && result.SequenceEqual(new[] { 1, 2, 3 }) ? result.Count : throw new System.Exception();
+    public static int Run()
+    {
+        var result = new C().Flatten(new[] { new[] { 1, 2 }, new[] { 3 } });
+        if (!result.SequenceEqual(new[] { 1, 2, 3 }))
+        {
+            throw new System.Exception();
+        }
+
+        return result.Count;
+    }
 
     public List<int> Flatten(int[][] groups)
     {
@@ -81,7 +99,16 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().SkipFirst(new[] { new[] { 1, 2 }, new[] { 3 } }) is var result && result.SequenceEqual(new[] { 2, 3 }) ? result.Count : throw new System.Exception();
+    public static int Run()
+    {
+        var result = new C().SkipFirst(new[] { new[] { 1, 2 }, new[] { 3 } });
+        if (!result.SequenceEqual(new[] { 2, 3 }))
+        {
+            throw new System.Exception();
+        }
+
+        return result.Count;
+    }
 
     public List<int> SkipFirst(int[][] groups)
     {
@@ -95,7 +122,16 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().SkipFirst(new[] { new[] { 1, 2 }, new[] { 3 } }) is var result && result.SequenceEqual(new[] { 2, 3 }) ? result.Count : throw new System.Exception();
+    public static int Run()
+    {
+        var result = new C().SkipFirst(new[] { new[] { 1, 2 }, new[] { 3 } });
+        if (!result.SequenceEqual(new[] { 2, 3 }))
+        {
+            throw new System.Exception();
+        }
+
+        return result.Count;
+    }
 
     public List<int> SkipFirst(int[][] groups)
     {

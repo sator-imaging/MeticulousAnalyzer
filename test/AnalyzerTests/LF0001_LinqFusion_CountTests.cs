@@ -22,7 +22,16 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().CountPositive(new[] { -1, 2, 3 }) is var result && result == 2 ? result : throw new System.Exception();
+    public static int Run()
+    {
+        var result = new C().CountPositive(new[] { -1, 2, 3 });
+        if (result != 2)
+        {
+            throw new System.Exception();
+        }
+
+        return result;
+    }
 
     public int CountPositive(int[] values)
     {
@@ -35,7 +44,16 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().CountPositive(new[] { -1, 2, 3 }) is var result && result == 2 ? result : throw new System.Exception();
+    public static int Run()
+    {
+        var result = new C().CountPositive(new[] { -1, 2, 3 });
+        if (result != 2)
+        {
+            throw new System.Exception();
+        }
+
+        return result;
+    }
 
     public int CountPositive(int[] values)
     {
@@ -76,7 +94,16 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().CountMiddle(new[] { 1, 2, 3, 4, 5, 6 }) is var result && result == 4 ? result : throw new System.Exception();
+    public static int Run()
+    {
+        var result = new C().CountMiddle(new[] { 1, 2, 3, 4, 5, 6 });
+        if (result != 4)
+        {
+            throw new System.Exception();
+        }
+
+        return result;
+    }
 
     public int CountMiddle(int[] values)
     {
@@ -89,7 +116,16 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().CountMiddle(new[] { 1, 2, 3, 4, 5, 6 }) is var result && result == 4 ? result : throw new System.Exception();
+    public static int Run()
+    {
+        var result = new C().CountMiddle(new[] { 1, 2, 3, 4, 5, 6 });
+        if (result != 4)
+        {
+            throw new System.Exception();
+        }
+
+        return result;
+    }
 
     public int CountMiddle(int[] values)
     {

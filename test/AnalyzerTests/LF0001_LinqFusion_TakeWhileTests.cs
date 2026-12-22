@@ -24,7 +24,16 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().BeforeTen(new[] { 1, 5, 10, 11 }) is var result && result.SequenceEqual(new[] { 1, 5 }) ? result.Count : throw new System.Exception();
+    public static int Run()
+    {
+        var result = new C().BeforeTen(new[] { 1, 5, 10, 11 });
+        if (!result.SequenceEqual(new[] { 1, 5 }))
+        {
+            throw new System.Exception();
+        }
+
+        return result.Count;
+    }
 
     public List<int> BeforeTen(int[] values)
     {
@@ -38,7 +47,16 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().BeforeTen(new[] { 1, 5, 10, 11 }) is var result && result.SequenceEqual(new[] { 1, 5 }) ? result.Count : throw new System.Exception();
+    public static int Run()
+    {
+        var result = new C().BeforeTen(new[] { 1, 5, 10, 11 });
+        if (!result.SequenceEqual(new[] { 1, 5 }))
+        {
+            throw new System.Exception();
+        }
+
+        return result.Count;
+    }
 
     public List<int> BeforeTen(int[] values)
     {
@@ -83,7 +101,16 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().TakeUntilLimit(new[] { 0, 1, 5, 6 }) is var result && result.SequenceEqual(new[] { 1 }) ? result.Count : throw new System.Exception();
+    public static int Run()
+    {
+        var result = new C().TakeUntilLimit(new[] { 0, 1, 5, 6 });
+        if (!result.SequenceEqual(new[] { 1 }))
+        {
+            throw new System.Exception();
+        }
+
+        return result.Count;
+    }
 
     public List<int> TakeUntilLimit(int[] values)
     {
@@ -97,7 +124,16 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().TakeUntilLimit(new[] { 0, 1, 5, 6 }) is var result && result.SequenceEqual(new[] { 1 }) ? result.Count : throw new System.Exception();
+    public static int Run()
+    {
+        var result = new C().TakeUntilLimit(new[] { 0, 1, 5, 6 });
+        if (!result.SequenceEqual(new[] { 1 }))
+        {
+            throw new System.Exception();
+        }
+
+        return result.Count;
+    }
 
     public List<int> TakeUntilLimit(int[] values)
     {

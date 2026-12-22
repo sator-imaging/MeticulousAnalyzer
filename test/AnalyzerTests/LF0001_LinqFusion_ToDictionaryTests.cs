@@ -24,7 +24,16 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().PositiveByValue(new[] { -1, 2, 3 }) is var result && result.Count == 2 && result.TryGetValue(2, out var a) && a == 2 && result.TryGetValue(3, out var b) && b == 3 ? result.Count : throw new System.Exception();
+    public static int Run()
+    {
+        var result = new C().PositiveByValue(new[] { -1, 2, 3 });
+        if (result.Count != 2 || !result.TryGetValue(2, out var a) || a != 2 || !result.TryGetValue(3, out var b) || b != 3)
+        {
+            throw new System.Exception();
+        }
+
+        return result.Count;
+    }
 
     public Dictionary<int, int> PositiveByValue(int[] values)
     {
@@ -38,7 +47,16 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().PositiveByValue(new[] { -1, 2, 3 }) is var result && result.Count == 2 && result.TryGetValue(2, out var a) && a == 2 && result.TryGetValue(3, out var b) && b == 3 ? result.Count : throw new System.Exception();
+    public static int Run()
+    {
+        var result = new C().PositiveByValue(new[] { -1, 2, 3 });
+        if (result.Count != 2 || !result.TryGetValue(2, out var a) || a != 2 || !result.TryGetValue(3, out var b) || b != 3)
+        {
+            throw new System.Exception();
+        }
+
+        return result.Count;
+    }
 
     public Dictionary<int, int> PositiveByValue(int[] values)
     {
@@ -81,7 +99,16 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().MapPositive(new[] { -1, 2, 3 }) is var result && result.Count == 2 && result.TryGetValue(2, out var a) && a == 2 && result.TryGetValue(3, out var b) && b == 3 ? result.Count : throw new System.Exception();
+    public static int Run()
+    {
+        var result = new C().MapPositive(new[] { -1, 2, 3 });
+        if (result.Count != 2 || !result.TryGetValue(2, out var a) || a != 2 || !result.TryGetValue(3, out var b) || b != 3)
+        {
+            throw new System.Exception();
+        }
+
+        return result.Count;
+    }
 
     public Dictionary<int, int> MapPositive(int[] values)
     {
@@ -95,7 +122,16 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().MapPositive(new[] { -1, 2, 3 }) is var result && result.Count == 2 && result.TryGetValue(2, out var a) && a == 2 && result.TryGetValue(3, out var b) && b == 3 ? result.Count : throw new System.Exception();
+    public static int Run()
+    {
+        var result = new C().MapPositive(new[] { -1, 2, 3 });
+        if (result.Count != 2 || !result.TryGetValue(2, out var a) || a != 2 || !result.TryGetValue(3, out var b) || b != 3)
+        {
+            throw new System.Exception();
+        }
+
+        return result.Count;
+    }
 
     public Dictionary<int, int> MapPositive(int[] values)
     {

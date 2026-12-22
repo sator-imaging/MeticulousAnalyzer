@@ -22,7 +22,16 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().Count(new object[] { ""a"", 1, ""b"" }) is var result && result == 2 ? result : throw new System.Exception();
+    public static int Run()
+    {
+        var result = new C().Count(new object[] { ""a"", 1, ""b"" });
+        if (result != 2)
+        {
+            throw new System.Exception();
+        }
+
+        return result;
+    }
 
     public int Count(object[] values)
     {
@@ -35,7 +44,16 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().Count(new object[] { ""a"", 1, ""b"" }) is var result && result == 2 ? result : throw new System.Exception();
+    public static int Run()
+    {
+        var result = new C().Count(new object[] { ""a"", 1, ""b"" });
+        if (result != 2)
+        {
+            throw new System.Exception();
+        }
+
+        return result;
+    }
 
     public int Count(object[] values)
     {
@@ -77,7 +95,16 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().SkipFirst(new object[] { ""a"", 1, 2, ""b"", 3 }) is var result && result.SequenceEqual(new[] { 2, 3 }) ? result.Count : throw new System.Exception();
+    public static int Run()
+    {
+        var result = new C().SkipFirst(new object[] { ""a"", 1, 2, ""b"", 3 });
+        if (!result.SequenceEqual(new[] { 2, 3 }))
+        {
+            throw new System.Exception();
+        }
+
+        return result.Count;
+    }
 
     public List<int> SkipFirst(object[] values)
     {
@@ -91,7 +118,16 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().SkipFirst(new object[] { ""a"", 1, 2, ""b"", 3 }) is var result && result.SequenceEqual(new[] { 2, 3 }) ? result.Count : throw new System.Exception();
+    public static int Run()
+    {
+        var result = new C().SkipFirst(new object[] { ""a"", 1, 2, ""b"", 3 });
+        if (!result.SequenceEqual(new[] { 2, 3 }))
+        {
+            throw new System.Exception();
+        }
+
+        return result.Count;
+    }
 
     public List<int> SkipFirst(object[] values)
     {

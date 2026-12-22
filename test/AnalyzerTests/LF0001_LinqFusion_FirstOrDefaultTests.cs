@@ -22,7 +22,16 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().Find(new[] { -1, 2, 3 }) is var result && result == 2 ? result : throw new System.Exception();
+    public static int Run()
+    {
+        var result = new C().Find(new[] { -1, 2, 3 });
+        if (result != 2)
+        {
+            throw new System.Exception();
+        }
+
+        return result;
+    }
 
     public int Find(int[] values)
     {
@@ -35,7 +44,16 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().Find(new[] { -1, 2, 3 }) is var result && result == 2 ? result : throw new System.Exception();
+    public static int Run()
+    {
+        var result = new C().Find(new[] { -1, 2, 3 });
+        if (result != 2)
+        {
+            throw new System.Exception();
+        }
+
+        return result;
+    }
 
     public int Find(int[] values)
     {
@@ -75,7 +93,16 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().FindPositive(new[] { 10, -1, 3 }) is var result && result == 3 ? result : throw new System.Exception();
+    public static int Run()
+    {
+        var result = new C().FindPositive(new[] { 10, -1, 3 });
+        if (result != 3)
+        {
+            throw new System.Exception();
+        }
+
+        return result;
+    }
 
     public int FindPositive(int[] values)
     {
@@ -88,7 +115,16 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().FindPositive(new[] { 10, -1, 3 }) is var result && result == 3 ? result : throw new System.Exception();
+    public static int Run()
+    {
+        var result = new C().FindPositive(new[] { 10, -1, 3 });
+        if (result != 3)
+        {
+            throw new System.Exception();
+        }
+
+        return result;
+    }
 
     public int FindPositive(int[] values)
     {

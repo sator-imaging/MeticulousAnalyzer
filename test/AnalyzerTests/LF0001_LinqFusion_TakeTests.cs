@@ -24,7 +24,16 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().FirstThree(new[] { -1, 2, 3, 4 }) is var result && result.SequenceEqual(new[] { 2, 3, 4 }) ? result.Count : throw new System.Exception();
+    public static int Run()
+    {
+        var result = new C().FirstThree(new[] { -1, 2, 3, 4 });
+        if (!result.SequenceEqual(new[] { 2, 3, 4 }))
+        {
+            throw new System.Exception();
+        }
+
+        return result.Count;
+    }
 
     public List<int> FirstThree(int[] values)
     {
@@ -38,7 +47,16 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().FirstThree(new[] { -1, 2, 3, 4 }) is var result && result.SequenceEqual(new[] { 2, 3, 4 }) ? result.Count : throw new System.Exception();
+    public static int Run()
+    {
+        var result = new C().FirstThree(new[] { -1, 2, 3, 4 });
+        if (!result.SequenceEqual(new[] { 2, 3, 4 }))
+        {
+            throw new System.Exception();
+        }
+
+        return result.Count;
+    }
 
     public List<int> FirstThree(int[] values)
     {
@@ -88,7 +106,16 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().TakeAfterFirst(new[] { 1, 2, 3, 4, 5 }) is var result && result.SequenceEqual(new[] { 2, 3, 4 }) ? result.Count : throw new System.Exception();
+    public static int Run()
+    {
+        var result = new C().TakeAfterFirst(new[] { 1, 2, 3, 4, 5 });
+        if (!result.SequenceEqual(new[] { 2, 3, 4 }))
+        {
+            throw new System.Exception();
+        }
+
+        return result.Count;
+    }
 
     public List<int> TakeAfterFirst(int[] values)
     {
@@ -102,7 +129,16 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().TakeAfterFirst(new[] { 1, 2, 3, 4, 5 }) is var result && result.SequenceEqual(new[] { 2, 3, 4 }) ? result.Count : throw new System.Exception();
+    public static int Run()
+    {
+        var result = new C().TakeAfterFirst(new[] { 1, 2, 3, 4, 5 });
+        if (!result.SequenceEqual(new[] { 2, 3, 4 }))
+        {
+            throw new System.Exception();
+        }
+
+        return result.Count;
+    }
 
     public List<int> TakeAfterFirst(int[] values)
     {

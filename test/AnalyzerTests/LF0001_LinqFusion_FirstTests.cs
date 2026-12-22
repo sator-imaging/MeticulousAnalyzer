@@ -22,7 +22,16 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().Find(new[] { -1, 2, 3 }) is var result && result == 2 ? result : throw new System.Exception();
+    public static int Run()
+    {
+        var result = new C().Find(new[] { -1, 2, 3 });
+        if (result != 2)
+        {
+            throw new System.Exception();
+        }
+
+        return result;
+    }
 
     public int Find(int[] values)
     {
@@ -35,7 +44,16 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().Find(new[] { -1, 2, 3 }) is var result && result == 2 ? result : throw new System.Exception();
+    public static int Run()
+    {
+        var result = new C().Find(new[] { -1, 2, 3 });
+        if (result != 2)
+        {
+            throw new System.Exception();
+        }
+
+        return result;
+    }
 
     public int Find(int[] values)
     {
@@ -75,7 +93,16 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().FirstDouble(new[] { 2, 3, 4 }) is var result && result == 4 ? result : throw new System.Exception();
+    public static int Run()
+    {
+        var result = new C().FirstDouble(new[] { 2, 3, 4 });
+        if (result != 4)
+        {
+            throw new System.Exception();
+        }
+
+        return result;
+    }
 
     public int FirstDouble(int[] values)
     {
@@ -88,7 +115,16 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().FirstDouble(new[] { 2, 3, 4 }) is var result && result == 4 ? result : throw new System.Exception();
+    public static int Run()
+    {
+        var result = new C().FirstDouble(new[] { 2, 3, 4 });
+        if (result != 4)
+        {
+            throw new System.Exception();
+        }
+
+        return result;
+    }
 
     public int FirstDouble(int[] values)
     {

@@ -22,7 +22,16 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().LastPositive(new[] { -1, 2, 3 }) is var result && result == 3 ? result : throw new System.Exception();
+    public static int Run()
+    {
+        var result = new C().LastPositive(new[] { -1, 2, 3 });
+        if (result != 3)
+        {
+            throw new System.Exception();
+        }
+
+        return result;
+    }
 
     public int LastPositive(int[] values)
     {
@@ -35,7 +44,16 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().LastPositive(new[] { -1, 2, 3 }) is var result && result == 3 ? result : throw new System.Exception();
+    public static int Run()
+    {
+        var result = new C().LastPositive(new[] { -1, 2, 3 });
+        if (result != 3)
+        {
+            throw new System.Exception();
+        }
+
+        return result;
+    }
 
     public int LastPositive(int[] values)
     {
@@ -83,7 +101,16 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().FindLast(new object[] { 1, 2, 3, 4 }) is var result && result == 3 ? result : throw new System.Exception();
+    public static int Run()
+    {
+        var result = new C().FindLast(new object[] { 1, 2, 3, 4 });
+        if (result != 3)
+        {
+            throw new System.Exception();
+        }
+
+        return result;
+    }
 
     public int FindLast(object[] values)
     {
@@ -96,7 +123,16 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().FindLast(new object[] { 1, 2, 3, 4 }) is var result && result == 3 ? result : throw new System.Exception();
+    public static int Run()
+    {
+        var result = new C().FindLast(new object[] { 1, 2, 3, 4 });
+        if (result != 3)
+        {
+            throw new System.Exception();
+        }
+
+        return result;
+    }
 
     public int FindLast(object[] values)
     {

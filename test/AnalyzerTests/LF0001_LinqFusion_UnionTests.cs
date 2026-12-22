@@ -24,7 +24,16 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().Combine(new[] { 1, 2, 2 }, new[] { 2, 3 }) is var result && result.SequenceEqual(new[] { 1, 2, 3 }) ? result.Count : throw new System.Exception();
+    public static int Run()
+    {
+        var result = new C().Combine(new[] { 1, 2, 2 }, new[] { 2, 3 });
+        if (!result.SequenceEqual(new[] { 1, 2, 3 }))
+        {
+            throw new System.Exception();
+        }
+
+        return result.Count;
+    }
 
     public List<int> Combine(int[] left, int[] right)
     {
@@ -38,7 +47,16 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().Combine(new[] { 1, 2, 2 }, new[] { 2, 3 }) is var result && result.SequenceEqual(new[] { 1, 2, 3 }) ? result.Count : throw new System.Exception();
+    public static int Run()
+    {
+        var result = new C().Combine(new[] { 1, 2, 2 }, new[] { 2, 3 });
+        if (!result.SequenceEqual(new[] { 1, 2, 3 }))
+        {
+            throw new System.Exception();
+        }
+
+        return result.Count;
+    }
 
     public List<int> Combine(int[] left, int[] right)
     {
@@ -89,7 +107,16 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().CountPositive(new[] { -1, 2, 2 }, new[] { 3, -4 }) is var result && result == 2 ? result : throw new System.Exception();
+    public static int Run()
+    {
+        var result = new C().CountPositive(new[] { -1, 2, 2 }, new[] { 3, -4 });
+        if (result != 2)
+        {
+            throw new System.Exception();
+        }
+
+        return result;
+    }
 
     public int CountPositive(int[] left, int[] right)
     {
@@ -102,7 +129,16 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().CountPositive(new[] { -1, 2, 2 }, new[] { 3, -4 }) is var result && result == 2 ? result : throw new System.Exception();
+    public static int Run()
+    {
+        var result = new C().CountPositive(new[] { -1, 2, 2 }, new[] { 3, -4 });
+        if (result != 2)
+        {
+            throw new System.Exception();
+        }
+
+        return result;
+    }
 
     public int CountPositive(int[] left, int[] right)
     {

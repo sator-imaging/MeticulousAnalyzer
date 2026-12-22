@@ -23,7 +23,16 @@ using System.Linq;
 
 public class C
 {
-    public static bool Run() => new C().ContainsFive(new[] { -1, 5, 0 }) is var result && result == true ? result : throw new System.Exception();
+    public static bool Run()
+    {
+        var result = new C().ContainsFive(new[] { -1, 5, 0 });
+        if (result != true)
+        {
+            throw new System.Exception();
+        }
+
+        return result;
+    }
 
     public bool ContainsFive(int[] values)
     {
@@ -37,7 +46,16 @@ using System.Linq;
 
 public class C
 {
-    public static bool Run() => new C().ContainsFive(new[] { -1, 5, 0 }) is var result && result == true ? result : throw new System.Exception();
+    public static bool Run()
+    {
+        var result = new C().ContainsFive(new[] { -1, 5, 0 });
+        if (result != true)
+        {
+            throw new System.Exception();
+        }
+
+        return result;
+    }
 
     public bool ContainsFive(int[] values)
     {
@@ -82,7 +100,16 @@ using System.Linq;
 
 public class C
 {
-    public static bool Run() => new C().ContainsThree(new object[] { 1, 2, 3 }) is var result && result == true ? result : throw new System.Exception();
+    public static bool Run()
+    {
+        var result = new C().ContainsThree(new object[] { 1, 2, 3 });
+        if (result != true)
+        {
+            throw new System.Exception();
+        }
+
+        return result;
+    }
 
     public bool ContainsThree(object[] values)
     {
@@ -96,7 +123,16 @@ using System.Linq;
 
 public class C
 {
-    public static bool Run() => new C().ContainsThree(new object[] { 1, 2, 3 }) is var result && result == true ? result : throw new System.Exception();
+    public static bool Run()
+    {
+        var result = new C().ContainsThree(new object[] { 1, 2, 3 });
+        if (result != true)
+        {
+            throw new System.Exception();
+        }
+
+        return result;
+    }
 
     public bool ContainsThree(object[] values)
     {

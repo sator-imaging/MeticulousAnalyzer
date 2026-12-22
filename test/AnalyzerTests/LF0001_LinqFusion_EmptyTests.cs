@@ -89,7 +89,12 @@ public class C
     public static int Run()
     {
         var result = new C().EmptyValues();
-        return result.SequenceEqual(new int[] { }) ? result.Count : throw new System.Exception();
+        if (!result.SequenceEqual(new int[] { }))
+        {
+            throw new System.Exception();
+        }
+
+        return result.Count;
     }
 }
 ";
@@ -107,7 +112,12 @@ public class C
     public static int Run()
     {
         var result = new C().EmptyValues();
-        return result.SequenceEqual(new int[] { }) ? result.Count : throw new System.Exception();
+        if (!result.SequenceEqual(new int[] { }))
+        {
+            throw new System.Exception();
+        }
+
+        return result.Count;
     }
 }
 ";

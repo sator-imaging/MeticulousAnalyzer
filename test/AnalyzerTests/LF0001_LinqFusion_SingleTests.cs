@@ -22,7 +22,16 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().FindFive(new[] { 5, 1 }) is var result && result == 5 ? result : throw new System.Exception();
+    public static int Run()
+    {
+        var result = new C().FindFive(new[] { 5, 1 });
+        if (result != 5)
+        {
+            throw new System.Exception();
+        }
+
+        return result;
+    }
 
     public int FindFive(int[] values)
     {
@@ -35,7 +44,16 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().FindFive(new[] { 5, 1 }) is var result && result == 5 ? result : throw new System.Exception();
+    public static int Run()
+    {
+        var result = new C().FindFive(new[] { 5, 1 });
+        if (result != 5)
+        {
+            throw new System.Exception();
+        }
+
+        return result;
+    }
 
     public int FindFive(int[] values)
     {
@@ -88,7 +106,16 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().FindSinglePositive(new[] { -1, 0, 7 }) is var result && result == 7 ? result : throw new System.Exception();
+    public static int Run()
+    {
+        var result = new C().FindSinglePositive(new[] { -1, 0, 7 });
+        if (result != 7)
+        {
+            throw new System.Exception();
+        }
+
+        return result;
+    }
 
     public int FindSinglePositive(int[] values)
     {
@@ -101,7 +128,16 @@ using System.Linq;
 
 public class C
 {
-    public static int Run() => new C().FindSinglePositive(new[] { -1, 0, 7 }) is var result && result == 7 ? result : throw new System.Exception();
+    public static int Run()
+    {
+        var result = new C().FindSinglePositive(new[] { -1, 0, 7 });
+        if (result != 7)
+        {
+            throw new System.Exception();
+        }
+
+        return result;
+    }
 
     public int FindSinglePositive(int[] values)
     {

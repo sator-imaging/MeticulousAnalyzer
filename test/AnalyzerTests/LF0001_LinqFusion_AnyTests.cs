@@ -22,7 +22,16 @@ using System.Linq;
 
 public class C
 {
-    public static bool Run() => new C().Exists(new[] { -1, 2 }) is var result && result == true ? result : throw new System.Exception();
+    public static bool Run()
+    {
+        var result = new C().Exists(new[] { -1, 2 });
+        if (result != true)
+        {
+            throw new System.Exception();
+        }
+
+        return result;
+    }
 
     public bool Exists(int[] values)
     {
@@ -35,7 +44,16 @@ using System.Linq;
 
 public class C
 {
-    public static bool Run() => new C().Exists(new[] { -1, 2 }) is var result && result == true ? result : throw new System.Exception();
+    public static bool Run()
+    {
+        var result = new C().Exists(new[] { -1, 2 });
+        if (result != true)
+        {
+            throw new System.Exception();
+        }
+
+        return result;
+    }
 
     public bool Exists(int[] values)
     {
@@ -75,7 +93,16 @@ using System.Linq;
 
 public class C
 {
-    public static bool Run() => new C().ExistsBeforeLimit(new[] { 0, 5, 12 }) is var result && result == true ? result : throw new System.Exception();
+    public static bool Run()
+    {
+        var result = new C().ExistsBeforeLimit(new[] { 0, 5, 12 });
+        if (result != true)
+        {
+            throw new System.Exception();
+        }
+
+        return result;
+    }
 
     public bool ExistsBeforeLimit(int[] values)
     {
@@ -88,7 +115,16 @@ using System.Linq;
 
 public class C
 {
-    public static bool Run() => new C().ExistsBeforeLimit(new[] { 0, 5, 12 }) is var result && result == true ? result : throw new System.Exception();
+    public static bool Run()
+    {
+        var result = new C().ExistsBeforeLimit(new[] { 0, 5, 12 });
+        if (result != true)
+        {
+            throw new System.Exception();
+        }
+
+        return result;
+    }
 
     public bool ExistsBeforeLimit(int[] values)
     {
