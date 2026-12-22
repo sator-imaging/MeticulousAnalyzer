@@ -35,7 +35,6 @@ namespace SatorImaging.MeticulousAnalyzer.Tests
             {
                 TestCode = source,
             };
-
             test.ExpectedDiagnostics.AddRange(expected);
             await test.RunAsync(CancellationToken.None);
         }
