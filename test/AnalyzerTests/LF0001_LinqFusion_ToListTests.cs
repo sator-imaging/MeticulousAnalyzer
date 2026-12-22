@@ -27,12 +27,12 @@ public class C
     public static int Run()
     {
         var result = new C().Positive(new[] { -1, 2, 3 });
-        if (!result.SequenceEqual(new[] { 2, 3 }))
+        if (result.SequenceEqual(new[] { 2, 3 }))
         {
-            throw new System.Exception();
+            return result.Count;
         }
 
-        return result.Count;
+        throw new System.Exception();
     }
 
     public List<int> Positive(int[] values)
@@ -50,12 +50,12 @@ public class C
     public static int Run()
     {
         var result = new C().Positive(new[] { -1, 2, 3 });
-        if (!result.SequenceEqual(new[] { 2, 3 }))
+        if (result.SequenceEqual(new[] { 2, 3 }))
         {
-            throw new System.Exception();
+            return result.Count;
         }
 
-        return result.Count;
+        throw new System.Exception();
     }
 
     public List<int> Positive(int[] values)
@@ -102,12 +102,12 @@ public class C
     public static int Run()
     {
         var result = new C().PositiveValues(new object[] { ""x"", -1, 2, 3 });
-        if (!result.SequenceEqual(new[] { 2, 3 }))
+        if (result.SequenceEqual(new[] { 2, 3 }))
         {
-            throw new System.Exception();
+            return result.Count;
         }
 
-        return result.Count;
+        throw new System.Exception();
     }
 
     public List<int> PositiveValues(object[] values)
@@ -125,12 +125,12 @@ public class C
     public static int Run()
     {
         var result = new C().PositiveValues(new object[] { ""x"", -1, 2, 3 });
-        if (!result.SequenceEqual(new[] { 2, 3 }))
+        if (result.SequenceEqual(new[] { 2, 3 }))
         {
-            throw new System.Exception();
+            return result.Count;
         }
 
-        return result.Count;
+        throw new System.Exception();
     }
 
     public List<int> PositiveValues(object[] values)

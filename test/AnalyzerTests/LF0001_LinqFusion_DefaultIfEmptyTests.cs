@@ -27,12 +27,12 @@ public class C
     public static int Run()
     {
         var result = new C().WithFallback(new[] { -1 });
-        if (!result.SequenceEqual(new[] { 1 }))
+        if (result.SequenceEqual(new[] { 1 }))
         {
-            throw new System.Exception();
+            return result[0];
         }
 
-        return result[0];
+        throw new System.Exception();
     }
 
     public List<int> WithFallback(int[] values)
@@ -50,12 +50,12 @@ public class C
     public static int Run()
     {
         var result = new C().WithFallback(new[] { -1 });
-        if (!result.SequenceEqual(new[] { 1 }))
+        if (result.SequenceEqual(new[] { 1 }))
         {
-            throw new System.Exception();
+            return result[0];
         }
 
-        return result[0];
+        throw new System.Exception();
     }
 
     public List<int> WithFallback(int[] values)
@@ -109,12 +109,12 @@ public class C
     public static int Run()
     {
         var result = new C().PositiveOrDefault(new[] { -1 });
-        if (!result.SequenceEqual(new[] { 9 }))
+        if (result.SequenceEqual(new[] { 9 }))
         {
-            throw new System.Exception();
+            return result[0];
         }
 
-        return result[0];
+        throw new System.Exception();
     }
 
     public List<int> PositiveOrDefault(int[] values)
@@ -132,12 +132,12 @@ public class C
     public static int Run()
     {
         var result = new C().PositiveOrDefault(new[] { -1 });
-        if (!result.SequenceEqual(new[] { 9 }))
+        if (result.SequenceEqual(new[] { 9 }))
         {
-            throw new System.Exception();
+            return result[0];
         }
 
-        return result[0];
+        throw new System.Exception();
     }
 
     public List<int> PositiveOrDefault(int[] values)

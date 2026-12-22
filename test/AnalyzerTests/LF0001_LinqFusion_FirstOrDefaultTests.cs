@@ -25,12 +25,12 @@ public class C
     public static int Run()
     {
         var result = new C().Find(new[] { -1, 2, 3 });
-        if (result != 2)
+        if (result == 2)
         {
-            throw new System.Exception();
+            return result;
         }
 
-        return result;
+        throw new System.Exception();
     }
 
     public int Find(int[] values)
@@ -47,12 +47,12 @@ public class C
     public static int Run()
     {
         var result = new C().Find(new[] { -1, 2, 3 });
-        if (result != 2)
+        if (result == 2)
         {
-            throw new System.Exception();
+            return result;
         }
 
-        return result;
+        throw new System.Exception();
     }
 
     public int Find(int[] values)
@@ -96,12 +96,12 @@ public class C
     public static int Run()
     {
         var result = new C().FindPositive(new[] { 10, -1, 3 });
-        if (result != 3)
+        if (result == 3)
         {
-            throw new System.Exception();
+            return result;
         }
 
-        return result;
+        throw new System.Exception();
     }
 
     public int FindPositive(int[] values)
@@ -118,12 +118,12 @@ public class C
     public static int Run()
     {
         var result = new C().FindPositive(new[] { 10, -1, 3 });
-        if (result != 3)
+        if (result == 3)
         {
-            throw new System.Exception();
+            return result;
         }
 
-        return result;
+        throw new System.Exception();
     }
 
     public int FindPositive(int[] values)

@@ -25,12 +25,12 @@ public class C
     public static bool Run()
     {
         var result = new C().AllBelowLimit(new[] { -1, 2, 101 });
-        if (result != false)
+        if (result == false)
         {
-            throw new System.Exception();
+            return result;
         }
 
-        return result;
+        throw new System.Exception();
     }
 
     public bool AllBelowLimit(int[] values)
@@ -47,12 +47,12 @@ public class C
     public static bool Run()
     {
         var result = new C().AllBelowLimit(new[] { -1, 2, 101 });
-        if (result != false)
+        if (result == false)
         {
-            throw new System.Exception();
+            return result;
         }
 
-        return result;
+        throw new System.Exception();
     }
 
     public bool AllBelowLimit(int[] values)
@@ -99,12 +99,12 @@ public class C
     public static bool Run()
     {
         var result = new C().AllSmallPositive(new[] { -1, 2, 3, 10, 1 });
-        if (result != false)
+        if (result == false)
         {
-            throw new System.Exception();
+            return result;
         }
 
-        return result;
+        throw new System.Exception();
     }
 
     public bool AllSmallPositive(int[] values)
@@ -121,12 +121,12 @@ public class C
     public static bool Run()
     {
         var result = new C().AllSmallPositive(new[] { -1, 2, 3, 10, 1 });
-        if (result != false)
+        if (result == false)
         {
-            throw new System.Exception();
+            return result;
         }
 
-        return result;
+        throw new System.Exception();
     }
 
     public bool AllSmallPositive(int[] values)

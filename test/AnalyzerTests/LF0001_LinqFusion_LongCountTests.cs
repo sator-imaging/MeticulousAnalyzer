@@ -25,12 +25,12 @@ public class C
     public static long Run()
     {
         var result = new C().CountPositive(new[] { -1, 2, 3 });
-        if (result != 2L)
+        if (result == 2L)
         {
-            throw new System.Exception();
+            return result;
         }
 
-        return result;
+        throw new System.Exception();
     }
 
     public long CountPositive(int[] values)
@@ -47,12 +47,12 @@ public class C
     public static long Run()
     {
         var result = new C().CountPositive(new[] { -1, 2, 3 });
-        if (result != 2L)
+        if (result == 2L)
         {
-            throw new System.Exception();
+            return result;
         }
 
-        return result;
+        throw new System.Exception();
     }
 
     public long CountPositive(int[] values)
@@ -97,12 +97,12 @@ public class C
     public static long Run()
     {
         var result = new C().CountMiddle(new[] { 1, 2, 3, 4, 5, 6 });
-        if (result != 4L)
+        if (result == 4L)
         {
-            throw new System.Exception();
+            return result;
         }
 
-        return result;
+        throw new System.Exception();
     }
 
     public long CountMiddle(int[] values)
@@ -119,12 +119,12 @@ public class C
     public static long Run()
     {
         var result = new C().CountMiddle(new[] { 1, 2, 3, 4, 5, 6 });
-        if (result != 4L)
+        if (result == 4L)
         {
-            throw new System.Exception();
+            return result;
         }
 
-        return result;
+        throw new System.Exception();
     }
 
     public long CountMiddle(int[] values)

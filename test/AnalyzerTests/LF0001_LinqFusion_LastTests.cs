@@ -25,12 +25,12 @@ public class C
     public static int Run()
     {
         var result = new C().LastPositive(new[] { -1, 2, 3 });
-        if (result != 3)
+        if (result == 3)
         {
-            throw new System.Exception();
+            return result;
         }
 
-        return result;
+        throw new System.Exception();
     }
 
     public int LastPositive(int[] values)
@@ -47,12 +47,12 @@ public class C
     public static int Run()
     {
         var result = new C().LastPositive(new[] { -1, 2, 3 });
-        if (result != 3)
+        if (result == 3)
         {
-            throw new System.Exception();
+            return result;
         }
 
-        return result;
+        throw new System.Exception();
     }
 
     public int LastPositive(int[] values)
@@ -104,12 +104,12 @@ public class C
     public static int Run()
     {
         var result = new C().FindLast(new object[] { 1, 2, 3, 4 });
-        if (result != 3)
+        if (result == 3)
         {
-            throw new System.Exception();
+            return result;
         }
 
-        return result;
+        throw new System.Exception();
     }
 
     public int FindLast(object[] values)
@@ -126,12 +126,12 @@ public class C
     public static int Run()
     {
         var result = new C().FindLast(new object[] { 1, 2, 3, 4 });
-        if (result != 3)
+        if (result == 3)
         {
-            throw new System.Exception();
+            return result;
         }
 
-        return result;
+        throw new System.Exception();
     }
 
     public int FindLast(object[] values)

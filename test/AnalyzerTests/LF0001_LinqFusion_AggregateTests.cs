@@ -25,12 +25,12 @@ public class C
     public static int Run()
     {
         var result = new C().SumPositive(new[] { -1, 2, 3 });
-        if (result != 5)
+        if (result == 5)
         {
-            throw new System.Exception();
+            return result;
         }
 
-        return result;
+        throw new System.Exception();
     }
 
     public int SumPositive(int[] values)
@@ -47,12 +47,12 @@ public class C
     public static int Run()
     {
         var result = new C().SumPositive(new[] { -1, 2, 3 });
-        if (result != 5)
+        if (result == 5)
         {
-            throw new System.Exception();
+            return result;
         }
 
-        return result;
+        throw new System.Exception();
     }
 
     public int SumPositive(int[] values)
@@ -97,12 +97,12 @@ public class C
     public static int Run()
     {
         var result = new C().SumPositive(new[] { 10, 2, 3 });
-        if (result != 5)
+        if (result == 5)
         {
-            throw new System.Exception();
+            return result;
         }
 
-        return result;
+        throw new System.Exception();
     }
 
     public int SumPositive(int[] values)
@@ -119,12 +119,12 @@ public class C
     public static int Run()
     {
         var result = new C().SumPositive(new[] { 10, 2, 3 });
-        if (result != 5)
+        if (result == 5)
         {
-            throw new System.Exception();
+            return result;
         }
 
-        return result;
+        throw new System.Exception();
     }
 
     public int SumPositive(int[] values)

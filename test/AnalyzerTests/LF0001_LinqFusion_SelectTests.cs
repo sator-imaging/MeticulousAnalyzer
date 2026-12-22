@@ -26,12 +26,12 @@ public class C
     public static int Run()
     {
         var result = new C().Double(new[] { 1, 2, 3 });
-        if (!result.SequenceEqual(new[] { 2, 4, 6 }))
+        if (result.SequenceEqual(new[] { 2, 4, 6 }))
         {
-            throw new System.Exception();
+            return result.Count;
         }
 
-        return result.Count;
+        throw new System.Exception();
     }
 
     public List<int> Double(int[] values)
@@ -49,12 +49,12 @@ public class C
     public static int Run()
     {
         var result = new C().Double(new[] { 1, 2, 3 });
-        if (!result.SequenceEqual(new[] { 2, 4, 6 }))
+        if (result.SequenceEqual(new[] { 2, 4, 6 }))
         {
-            throw new System.Exception();
+            return result.Count;
         }
 
-        return result.Count;
+        throw new System.Exception();
     }
 
     public List<int> Double(int[] values)
@@ -99,12 +99,12 @@ public class C
     public static int Run()
     {
         var result = new C().DoubleAfterFirst(new[] { 1, 2, 3 });
-        if (!result.SequenceEqual(new[] { 4, 6 }))
+        if (result.SequenceEqual(new[] { 4, 6 }))
         {
-            throw new System.Exception();
+            return result.Count;
         }
 
-        return result.Count;
+        throw new System.Exception();
     }
 
     public List<int> DoubleAfterFirst(int[] values)
@@ -122,12 +122,12 @@ public class C
     public static int Run()
     {
         var result = new C().DoubleAfterFirst(new[] { 1, 2, 3 });
-        if (!result.SequenceEqual(new[] { 4, 6 }))
+        if (result.SequenceEqual(new[] { 4, 6 }))
         {
-            throw new System.Exception();
+            return result.Count;
         }
 
-        return result.Count;
+        throw new System.Exception();
     }
 
     public List<int> DoubleAfterFirst(int[] values)

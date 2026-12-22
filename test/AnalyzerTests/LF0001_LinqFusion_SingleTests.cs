@@ -25,12 +25,12 @@ public class C
     public static int Run()
     {
         var result = new C().FindFive(new[] { 5, 1 });
-        if (result != 5)
+        if (result == 5)
         {
-            throw new System.Exception();
+            return result;
         }
 
-        return result;
+        throw new System.Exception();
     }
 
     public int FindFive(int[] values)
@@ -47,12 +47,12 @@ public class C
     public static int Run()
     {
         var result = new C().FindFive(new[] { 5, 1 });
-        if (result != 5)
+        if (result == 5)
         {
-            throw new System.Exception();
+            return result;
         }
 
-        return result;
+        throw new System.Exception();
     }
 
     public int FindFive(int[] values)
@@ -109,12 +109,12 @@ public class C
     public static int Run()
     {
         var result = new C().FindSinglePositive(new[] { -1, 0, 7 });
-        if (result != 7)
+        if (result == 7)
         {
-            throw new System.Exception();
+            return result;
         }
 
-        return result;
+        throw new System.Exception();
     }
 
     public int FindSinglePositive(int[] values)
@@ -131,12 +131,12 @@ public class C
     public static int Run()
     {
         var result = new C().FindSinglePositive(new[] { -1, 0, 7 });
-        if (result != 7)
+        if (result == 7)
         {
-            throw new System.Exception();
+            return result;
         }
 
-        return result;
+        throw new System.Exception();
     }
 
     public int FindSinglePositive(int[] values)

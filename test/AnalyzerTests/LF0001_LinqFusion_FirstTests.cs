@@ -25,12 +25,12 @@ public class C
     public static int Run()
     {
         var result = new C().Find(new[] { -1, 2, 3 });
-        if (result != 2)
+        if (result == 2)
         {
-            throw new System.Exception();
+            return result;
         }
 
-        return result;
+        throw new System.Exception();
     }
 
     public int Find(int[] values)
@@ -47,12 +47,12 @@ public class C
     public static int Run()
     {
         var result = new C().Find(new[] { -1, 2, 3 });
-        if (result != 2)
+        if (result == 2)
         {
-            throw new System.Exception();
+            return result;
         }
 
-        return result;
+        throw new System.Exception();
     }
 
     public int Find(int[] values)
@@ -96,12 +96,12 @@ public class C
     public static int Run()
     {
         var result = new C().FirstDouble(new[] { 2, 3, 4 });
-        if (result != 4)
+        if (result == 4)
         {
-            throw new System.Exception();
+            return result;
         }
 
-        return result;
+        throw new System.Exception();
     }
 
     public int FirstDouble(int[] values)
@@ -118,12 +118,12 @@ public class C
     public static int Run()
     {
         var result = new C().FirstDouble(new[] { 2, 3, 4 });
-        if (result != 4)
+        if (result == 4)
         {
-            throw new System.Exception();
+            return result;
         }
 
-        return result;
+        throw new System.Exception();
     }
 
     public int FirstDouble(int[] values)

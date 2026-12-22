@@ -26,12 +26,12 @@ public class C
     public static bool Run()
     {
         var result = new C().ContainsFive(new[] { -1, 5, 0 });
-        if (result != true)
+        if (result == true)
         {
-            throw new System.Exception();
+            return result;
         }
 
-        return result;
+        throw new System.Exception();
     }
 
     public bool ContainsFive(int[] values)
@@ -49,12 +49,12 @@ public class C
     public static bool Run()
     {
         var result = new C().ContainsFive(new[] { -1, 5, 0 });
-        if (result != true)
+        if (result == true)
         {
-            throw new System.Exception();
+            return result;
         }
 
-        return result;
+        throw new System.Exception();
     }
 
     public bool ContainsFive(int[] values)
@@ -103,12 +103,12 @@ public class C
     public static bool Run()
     {
         var result = new C().ContainsThree(new object[] { 1, 2, 3 });
-        if (result != true)
+        if (result == true)
         {
-            throw new System.Exception();
+            return result;
         }
 
-        return result;
+        throw new System.Exception();
     }
 
     public bool ContainsThree(object[] values)
@@ -126,12 +126,12 @@ public class C
     public static bool Run()
     {
         var result = new C().ContainsThree(new object[] { 1, 2, 3 });
-        if (result != true)
+        if (result == true)
         {
-            throw new System.Exception();
+            return result;
         }
 
-        return result;
+        throw new System.Exception();
     }
 
     public bool ContainsThree(object[] values)

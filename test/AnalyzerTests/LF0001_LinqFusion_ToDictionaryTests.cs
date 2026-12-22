@@ -27,12 +27,17 @@ public class C
     public static int Run()
     {
         var result = new C().PositiveByValue(new[] { -1, 2, 3 });
-        if (result.Count != 2 || !result.TryGetValue(2, out var a) || a != 2 || !result.TryGetValue(3, out var b) || b != 3)
+        var expected = new Dictionary<int, int>
         {
-            throw new System.Exception();
+            { 2, 2 },
+            { 3, 3 }
+        };
+        if (result.OrderBy(pair => pair.Key).SequenceEqual(expected.OrderBy(pair => pair.Key)))
+        {
+            return result.Count;
         }
 
-        return result.Count;
+        throw new System.Exception();
     }
 
     public Dictionary<int, int> PositiveByValue(int[] values)
@@ -50,12 +55,17 @@ public class C
     public static int Run()
     {
         var result = new C().PositiveByValue(new[] { -1, 2, 3 });
-        if (result.Count != 2 || !result.TryGetValue(2, out var a) || a != 2 || !result.TryGetValue(3, out var b) || b != 3)
+        var expected = new Dictionary<int, int>
         {
-            throw new System.Exception();
+            { 2, 2 },
+            { 3, 3 }
+        };
+        if (result.OrderBy(pair => pair.Key).SequenceEqual(expected.OrderBy(pair => pair.Key)))
+        {
+            return result.Count;
         }
 
-        return result.Count;
+        throw new System.Exception();
     }
 
     public Dictionary<int, int> PositiveByValue(int[] values)
@@ -102,12 +112,17 @@ public class C
     public static int Run()
     {
         var result = new C().MapPositive(new[] { -1, 2, 3 });
-        if (result.Count != 2 || !result.TryGetValue(2, out var a) || a != 2 || !result.TryGetValue(3, out var b) || b != 3)
+        var expected = new Dictionary<int, int>
         {
-            throw new System.Exception();
+            { 2, 2 },
+            { 3, 3 }
+        };
+        if (result.OrderBy(pair => pair.Key).SequenceEqual(expected.OrderBy(pair => pair.Key)))
+        {
+            return result.Count;
         }
 
-        return result.Count;
+        throw new System.Exception();
     }
 
     public Dictionary<int, int> MapPositive(int[] values)
@@ -125,12 +140,17 @@ public class C
     public static int Run()
     {
         var result = new C().MapPositive(new[] { -1, 2, 3 });
-        if (result.Count != 2 || !result.TryGetValue(2, out var a) || a != 2 || !result.TryGetValue(3, out var b) || b != 3)
+        var expected = new Dictionary<int, int>
         {
-            throw new System.Exception();
+            { 2, 2 },
+            { 3, 3 }
+        };
+        if (result.OrderBy(pair => pair.Key).SequenceEqual(expected.OrderBy(pair => pair.Key)))
+        {
+            return result.Count;
         }
 
-        return result.Count;
+        throw new System.Exception();
     }
 
     public Dictionary<int, int> MapPositive(int[] values)

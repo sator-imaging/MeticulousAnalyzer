@@ -25,12 +25,12 @@ public class C
     public static int Run()
     {
         var result = new C().Count(new object[] { ""a"", 1, ""b"" });
-        if (result != 2)
+        if (result == 2)
         {
-            throw new System.Exception();
+            return result;
         }
 
-        return result;
+        throw new System.Exception();
     }
 
     public int Count(object[] values)
@@ -47,12 +47,12 @@ public class C
     public static int Run()
     {
         var result = new C().Count(new object[] { ""a"", 1, ""b"" });
-        if (result != 2)
+        if (result == 2)
         {
-            throw new System.Exception();
+            return result;
         }
 
-        return result;
+        throw new System.Exception();
     }
 
     public int Count(object[] values)
@@ -98,12 +98,12 @@ public class C
     public static int Run()
     {
         var result = new C().SkipFirst(new object[] { ""a"", 1, 2, ""b"", 3 });
-        if (!result.SequenceEqual(new[] { 2, 3 }))
+        if (result.SequenceEqual(new[] { 2, 3 }))
         {
-            throw new System.Exception();
+            return result.Count;
         }
 
-        return result.Count;
+        throw new System.Exception();
     }
 
     public List<int> SkipFirst(object[] values)
@@ -121,12 +121,12 @@ public class C
     public static int Run()
     {
         var result = new C().SkipFirst(new object[] { ""a"", 1, 2, ""b"", 3 });
-        if (!result.SequenceEqual(new[] { 2, 3 }))
+        if (result.SequenceEqual(new[] { 2, 3 }))
         {
-            throw new System.Exception();
+            return result.Count;
         }
 
-        return result.Count;
+        throw new System.Exception();
     }
 
     public List<int> SkipFirst(object[] values)

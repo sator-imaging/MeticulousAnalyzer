@@ -27,12 +27,15 @@ public class C
     public static int Run()
     {
         var result = new C().BuildLookup(new[] { -1, 1, 2 });
-        if (result.Count != 2 || !result[1].SequenceEqual(new[] { 1 }) || !result[2].SequenceEqual(new[] { 2 }))
+        if (result.Count == 2
+            && result.OrderBy(group => group.Key).Select(group => group.Key).SequenceEqual(new[] { 1, 2 })
+            && result[1].SequenceEqual(new[] { 1 })
+            && result[2].SequenceEqual(new[] { 2 }))
         {
-            throw new System.Exception();
+            return result.Count;
         }
 
-        return result.Count;
+        throw new System.Exception();
     }
 
     public ILookup<int, int> BuildLookup(int[] values)
@@ -90,12 +93,15 @@ public class C
     public static int Run()
     {
         var result = new C().BuildLookup(new[] { -1, 1, 2 });
-        if (result.Count != 2 || !result[1].SequenceEqual(new[] { 1 }) || !result[2].SequenceEqual(new[] { 2 }))
+        if (result.Count == 2
+            && result.OrderBy(group => group.Key).Select(group => group.Key).SequenceEqual(new[] { 1, 2 })
+            && result[1].SequenceEqual(new[] { 1 })
+            && result[2].SequenceEqual(new[] { 2 }))
         {
-            throw new System.Exception();
+            return result.Count;
         }
 
-        return result.Count;
+        throw new System.Exception();
     }
 
     public ILookup<int, int> BuildLookup(int[] values)
@@ -195,12 +201,15 @@ public class C
     public static int Run()
     {
         var result = new C().BuildLookup(new[] { 1, 2, 3, 4 });
-        if (result.Count != 2 || !result[0].SequenceEqual(new[] { 0, 0 }) || !result[1].SequenceEqual(new[] { 1 }))
+        if (result.Count == 2
+            && result.OrderBy(group => group.Key).Select(group => group.Key).SequenceEqual(new[] { 0, 1 })
+            && result[0].SequenceEqual(new[] { 0, 0 })
+            && result[1].SequenceEqual(new[] { 1 }))
         {
-            throw new System.Exception();
+            return result.Count;
         }
 
-        return result.Count;
+        throw new System.Exception();
     }
 
     public ILookup<int, int> BuildLookup(int[] values)
@@ -258,12 +267,15 @@ public class C
     public static int Run()
     {
         var result = new C().BuildLookup(new[] { 1, 2, 3, 4 });
-        if (result.Count != 2 || !result[0].SequenceEqual(new[] { 0, 0 }) || !result[1].SequenceEqual(new[] { 1 }))
+        if (result.Count == 2
+            && result.OrderBy(group => group.Key).Select(group => group.Key).SequenceEqual(new[] { 0, 1 })
+            && result[0].SequenceEqual(new[] { 0, 0 })
+            && result[1].SequenceEqual(new[] { 1 }))
         {
-            throw new System.Exception();
+            return result.Count;
         }
 
-        return result.Count;
+        throw new System.Exception();
     }
 
     public ILookup<int, int> BuildLookup(int[] values)

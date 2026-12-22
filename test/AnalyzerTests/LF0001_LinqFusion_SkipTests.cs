@@ -27,12 +27,12 @@ public class C
     public static int Run()
     {
         var result = new C().AfterTwo(new[] { 1, 2, 3, 4 });
-        if (!result.SequenceEqual(new[] { 3, 4 }))
+        if (result.SequenceEqual(new[] { 3, 4 }))
         {
-            throw new System.Exception();
+            return result.Count;
         }
 
-        return result.Count;
+        throw new System.Exception();
     }
 
     public List<int> AfterTwo(int[] values)
@@ -50,12 +50,12 @@ public class C
     public static int Run()
     {
         var result = new C().AfterTwo(new[] { 1, 2, 3, 4 });
-        if (!result.SequenceEqual(new[] { 3, 4 }))
+        if (result.SequenceEqual(new[] { 3, 4 }))
         {
-            throw new System.Exception();
+            return result.Count;
         }
 
-        return result.Count;
+        throw new System.Exception();
     }
 
     public List<int> AfterTwo(int[] values)
@@ -106,12 +106,12 @@ public class C
     public static int Run()
     {
         var result = new C().SkipMiddle(new[] { 1, 2, 3, 4, 5, 6, 7 });
-        if (!result.SequenceEqual(new[] { 3, 4, 5, 6 }))
+        if (result.SequenceEqual(new[] { 3, 4, 5, 6 }))
         {
-            throw new System.Exception();
+            return result.Count;
         }
 
-        return result.Count;
+        throw new System.Exception();
     }
 
     public List<int> SkipMiddle(int[] values)
@@ -129,12 +129,12 @@ public class C
     public static int Run()
     {
         var result = new C().SkipMiddle(new[] { 1, 2, 3, 4, 5, 6, 7 });
-        if (!result.SequenceEqual(new[] { 3, 4, 5, 6 }))
+        if (result.SequenceEqual(new[] { 3, 4, 5, 6 }))
         {
-            throw new System.Exception();
+            return result.Count;
         }
 
-        return result.Count;
+        throw new System.Exception();
     }
 
     public List<int> SkipMiddle(int[] values)

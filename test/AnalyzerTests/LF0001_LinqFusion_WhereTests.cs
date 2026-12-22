@@ -25,12 +25,12 @@ public class C
     public static int Run()
     {
         var result = new C().Count(new[] { -1, 2, 101 });
-        if (result != 2)
+        if (result == 2)
         {
-            throw new System.Exception();
+            return result;
         }
 
-        return result;
+        throw new System.Exception();
     }
 
     public int Count(int[] values)
@@ -47,12 +47,12 @@ public class C
     public static int Run()
     {
         var result = new C().Count(new[] { -1, 2, 101 });
-        if (result != 2)
+        if (result == 2)
         {
-            throw new System.Exception();
+            return result;
         }
 
-        return result;
+        throw new System.Exception();
     }
 
     public int Count(int[] values)
@@ -100,12 +100,12 @@ public class C
     public static int Run()
     {
         var result = new C().EvenValues(new[] { 1, 2, 3, 4, 8, 9 });
-        if (!result.SequenceEqual(new[] { 2, 4 }))
+        if (result.SequenceEqual(new[] { 2, 4 }))
         {
-            throw new System.Exception();
+            return result.Count;
         }
 
-        return result.Count;
+        throw new System.Exception();
     }
 
     public List<int> EvenValues(int[] values)
@@ -123,12 +123,12 @@ public class C
     public static int Run()
     {
         var result = new C().EvenValues(new[] { 1, 2, 3, 4, 8, 9 });
-        if (!result.SequenceEqual(new[] { 2, 4 }))
+        if (result.SequenceEqual(new[] { 2, 4 }))
         {
-            throw new System.Exception();
+            return result.Count;
         }
 
-        return result.Count;
+        throw new System.Exception();
     }
 
     public List<int> EvenValues(int[] values)
