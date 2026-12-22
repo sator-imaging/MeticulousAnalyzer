@@ -38,6 +38,9 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
 
         private static void AnalyzeVariableDeclaration(SyntaxNodeAnalysisContext context)
         {
+            if (Core.IsTestProject(context.Compilation))
+                return;
+
             if (context.Node is not VariableDeclarationSyntax declaration || !declaration.Type.IsVar)
             {
                 return;
@@ -54,6 +57,9 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
 
         private static void AnalyzeDeclarationExpression(SyntaxNodeAnalysisContext context)
         {
+            if (Core.IsTestProject(context.Compilation))
+                return;
+
             if (context.Node is not DeclarationExpressionSyntax declaration || declaration.Type is not IdentifierNameSyntax id || !id.IsVar)
             {
                 return;
@@ -97,6 +103,9 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
 
         private static void AnalyzeForEachStatement(SyntaxNodeAnalysisContext context)
         {
+            if (Core.IsTestProject(context.Compilation))
+                return;
+
             if (context.Node is not ForEachStatementSyntax forEach || !forEach.Type.IsVar)
             {
                 return;

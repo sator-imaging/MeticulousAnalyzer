@@ -124,6 +124,9 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
 
         private static void AnalyzeTypeOperand(OperationAnalysisContext context)
         {
+            if (Core.IsTestProject(context.Compilation))
+                return;
+
             var operation = context.Operation;
             if (operation.Parent is INameOfOperation)
             {
@@ -145,6 +148,9 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
 
         private static void AnalyzeSymbolMember(OperationAnalysisContext context)
         {
+            if (Core.IsTestProject(context.Compilation))
+                return;
+
             var operation = context.Operation;
             if (operation.Parent is INameOfOperation)
             {
@@ -160,6 +166,9 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
 
         private static void AnalyzePattern(OperationAnalysisContext context)
         {
+            if (Core.IsTestProject(context.Compilation))
+                return;
+
             if (context.Operation is not IPatternOperation pattern)
             {
                 return;
@@ -174,6 +183,9 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
 
         private static void AnalyzeNameOf(OperationAnalysisContext context)
         {
+            if (Core.IsTestProject(context.Compilation))
+                return;
+
             if (context.Operation is not INameOfOperation nameOf)
             {
                 return;
@@ -218,6 +230,9 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
 
         private static void AnalyzeSymbol(SymbolAnalysisContext context)
         {
+            if (Core.IsTestProject(context.Compilation))
+                return;
+
             switch (context.Symbol)
             {
                 case IFieldSymbol field:
@@ -314,6 +329,9 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
 
         private static void AnalyzeLocalFunctionDeclaration(SyntaxNodeAnalysisContext context)
         {
+            if (Core.IsTestProject(context.Compilation))
+                return;
+
             if (context.SemanticModel.GetDeclaredSymbol(context.Node) is not IMethodSymbol method
                 || method.MethodKind != MethodKind.LocalFunction)
             {

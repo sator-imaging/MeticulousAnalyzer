@@ -66,6 +66,9 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
 
         private static void AnalyzeBlock(SyntaxNodeAnalysisContext context)
         {
+            if (Core.IsTestProject(context.Compilation))
+                return;
+
             if (context.Node is not BlockSyntax block)
                 return;
 
@@ -178,6 +181,9 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
 
         private static void AnalyzeNonLocalExitInLoop(SyntaxNodeAnalysisContext context)
         {
+            if (Core.IsTestProject(context.Compilation))
+                return;
+
             if (!IsInsideLoop(context.Node, out bool isLastStatement, out var loopStatement))
                 return;
 

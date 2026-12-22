@@ -16,6 +16,8 @@ namespace SatorImaging.MeticulousAnalyzer.Tests
         {
             public Test()
             {
+                CSharpVerifierHelper.SetAssemblyName(this, "ProductionProject");
+
                 SolutionTransforms.Add((solution, projectId) =>
                 {
                     var compilationOptions = solution.GetProject(projectId).CompilationOptions;
