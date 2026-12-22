@@ -71,7 +71,7 @@ public static class LinqFusionExtensions
     }
 }
 ";
-            await LinqFusionGeneratedExtensionVerifier.VerifyCodeFixAsync(source, fixedSource, "LinqFusion.g.cs", generatedSource, expected, "C", 2);
+            Assert.AreEqual(2, await LinqFusionGeneratedExtensionVerifier.VerifyCodeFixAsync(source, fixedSource, "LinqFusion.g.cs", generatedSource, expected, "C"));
         }
 
         [TestMethod]
@@ -137,7 +137,7 @@ public static class LinqFusionExtensions
     }
 }
 ";
-            await LinqFusionGeneratedExtensionVerifier.VerifyCodeFixAsync(source, fixedSource, "LinqFusion.g.cs", generatedSource, expected, "C", 1);
+            Assert.AreEqual(1, await LinqFusionGeneratedExtensionVerifier.VerifyCodeFixAsync(source, fixedSource, "LinqFusion.g.cs", generatedSource, expected, "C"));
         }
     }
 }

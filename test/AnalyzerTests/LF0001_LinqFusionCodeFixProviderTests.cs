@@ -70,14 +70,13 @@ public static class LinqFusionExtensions
             var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
                 .WithLocation(markupKey: 0)
                 .WithArguments("Where -> FirstOrDefault");
-            await LinqFusionGeneratedExtensionVerifier.VerifyCodeFixAsync(
+            Assert.AreEqual(1, await LinqFusionGeneratedExtensionVerifier.VerifyCodeFixAsync(
                 source,
                 fixedSource,
                 "LinqFusion.g.cs",
                 generatedSource,
                 expected,
-                "C",
-                1);
+                "C"));
         }
     }
 }

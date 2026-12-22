@@ -61,14 +61,13 @@ public static class LinqFusionExtensions
             var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
                 .WithLocation(markupKey: 0)
                 .WithArguments("Empty -> Where -> FirstOrDefault");
-            await LinqFusionGeneratedExtensionVerifier.VerifyCodeFixAsync(
+            Assert.AreEqual(0, await LinqFusionGeneratedExtensionVerifier.VerifyCodeFixAsync(
                 source,
                 fixedSource,
                 "LinqFusion.g.cs",
                 generatedSource,
                 expected,
-                "C",
-                0);
+                "C"));
         }
 
         [TestMethod]
@@ -123,14 +122,13 @@ public static class LinqFusionExtensions
             var expected = VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
                 .WithLocation(markupKey: 0)
                 .WithArguments("Empty -> Select -> ToList");
-            await LinqFusionGeneratedExtensionVerifier.VerifyCodeFixAsync(
+            Assert.AreEqual(0, await LinqFusionGeneratedExtensionVerifier.VerifyCodeFixAsync(
                 source,
                 fixedSource,
                 "LinqFusion.g.cs",
                 generatedSource,
                 expected,
-                "C",
-                0);
+                "C"));
         }
     }
 }

@@ -153,7 +153,7 @@ public static class LinqFusionExtensions
     }
 }
 ";
-            await LinqFusionGeneratedExtensionVerifier.VerifyCodeFixAsync(
+            Assert.AreEqual(2, await LinqFusionGeneratedExtensionVerifier.VerifyCodeFixAsync(
                 source,
                 fixedSource,
                 "LinqFusion.g.cs",
@@ -162,8 +162,7 @@ public static class LinqFusionExtensions
                     .WithLocation(markupKey: 0)
                     .WithArguments("Where -> ToLookup"),
                 "C",
-                2,
-                "LookupWrapper");
+                "LookupWrapper"));
         }
 
         [TestMethod]
@@ -309,7 +308,7 @@ public static class LinqFusionExtensions
     }
 }
 ";
-            await LinqFusionGeneratedExtensionVerifier.VerifyCodeFixAsync(
+            Assert.AreEqual(2, await LinqFusionGeneratedExtensionVerifier.VerifyCodeFixAsync(
                 source,
                 fixedSource,
                 "LinqFusion.g.cs",
@@ -318,8 +317,7 @@ public static class LinqFusionExtensions
                     .WithLocation(markupKey: 0)
                     .WithArguments("Skip -> Select -> ToLookup"),
                 "C",
-                2,
-                "LookupWrapper");
+                "LookupWrapper"));
         }
     }
 }

@@ -76,7 +76,7 @@ namespace Demo
     }
 }
 ";
-            await LinqFusionGeneratedExtensionVerifier.VerifyCodeFixAsync(
+            Assert.AreEqual(2, await LinqFusionGeneratedExtensionVerifier.VerifyCodeFixAsync(
                 source,
                 fixedSource,
                 "Demo.LinqFusion.g.cs",
@@ -84,8 +84,7 @@ namespace Demo
                 VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
                     .WithLocation(markupKey: 0)
                     .WithArguments("Where -> Count"),
-                "Demo.Sample",
-                2);
+                "Demo.Sample"));
         }
 
         [TestMethod]
@@ -155,7 +154,7 @@ namespace ConstructorCase
     }
 }
 ";
-            await LinqFusionGeneratedExtensionVerifier.VerifyCodeFixAsync(
+            Assert.AreEqual(2, await LinqFusionGeneratedExtensionVerifier.VerifyCodeFixAsync(
                 source,
                 fixedSource,
                 "ConstructorCase.LinqFusion.g.cs",
@@ -163,8 +162,7 @@ namespace ConstructorCase
                 VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
                     .WithLocation(markupKey: 0)
                     .WithArguments("Where -> Count"),
-                "ConstructorCase.Sample",
-                2);
+                "ConstructorCase.Sample"));
         }
 
         [TestMethod]
@@ -224,7 +222,7 @@ namespace PropertyCase
     }
 }
 ";
-            await LinqFusionGeneratedExtensionVerifier.VerifyCodeFixAsync(
+            Assert.AreEqual(1, await LinqFusionGeneratedExtensionVerifier.VerifyCodeFixAsync(
                 source,
                 fixedSource,
                 "PropertyCase.LinqFusion.g.cs",
@@ -232,8 +230,7 @@ namespace PropertyCase
                 VerifyCS.Diagnostic(LinqFusionAnalyzer.DiagnosticId)
                     .WithLocation(markupKey: 0)
                     .WithArguments("Where -> Count"),
-                "PropertyCase.Sample",
-                1);
+                "PropertyCase.Sample"));
         }
     }
 }

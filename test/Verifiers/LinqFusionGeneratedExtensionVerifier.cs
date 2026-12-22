@@ -21,14 +21,13 @@ namespace SatorImaging.MeticulousAnalyzer.Tests
 
     public static class LinqFusionGeneratedExtensionVerifier
     {
-        public static async Task VerifyCodeFixAsync(
+        public static async Task<object?> VerifyCodeFixAsync(
             string source,
             string fixedSource,
             string generatedFileName,
             string generatedSource,
             DiagnosticResult expectedDiagnostic,
             string runtimeTypeName,
-            object expectedResult,
             string? lookupWrapperTypeName = null)
         {
             var test = new VerifyCS.Test
@@ -78,7 +77,7 @@ linq_fusion.output_mode = extension_method
                 new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
             object? actualResult = CompileAndRun(compilation, runtimeTypeName);
             Assert.AreEqual(originalResult, actualResult, "The generated extension result differed from the original LINQ chain.");
-            Assert.AreEqual(expectedResult, actualResult);
+            return actualResult;
         }
 
         private static object? CompileAndRun(
