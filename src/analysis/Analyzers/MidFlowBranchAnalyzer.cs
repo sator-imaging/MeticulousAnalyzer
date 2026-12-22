@@ -172,7 +172,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
             return name != null
                 && (
                     name.StartsWith("Throw", StringComparison.Ordinal) ||
-                    name.StartsWith("Assert", StringComparison.Ordinal)
+                    Core.IsDebugMethod(name)
                 );
         }
 

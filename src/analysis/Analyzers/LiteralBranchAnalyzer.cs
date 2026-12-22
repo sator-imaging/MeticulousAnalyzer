@@ -160,6 +160,10 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
             IOperation operand,
             IOperation? leftOperand = null)
         {
+            if (Core.IsTestProject(context.Compilation) &&
+                (IsInDebugMethod(context) || IsInDebugAssert(context.Operation)))
+                return;
+
             // Unwrap interleaved conversions and unary +/- to reach the literal
             var current = operand;
             while (true)
@@ -236,6 +240,25 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
                     outermostSyntax.GetLocation(),
                     outermostSyntax.ToString()));
             }
+        }
+
+        private static bool IsInDebugMethod(OperationAnalysisContext context)
+        {
+            return context.ContainingSymbol is IMethodSymbol method && Core.IsDebugMethod(method.Name);
+        }
+
+        private static bool IsInDebugAssert(IOperation operation)
+        {
+            if (operation is IConstantPatternOperation or IRelationalPatternOperation)
+            {
+                operation = operation.Parent is IIsPatternOperation isPattern
+                    ? isPattern
+                    : operation;
+            }
+
+            return operation.Parent is IArgumentOperation argument &&
+                   argument.Parent is IInvocationOperation invocation &&
+                   Core.IsDebugMethod(invocation.TargetMethod.Name);
         }
 
         private static bool IsInLoopCondition(SyntaxNode? node)

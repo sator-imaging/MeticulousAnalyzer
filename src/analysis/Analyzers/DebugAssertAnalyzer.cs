@@ -4,7 +4,6 @@
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Operations;
-using System;
 using System.Collections.Immutable;
 
 namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
@@ -38,7 +37,7 @@ namespace SatorImaging.MeticulousAnalyzer.Analysis.Analyzers
             if (context.Operation is not IInvocationOperation invocation)
                 return;
 
-            if (!invocation.TargetMethod.Name.StartsWith("Assert", StringComparison.Ordinal))
+            if (!Core.IsDebugMethod(invocation.TargetMethod.Name))
                 return;
 
             if (IsInsideLambda(invocation))
