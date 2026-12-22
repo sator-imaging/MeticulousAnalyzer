@@ -61,6 +61,12 @@ linq_fusion.output_mode = extension_method
 
             await test.RunAsync();
 
+            string originalSource = source.Replace("{|#0:", string.Empty).Replace("|}", string.Empty);
+            object? originalResult = CompileAndRun(
+                "LinqFusionOriginalTest" + Guid.NewGuid().ToString("N"),
+                new[] { CSharpSyntaxTree.ParseText(originalSource, path: "Test0.cs") },
+                runtimeTypeName);
+
             CSharpCompilation compilation = CSharpCompilation.Create(
                 "LinqFusionGeneratedExtensionTest" + Guid.NewGuid().ToString("N"),
                 new[]
@@ -70,6 +76,26 @@ linq_fusion.output_mode = extension_method
                 },
                 GetPlatformReferences(),
                 new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+            object? actualResult = CompileAndRun(compilation, runtimeTypeName);
+            Assert.AreEqual(originalResult, actualResult, "The generated extension result differed from the original LINQ chain.");
+            Assert.AreEqual(expectedResult, actualResult);
+        }
+
+        private static object? CompileAndRun(
+            string assemblyName,
+            IEnumerable<SyntaxTree> syntaxTrees,
+            string runtimeTypeName)
+        {
+            CSharpCompilation compilation = CSharpCompilation.Create(
+                assemblyName,
+                syntaxTrees,
+                GetPlatformReferences(),
+                new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+            return CompileAndRun(compilation, runtimeTypeName);
+        }
+
+        private static object? CompileAndRun(CSharpCompilation compilation, string runtimeTypeName)
+        {
             using (var assemblyStream = new MemoryStream())
             {
                 EmitResult emitResult = compilation.Emit(assemblyStream);
@@ -88,7 +114,7 @@ linq_fusion.output_mode = extension_method
                 Assert.IsNotNull(runtimeType, $"Runtime type '{runtimeTypeName}' was not found.");
                 MethodInfo? runMethod = runtimeType!.GetMethod("Run", BindingFlags.Public | BindingFlags.Static);
                 Assert.IsNotNull(runMethod, $"Static Run method was not found on '{runtimeTypeName}'.");
-                Assert.AreEqual(expectedResult, runMethod!.Invoke(null, null));
+                return runMethod!.Invoke(null, null);
             }
         }
 
